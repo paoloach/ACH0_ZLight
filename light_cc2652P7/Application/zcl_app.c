@@ -250,6 +250,9 @@ static void zclSampleLight_buttonCallback(Button_Handle handle,
 static LED_Handle gRedLedHandle_NwkSearch;
 static LED_Handle gGreenLedHandle_NwkSearch;
 
+// LED handle for dimmable light (controlled by ON/OFF and LEVEL_CONTROL clusters)
+static LED_Handle gLightLedHandle;
+
 // Clock for alternating LED blink during network search
 static ClockP_Handle NwkSearchLedClkHandle;
 static ClockP_Struct NwkSearchLedClkStruct;
@@ -768,6 +771,18 @@ static void zclSampleLight_Init(void) {
   gRedLedHandle_NwkSearch = LED_open(CONFIG_LED_RED, &ledParams_nwk);
   gGreenLedHandle_NwkSearch = LED_open(CONFIG_LED_GREEN, &ledParams_nwk);
 
+  // Initialize dimmable light LED (controlled by ON/OFF and LEVEL_CONTROL clusters)
+  LED_Params ledParams_light;
+  LED_Params_init(&ledParams_light);
+  ledParams_light.pwmPeriod = 1000; // PWM period for dimming support
+  gLightLedHandle = LED_open(CONFIG_LED_LIGHT, &ledParams_light);
+
+  if (gLightLedHandle == NULL) {
+    uart2_write_string("ERROR: Light LED initialization failed!\r\n");
+  } else {
+    uart2_write_string("Light LED initialized successfully\r\n");
+  }
+
   // If CUI is disabled, we need to manually open and handle buttons
   Button_init();
   Button_Params buttonParams;
@@ -796,6 +811,9 @@ static void zclSampleLight_Init(void) {
   zstack_bdbStartCommissioningReq.commissioning_mode = 0;
   Zstackapi_bdbStartCommissioningReq(appServiceTaskId,
                                      &zstack_bdbStartCommissioningReq);
+
+  // Set initial LED state based on saved ON/OFF and LEVEL_CONTROL attributes
+  zclSampleLight_UpdateLedState();
 }
 
 
@@ -2813,8 +2831,40 @@ void zclSampleLight_UiActionSwitchDiscovery(const int32_t _itemEntry) {
 }
 
 static void zclSampleLight_UpdateLedState(void) {
+  // Get current ON/OFF state
+  uint8_t onOff = zclSampleLight_getOnOffAttribute();
 
+  if (gLightLedHandle == NULL) {
+    return; // LED not initialized
+  }
 
+  if (onOff == LIGHT_OFF) {
+    // Turn off the LED
+    LED_setOn(gLightLedHandle,100);
+  } else {
+    // Light is ON - set brightness based on level control
+#ifdef ZCL_LEVEL_CTRL
+    // Get current level (0-254)
+    uint8_t currentLevel = zclSampleLight_getCurrentLevelAttribute();
+
+    // Convert ZCL level (0-254) to LED brightness percentage (0-100)
+    // ZCL: 0=minimum, 254=maximum
+    // LED_BRIGHTNESS_MAX is 100 in TI LED driver
+    volatile uint8_t brightness = (currentLevel * LED_BRIGHTNESS_MAX) / 254;
+
+    // Ensure minimum brightness when ON (avoid completely off)
+    if (brightness == 0 && currentLevel > 0) {
+      brightness = 1;
+    }
+
+    // Set LED on with brightness level
+    // Invert the value because 100 means OFF e 0 means ON
+    LED_setOn(gLightLedHandle, 100-brightness);
+#else
+    // No level control - just turn LED fully on
+    LED_setOn(gLightLedHandle, LED_BRIGHTNESS_MAX);
+#endif
+  }
 }
 
 /****************************************************************************

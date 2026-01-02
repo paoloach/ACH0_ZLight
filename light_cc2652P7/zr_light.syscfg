@@ -37,6 +37,7 @@ const Button1      = Button.addInstance();
 const LED          = scripting.addModule("/ti/drivers/apps/LED");
 const LED1         = LED.addInstance();
 const LED2         = LED.addInstance();
+const LED3         = LED.addInstance();
 const Settings     = scripting.addModule("/ti/posix/tirtos/Settings");
 const BIOS         = scripting.addModule("/ti/sysbios/BIOS");
 const Boot         = scripting.addModule("/ti/sysbios/family/arm/cc26xx/Boot");
@@ -111,6 +112,12 @@ LED2.$name          = "CONFIG_LED_GREEN";
 LED2.ledPin.$assign = "boosterpack.40";
 scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to LaunchPad LED Green on the CC1352P7-4 LaunchPad\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", LED2, "ledPin");
 
+LED3.$name                                   = "CONFIG_LED_LIGHT";
+LED3.dimmable                                = true;
+LED3.pwmPin.timerObject.$name                = "CONFIG_GPTIMER_0";
+LED3.pwmPin.timerObject.timer.pwmPin.$assign = "boosterpack.13";
+scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to LaunchPad Button BTN-1 \\(Left\\) on the CC1352P7-4 LaunchPad\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", LED3.pwmPin.timerObject.timer, "pwmPin");
+
 BIOS.assertsEnabled = false;
 BIOS.rtsGateType    = "BIOS_GateMutexPri";
 BIOS.heapSize       = 0x00000000;
@@ -155,7 +162,7 @@ zstack.touchlink.$name                       = "ti_zstack_touchlink_zstack_touch
 zstack.pm.$name                              = "ti_zstack_pm_zstack_pm0";
 zstack.rf.$name                              = "ti_zstack_rf_zstack_rf0";
 zstack.rf.primaryChannels                    = [15];
-zstack.rf.txPower                            = "2";
+zstack.rf.txPower                            = "10";
 zstack.rf.radioConfig.$name                  = "ti_devices_radioconfig_settings_ieee_15_40";
 zstack.rf.radioConfig.codeExportConfig.$name = "ti_devices_radioconfig_code_export_param0";
 zstack.rf.coexSettings.$name                 = "ti_zstack_rf_zstack_coex_mod0";
@@ -170,8 +177,9 @@ zstack.advanced.tableSize.$name              = "ti_zstack_advanced_zstack_table_
  * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
  * re-solve from scratch.
  */
-RF.rfAntennaPin0.$suggestSolution  = "DIO_28";
-RF.rfAntennaPin1.$suggestSolution  = "DIO_29";
-RF.rfAntennaPin2.$suggestSolution  = "DIO_30";
-UART21.uart.txPin.$suggestSolution = "boosterpack.32";
-Timer.rtc.$suggestSolution         = "RTC0";
+RF.rfAntennaPin0.$suggestSolution              = "DIO_28";
+RF.rfAntennaPin1.$suggestSolution              = "DIO_29";
+RF.rfAntennaPin2.$suggestSolution              = "DIO_30";
+UART21.uart.txPin.$suggestSolution             = "boosterpack.32";
+LED3.pwmPin.timerObject.timer.$suggestSolution = "GPTM0";
+Timer.rtc.$suggestSolution                     = "RTC0";
