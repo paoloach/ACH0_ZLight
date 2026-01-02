@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?ccsproject version="1.0"?>
+<projectOptions>
+	<ccsVariant value="50:Theia-based"/>
+	<ccsVersion value="70.4.0"/>
+	<deviceFamily value="TMS470"/>
+	<connection value="common/targetdb/connections/TIXDS110_Connection.xml"/>
+	<executableActions value=""/>
+	<createSlaveProjects value=""/>
+	<ignoreDefaultDeviceSettings value="true"/>
+	<ignoreDefaultCCSSettings value="true"/>
+	<templateProperties value="id=zr_light_LP_CC1352P7_4_tirtos7_ticlang.projectspec.zr_light,buildProfile=release,isHybrid=true"/>
+	<activeTargetConfiguration value="targetConfigs/CC1352P7.ccxml"/>
+	<isTargetConfigurationManual value="false"/>
+	<origin value="/home/paolo/ti/simplelink_cc13xx_cc26xx_sdk_8_31_00_11/examples/rtos/LP_CC1352P7_4/zstack/zr_light/tirtos7/ticlang/zr_light_LP_CC1352P7_4_tirtos7_ticlang.projectspec"/>
+	<filesToOpen value="README.html"/>
+</projectOptions>

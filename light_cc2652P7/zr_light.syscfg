@@ -1,0 +1,177 @@
+/**
+ * These arguments were used when this file was generated. They will be automatically applied on subsequent loads
+ * via the GUI or CLI. Run CLI with '--help' for additional information on how to override these arguments.
+ * @cliArgs --board "/ti/boards/LP_CC1352P7_4" --device "CC1352P7RGZ" --part "Default" --package "RGZ" --rtos "tirtos7" --product "simplelink_cc13xx_cc26xx_sdk@8.31.00.11"
+ * @v2CliArgs --device "CC1352P7" --package "VQFN (RGZ)" --board "/ti/boards/LP_CC1352P7_4" --rtos "tirtos7" --product "simplelink_cc13xx_cc26xx_sdk@8.31.00.11"
+ * @versions {"tool":"1.21.1+3772"}
+ */
+
+/**
+ * Import the modules used in this configuration.
+ */
+const CCFG         = scripting.addModule("/ti/devices/CCFG");
+const rfdesign     = scripting.addModule("/ti/devices/radioconfig/rfdesign");
+const AESCBC       = scripting.addModule("/ti/drivers/AESCBC");
+const AESCBC1      = AESCBC.addInstance();
+const AESCCM       = scripting.addModule("/ti/drivers/AESCCM");
+const AESCCM1      = AESCCM.addInstance();
+const AESECB       = scripting.addModule("/ti/drivers/AESECB");
+const AESECB1      = AESECB.addInstance();
+const DMA          = scripting.addModule("/ti/drivers/DMA");
+const ECDH         = scripting.addModule("/ti/drivers/ECDH");
+const ECDH1        = ECDH.addInstance();
+const ECDSA        = scripting.addModule("/ti/drivers/ECDSA");
+const ECDSA1       = ECDSA.addInstance();
+const NVS          = scripting.addModule("/ti/drivers/NVS");
+const NVS1         = NVS.addInstance();
+const Power        = scripting.addModule("/ti/drivers/Power");
+const RF           = scripting.addModule("/ti/drivers/RF");
+const SHA2         = scripting.addModule("/ti/drivers/SHA2");
+const SHA21        = SHA2.addInstance();
+const TRNG         = scripting.addModule("/ti/drivers/TRNG");
+const TRNG1        = TRNG.addInstance();
+const UART2        = scripting.addModule("/ti/drivers/UART2", {}, false);
+const UART21       = UART2.addInstance();
+const Button       = scripting.addModule("/ti/drivers/apps/Button");
+const Button1      = Button.addInstance();
+const LED          = scripting.addModule("/ti/drivers/apps/LED");
+const LED1         = LED.addInstance();
+const LED2         = LED.addInstance();
+const Settings     = scripting.addModule("/ti/posix/tirtos/Settings");
+const BIOS         = scripting.addModule("/ti/sysbios/BIOS");
+const Boot         = scripting.addModule("/ti/sysbios/family/arm/cc26xx/Boot");
+const GateMutexPri = scripting.addModule("/ti/sysbios/gates/GateMutexPri");
+const HeapCallback = scripting.addModule("/ti/sysbios/heaps/HeapCallback");
+const Clock        = scripting.addModule("/ti/sysbios/knl/Clock");
+const Idle         = scripting.addModule("/ti/sysbios/knl/Idle");
+const Idle2        = Idle.addInstance();
+const Semaphore    = scripting.addModule("/ti/sysbios/knl/Semaphore");
+const Swi          = scripting.addModule("/ti/sysbios/knl/Swi");
+const Task         = scripting.addModule("/ti/sysbios/knl/Task");
+const Error        = scripting.addModule("/ti/sysbios/runtime/Error");
+const Memory       = scripting.addModule("/ti/sysbios/runtime/Memory");
+const SysCallback  = scripting.addModule("/ti/sysbios/runtime/SysCallback");
+const System       = scripting.addModule("/ti/sysbios/runtime/System");
+const zstack       = scripting.addModule("/ti/zstack/zstack");
+
+/**
+ * Write custom configuration values to the imported modules.
+ */
+CCFG.xoscCapArray             = true;
+CCFG.xoscCapArrayDelta        = 0xC1;
+CCFG.enableBootloader         = true;
+CCFG.enableBootloaderBackdoor = true;
+CCFG.dioBootloaderBackdoor    = 15;
+CCFG.levelBootloaderBackdoor  = "Active low";
+CCFG.ccfgTemplate.$name       = "ti_devices_CCFG_CCFGCC26XXTemplate0";
+
+rfdesign.rfDesign = "LP_CC1352P7-4";
+
+AESCBC1.$name = "CONFIG_AESCBC_0";
+
+AESCCM1.$name             = "CONFIG_AESCCM_0";
+AESCCM1.interruptPriority = "2";
+
+AESECB1.$name             = "CONFIG_AESECB_0";
+AESECB1.interruptPriority = "1";
+
+ECDH1.$name = "CONFIG_ECDH_0";
+
+ECDSA1.$name = "CONFIG_ECDSA_0";
+
+NVS1.$name                    = "CONFIG_NVSINTERNAL";
+NVS1.internalFlash.$name      = "ti_drivers_nvs_NVSCC26XX0";
+NVS1.internalFlash.regionSize = 0x4000;
+NVS1.internalFlash.regionBase = 0xAA000;
+
+RF.$hardware = system.deviceData.board.components["SKY13317-373LF"];
+
+SHA21.$name = "CONFIG_SHA2_0";
+
+TRNG1.$name = "CONFIG_TRNG_0";
+
+UART21.$name            = "CONFIG_UART2_0";
+UART21.dataDirection    = "Send Only";
+UART21.txRingBufferSize = 256;
+UART21.rxRingBufferSize = 16;
+UART21.uart.$assign     = "UART0";
+
+Button1.$name          = "CONFIG_BTN_LEFT";
+Button1.autoHwConfig   = false;
+Button1.pull           = "External";
+Button1.button.$assign = "boosterpack.14";
+Button1.gpioPin.$name  = "CONFIG_GPIO_BTN1";
+Button1.gpioPin.pull   = "Pull Up";
+scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to LaunchPad SPI Bus on the CC1352P7-4 LaunchPad\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", Button1, "button");
+
+LED1.$name          = "CONFIG_LED_RED";
+LED1.ledPin.$assign = "boosterpack.25";
+
+LED2.$name          = "CONFIG_LED_GREEN";
+LED2.ledPin.$assign = "boosterpack.40";
+scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to LaunchPad LED Green on the CC1352P7-4 LaunchPad\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", LED2, "ledPin");
+
+BIOS.assertsEnabled = false;
+BIOS.rtsGateType    = "BIOS_GateMutexPri";
+BIOS.heapSize       = 0x00000000;
+BIOS.heapType       = "HeapCallback";
+
+const Hwi   = scripting.addModule("/ti/sysbios/family/arm/m3/Hwi", {}, false);
+Hwi.nvicCCR = [];
+
+HeapCallback.initFxn           = "osalHeapInitFxn";
+HeapCallback.allocInstFxn      = "osalHeapAllocFxn";
+HeapCallback.freeInstFxn       = "osalHeapFreeFxn";
+HeapCallback.getStatsInstFxn   = "osalHeapGetStatsFxn";
+HeapCallback.isBlockingInstFxn = "osalHeapIsBlockingFxn";
+
+Clock.tickPeriod  = 10;
+Clock.swiPriority = 4;
+
+const Timer = scripting.addModule("/ti/sysbios/family/arm/cc26xx/Timer", {}, false);
+
+Idle2.$name   = "powerIdle";
+Idle2.idleFxn = "Power_idleFunc";
+
+Semaphore.supportsPriority = false;
+
+Swi.numPriorities = 6;
+
+Task.checkStackFlag    = false;
+Task.defaultStackSize  = 512;
+Task.idleTaskStackSize = 512;
+Task.numPriorities     = 6;
+
+Error.policy = "Error_SPIN";
+
+System.abortFxn          = "System_abortSpin";
+System.exitFxn           = "System_exitSpin";
+System.maxAtexitHandlers = 1;
+System.supportModule     = "SysCallback";
+
+zstack.deviceType                            = "zr";
+zstack.deviceTypeReadOnly                    = true;
+zstack.touchlink.$name                       = "ti_zstack_touchlink_zstack_touchlink0";
+zstack.pm.$name                              = "ti_zstack_pm_zstack_pm0";
+zstack.rf.$name                              = "ti_zstack_rf_zstack_rf0";
+zstack.rf.primaryChannels                    = [15];
+zstack.rf.txPower                            = "2";
+zstack.rf.radioConfig.$name                  = "ti_devices_radioconfig_settings_ieee_15_40";
+zstack.rf.radioConfig.codeExportConfig.$name = "ti_devices_radioconfig_code_export_param0";
+zstack.rf.coexSettings.$name                 = "ti_zstack_rf_zstack_coex_mod0";
+zstack.network.$name                         = "ti_zstack_network_zstack_network0";
+zstack.advanced.$name                        = "ti_zstack_advanced_zstack_advanced0";
+zstack.advanced.routing.$name                = "ti_zstack_advanced_zstack_routing0";
+zstack.advanced.packetSending.$name          = "ti_zstack_advanced_zstack_packet_sending0";
+zstack.advanced.tableSize.$name              = "ti_zstack_advanced_zstack_table_size0";
+
+/**
+ * Pinmux solution for unlocked pins/peripherals. This ensures that minor changes to the automatic solver in a future
+ * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
+ * re-solve from scratch.
+ */
+RF.rfAntennaPin0.$suggestSolution  = "DIO_28";
+RF.rfAntennaPin1.$suggestSolution  = "DIO_29";
+RF.rfAntennaPin2.$suggestSolution  = "DIO_30";
+UART21.uart.txPin.$suggestSolution = "boosterpack.32";
+Timer.rtc.$suggestSolution         = "RTC0";
