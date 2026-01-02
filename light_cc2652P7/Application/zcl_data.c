@@ -77,7 +77,9 @@
 #define DEFAULT_MOVE_RATE 0 // as fast as possible
 
 #define DEFAULT_ON_OFF_STATE LIGHT_OFF
-#define DEFAULT_LEVEL ATTR_LEVEL_MAX_LEVEL
+// Start with level at mid-brightness (127) - light is OFF but ready at 50% when turned ON
+// This ensures Home Assistant correctly interprets the state based on OnOff attribute
+#define DEFAULT_LEVEL 127
 
 /*********************************************************************
  * TYPEDEFS

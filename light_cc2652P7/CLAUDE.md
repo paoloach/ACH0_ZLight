@@ -199,7 +199,51 @@ if (appServiceTaskEvents & SAMPLEAPP_BUTTON_CLICK_EVT) {
 - 0x0800-0x1000: Power test events (if enabled)
 - **AVOID 0x8000 and above** - Reserved by stack
 
-### 3. Conditional Compilation Blocks
+### 3. Timer Callbacks - NEVER Send ZCL Messages Directly
+
+**CRITICAL:** Timer callbacks (UtilTimer callbacks) execute in interrupt context!
+
+❌ **NEVER call these from timer callbacks:**
+- `zcl_SendReportCmd()` - Will cause system crash
+- `zcl_SendCommand()` - Will cause system crash
+- Any ZCL message sending function
+- `Zstackapi_*()` functions
+- `uart2_printf()` (uses malloc)
+
+✅ **ALWAYS use event-based pattern for timer callbacks:**
+
+```c
+// ❌ WRONG - Timer callback sending ZCL message directly (CRASH!)
+static void myTimerCallback(UArg a0) {
+    (void)a0;
+    zclSampleLight_SendAttributeReports();  // CRASH!
+}
+
+// ✅ CORRECT - Timer callback posts event to main loop
+static void myTimerCallback(UArg a0) {
+    (void)a0;
+    appServiceTaskEvents |= SAMPLEAPP_SEND_REPORTS_EVT;
+    Semaphore_post(appSemHandle);
+}
+
+// Then handle in main loop (zcl_app.c main event loop):
+if (appServiceTaskEvents & SAMPLEAPP_SEND_REPORTS_EVT) {
+    zclSampleLight_SendAttributeReports();  // OK here!
+    appServiceTaskEvents &= ~SAMPLEAPP_SEND_REPORTS_EVT;
+}
+```
+
+**Implementation steps:**
+1. Define event in zcl_app.h (e.g., `#define SAMPLEAPP_SEND_REPORTS_EVT 0x2000`)
+2. Timer callback sets event flag and posts semaphore
+3. Main loop checks event and calls the actual function
+4. Main loop clears event flag
+
+**Example timer callback implementations:**
+- See `zclSampleLight_processDiscoveryTimeoutCallback` (zcl_app.c:949-956)
+- See `zclSampleLight_processRetrySteeringTimeoutCallback` (zcl_app.c:967-974)
+
+### 4. Conditional Compilation Blocks
 
 **CRITICAL:** `USE_DMM` and `BLE_START` are **NOT defined** in this build!
 

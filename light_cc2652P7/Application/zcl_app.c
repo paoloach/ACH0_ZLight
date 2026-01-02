@@ -206,6 +206,9 @@ static ClockP_Struct LevelControlClkStruct;
 static ClockP_Handle DiscoveryClkHandle;
 static ClockP_Struct DiscoveryClkStruct;
 
+static ClockP_Handle ReportDelayClkHandle;
+static ClockP_Struct ReportDelayClkStruct;
+
 #if defined(USE_DMM) && defined(BLE_START)
 static ClockP_Struct SyncAttrClkStruct;
 #endif // defined(USE_DMM) && defined(BLE_START)
@@ -308,6 +311,7 @@ static void zclSampleLight_stopNetworkSearchLedBlink(void);
 static void zclSampleLight_processRetrySteeringTimeoutCallback(UArg a0);
 static void zclSampleLight_processButtonHoldTimeoutCallback(UArg a0);
 static void zclSampleLight_processSystemResetTimeoutCallback(UArg a0);
+static void zclSampleLight_processReportDelayTimeoutCallback(UArg a0);
 
 // UART2 helper functions
 static void uart2_init(void);
@@ -365,6 +369,7 @@ zclSampleLight_ProcessInDiscAttrsExtRspCmd(zclIncoming_t *pInMsg);
 #endif
 
 static void zclSampleLight_UpdateLedState(void);
+static void zclSampleLight_SendAttributeReports(void);
 
 #ifdef ZCL_LEVEL_CTRL
 static void zclSampleLight_processLevelControlTimeoutCallback(UArg a0);
@@ -911,6 +916,12 @@ static void zclSampleLight_initializeClocks(void) {
       &SystemResetClkStruct, zclSampleLight_processSystemResetTimeoutCallback,
       2000, // 2 seconds to allow network leave to complete
       0, false, 0);
+
+  // Initialize report delay timer (3 seconds to allow system to stabilize)
+  ReportDelayClkHandle = UtilTimer_construct(
+      &ReportDelayClkStruct, zclSampleLight_processReportDelayTimeoutCallback,
+      3000, // 3 seconds delay
+      0, false, 0);
 }
 
 #if ZG_BUILD_ENDDEVICE_TYPE
@@ -1001,6 +1012,25 @@ static void zclSampleLight_processSystemResetTimeoutCallback(UArg a0) {
 
   // Perform system reset
   SysCtrlSystemReset();
+}
+
+/*******************************************************************************
+ * @fn      zclSampleLight_processReportDelayTimeoutCallback
+ *
+ * @brief   Timeout handler for delayed attribute report sending
+ *
+ * @param   a0 - ignored
+ *
+ * @return  none
+ */
+static void zclSampleLight_processReportDelayTimeoutCallback(UArg a0) {
+  (void)a0; // Parameter is not used
+
+  // Set event flag to send reports in main task context
+  appServiceTaskEvents |= SAMPLEAPP_SEND_REPORTS_EVT;
+
+  // Wake up the application thread when it waits for clock event
+  Semaphore_post(appSemHandle);
 }
 
 /*******************************************************************************
@@ -1188,6 +1218,13 @@ static void zclSampleLight_process_loop(void) {
         discoveryInprogress = FALSE;
 
         appServiceTaskEvents &= ~SAMPLEAPP_DISCOVERY_TIMEOUT_EVT;
+      }
+
+      if (appServiceTaskEvents & SAMPLEAPP_SEND_REPORTS_EVT) {
+        uart2_write_string("Sending attribute reports to coordinator...\r\n");
+        zclSampleLight_SendAttributeReports();
+
+        appServiceTaskEvents &= ~SAMPLEAPP_SEND_REPORTS_EVT;
       }
 
 #if defined(BDB_TL_TARGET) || defined(BDB_TL_INITIATOR)
@@ -1906,6 +1943,11 @@ static void zclSampleLight_ProcessCommissioningStatus(
       Zstackapi_sysNwkInfoReadReq(appServiceTaskId, &nwkInfo);
       uart2_printf("PAN ID: 0x%04X, Short Addr: 0x%04X\r\n", nwkInfo.panId,
                    nwkInfo.nwkAddr);
+
+      // Schedule attribute report sending after a delay to ensure system is stable
+      uart2_write_string("Scheduling attribute reports (3s delay)...\r\n");
+      UtilTimer_setTimeout(ReportDelayClkHandle, 3000);
+      UtilTimer_start(&ReportDelayClkStruct);
     } else {
       // See the possible errors for nwk steering procedure
       // No suitable networks found
@@ -1964,6 +2006,11 @@ static void zclSampleLight_ProcessCommissioningStatus(
       } else {
         uart2_printf("Already on network, PAN ID: 0x%04X\r\n",
                      nwkInfoRsp.panId);
+
+        // Schedule attribute report sending after a delay to ensure system is stable
+        uart2_write_string("Scheduling attribute reports (3s delay)...\r\n");
+        UtilTimer_setTimeout(ReportDelayClkHandle, 3000);
+        UtilTimer_start(&ReportDelayClkStruct);
       }
     }
 
@@ -2865,6 +2912,85 @@ static void zclSampleLight_UpdateLedState(void) {
     LED_setOn(gLightLedHandle, LED_BRIGHTNESS_MAX);
 #endif
   }
+}
+
+/*********************************************************************
+ * @fn      zclSampleLight_SendAttributeReports
+ *
+ * @brief   Send attribute reports to the coordinator
+ *          Reports OnOff state and Level (if level control enabled)
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+static void zclSampleLight_SendAttributeReports(void) {
+  // Static variables to ensure data persists until message is sent
+  static uint8_t reportOnOff;
+  static uint8_t reportLevel;
+
+  // Read current attribute values
+  reportOnOff = zclSampleLight_getOnOffAttribute();
+
+  uart2_printf("Preparing OnOff report: %s\r\n", reportOnOff ? "ON" : "OFF");
+
+  zclReportCmd_t *pReportCmd;
+  pReportCmd = (zclReportCmd_t *)OsalPort_malloc(sizeof(zclReportCmd_t) + sizeof(zclReport_t));
+
+  if (pReportCmd != NULL) {
+    // Setup report command for OnOff attribute
+    pReportCmd->numAttr = 1;
+    pReportCmd->attrList[0].attrID = ATTRID_ON_OFF_ON_OFF;
+    pReportCmd->attrList[0].dataType = ZCL_DATATYPE_BOOLEAN;
+    pReportCmd->attrList[0].attrData = (uint8_t *)&reportOnOff;
+
+    // Send to coordinator (address 0x0000)
+    afAddrType_t dstAddr;
+    dstAddr.addrMode = afAddr16Bit;
+    dstAddr.addr.shortAddr = 0x0000; // Coordinator address
+    dstAddr.endPoint = 1; // Coordinator endpoint
+
+    ZStatus_t status = zcl_SendReportCmd(SAMPLELIGHT_ENDPOINT, &dstAddr,
+                                         ZCL_CLUSTER_ID_GENERAL_ON_OFF,
+                                         pReportCmd, ZCL_FRAME_SERVER_CLIENT_DIR,
+                                         TRUE, 0);
+
+    uart2_printf("OnOff report sent, status: 0x%02X\r\n", status);
+
+    OsalPort_free(pReportCmd);
+  }
+
+#ifdef ZCL_LEVEL_CTRL
+  // Read Level attribute
+  reportLevel = zclSampleLight_getCurrentLevelAttribute();
+
+  uart2_printf("Preparing Level report: %d\r\n", reportLevel);
+
+  pReportCmd = (zclReportCmd_t *)OsalPort_malloc(sizeof(zclReportCmd_t) + sizeof(zclReport_t));
+
+  if (pReportCmd != NULL) {
+    // Setup report command for CurrentLevel attribute
+    pReportCmd->numAttr = 1;
+    pReportCmd->attrList[0].attrID = ATTRID_LEVEL_CURRENT_LEVEL;
+    pReportCmd->attrList[0].dataType = ZCL_DATATYPE_UINT8;
+    pReportCmd->attrList[0].attrData = (uint8_t *)&reportLevel;
+
+    // Send to coordinator
+    afAddrType_t dstAddr;
+    dstAddr.addrMode = afAddr16Bit;
+    dstAddr.addr.shortAddr = 0x0000;
+    dstAddr.endPoint = 1;
+
+    ZStatus_t status = zcl_SendReportCmd(SAMPLELIGHT_ENDPOINT, &dstAddr,
+                                         ZCL_CLUSTER_ID_GENERAL_LEVEL_CONTROL,
+                                         pReportCmd, ZCL_FRAME_SERVER_CLIENT_DIR,
+                                         TRUE, 0);
+
+    uart2_printf("Level report sent, status: 0x%02X\r\n", status);
+
+    OsalPort_free(pReportCmd);
+  }
+#endif
 }
 
 /****************************************************************************
