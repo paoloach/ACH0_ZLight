@@ -1,8 +1,8 @@
 /**
  * These arguments were used when this file was generated. They will be automatically applied on subsequent loads
  * via the GUI or CLI. Run CLI with '--help' for additional information on how to override these arguments.
- * @cliArgs --board "/ti/boards/LP_CC1352P7_4" --device "CC1352P7RGZ" --part "Default" --package "RGZ" --rtos "tirtos7" --product "simplelink_cc13xx_cc26xx_sdk@8.31.00.11"
- * @v2CliArgs --device "CC1352P7" --package "VQFN (RGZ)" --board "/ti/boards/LP_CC1352P7_4" --rtos "tirtos7" --product "simplelink_cc13xx_cc26xx_sdk@8.31.00.11"
+ * @cliArgs --device "CC1352P7RGZ" --part "Default" --package "RGZ" --rtos "tirtos7" --product "simplelink_cc13xx_cc26xx_sdk@8.31.00.11"
+ * @v2CliArgs --device "CC1352P7" --package "VQFN (RGZ)" --rtos "tirtos7" --product "simplelink_cc13xx_cc26xx_sdk@8.31.00.11"
  * @versions {"tool":"1.21.1+3772"}
  */
 
@@ -67,6 +67,7 @@ CCFG.levelBootloaderBackdoor  = "Active low";
 CCFG.ccfgTemplate.$name       = "ti_devices_CCFG_CCFGCC26XXTemplate0";
 
 rfdesign.rfDesign = "LP_CC1352P7-4";
+rfdesign.fbSub1g  = "none";
 
 AESCBC1.$name = "CONFIG_AESCBC_0";
 
@@ -85,38 +86,42 @@ NVS1.internalFlash.$name      = "ti_drivers_nvs_NVSCC26XX0";
 NVS1.internalFlash.regionSize = 0x4000;
 NVS1.internalFlash.regionBase = 0xAA000;
 
-RF.$hardware = system.deviceData.board.components["SKY13317-373LF"];
+RF.rfAntennaPinSymbol0    = "CONFIG_RF_24GHZ";
+RF.rfAntennaPinSymbol1    = "CONFIG_RF_HIGH_PA";
+RF.globalCallbackFunction = "rfDriverCallback";
+RF.pinSelectionAntenna    = 2;
+RF.rfAntennaPin0.$assign  = "DIO_28";
+RF.rfAntennaPin1.$assign  = "DIO_29";
 
 SHA21.$name = "CONFIG_SHA2_0";
 
 TRNG1.$name = "CONFIG_TRNG_0";
 
-UART21.$name            = "CONFIG_UART2_0";
-UART21.dataDirection    = "Send Only";
-UART21.txRingBufferSize = 256;
-UART21.rxRingBufferSize = 16;
-UART21.uart.$assign     = "UART0";
+UART21.$name              = "CONFIG_UART2_0";
+UART21.dataDirection      = "Send Only";
+UART21.txRingBufferSize   = 256;
+UART21.rxRingBufferSize   = 16;
+UART21.uart.$assign       = "UART0";
+UART21.uart.txPin.$assign = "DIO_16";
 
 Button1.$name          = "CONFIG_BTN_LEFT";
 Button1.autoHwConfig   = false;
 Button1.pull           = "External";
-Button1.button.$assign = "boosterpack.14";
+Button1.button.$assign = "DIO_8";
 Button1.gpioPin.$name  = "CONFIG_GPIO_BTN1";
 Button1.gpioPin.pull   = "Pull Up";
-scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to LaunchPad SPI Bus on the CC1352P7-4 LaunchPad\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", Button1, "button");
 
 LED1.$name          = "CONFIG_LED_RED";
-LED1.ledPin.$assign = "boosterpack.25";
+LED1.ledPin.$assign = "DIO_27";
 
 LED2.$name          = "CONFIG_LED_GREEN";
-LED2.ledPin.$assign = "boosterpack.40";
-scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to LaunchPad LED Green on the CC1352P7-4 LaunchPad\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", LED2, "ledPin");
+LED2.ledPin.$assign = "DIO_7";
 
 LED3.$name                                   = "CONFIG_LED_LIGHT";
 LED3.dimmable                                = true;
 LED3.pwmPin.timerObject.$name                = "CONFIG_GPTIMER_0";
-LED3.pwmPin.timerObject.timer.pwmPin.$assign = "boosterpack.13";
-scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to LaunchPad Button BTN-1 \\(Left\\) on the CC1352P7-4 LaunchPad\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", LED3.pwmPin.timerObject.timer, "pwmPin");
+LED3.pwmPin.timerObject.timer.$assign        = "GPTM0";
+LED3.pwmPin.timerObject.timer.pwmPin.$assign = "DIO_15";
 
 BIOS.assertsEnabled = false;
 BIOS.rtsGateType    = "BIOS_GateMutexPri";
@@ -135,7 +140,8 @@ HeapCallback.isBlockingInstFxn = "osalHeapIsBlockingFxn";
 Clock.tickPeriod  = 10;
 Clock.swiPriority = 4;
 
-const Timer = scripting.addModule("/ti/sysbios/family/arm/cc26xx/Timer", {}, false);
+const Timer       = scripting.addModule("/ti/sysbios/family/arm/cc26xx/Timer", {}, false);
+Timer.rtc.$assign = "RTC0";
 
 Idle2.$name   = "powerIdle";
 Idle2.idleFxn = "Power_idleFunc";
@@ -162,7 +168,7 @@ zstack.touchlink.$name                       = "ti_zstack_touchlink_zstack_touch
 zstack.pm.$name                              = "ti_zstack_pm_zstack_pm0";
 zstack.rf.$name                              = "ti_zstack_rf_zstack_rf0";
 zstack.rf.primaryChannels                    = [15];
-zstack.rf.txPower                            = "10";
+zstack.rf.txPower                            = "2";
 zstack.rf.radioConfig.$name                  = "ti_devices_radioconfig_settings_ieee_15_40";
 zstack.rf.radioConfig.codeExportConfig.$name = "ti_devices_radioconfig_code_export_param0";
 zstack.rf.coexSettings.$name                 = "ti_zstack_rf_zstack_coex_mod0";
@@ -171,15 +177,3 @@ zstack.advanced.$name                        = "ti_zstack_advanced_zstack_advanc
 zstack.advanced.routing.$name                = "ti_zstack_advanced_zstack_routing0";
 zstack.advanced.packetSending.$name          = "ti_zstack_advanced_zstack_packet_sending0";
 zstack.advanced.tableSize.$name              = "ti_zstack_advanced_zstack_table_size0";
-
-/**
- * Pinmux solution for unlocked pins/peripherals. This ensures that minor changes to the automatic solver in a future
- * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
- * re-solve from scratch.
- */
-RF.rfAntennaPin0.$suggestSolution              = "DIO_28";
-RF.rfAntennaPin1.$suggestSolution              = "DIO_29";
-RF.rfAntennaPin2.$suggestSolution              = "DIO_30";
-UART21.uart.txPin.$suggestSolution             = "boosterpack.32";
-LED3.pwmPin.timerObject.timer.$suggestSolution = "GPTM0";
-Timer.rtc.$suggestSolution                     = "RTC0";
