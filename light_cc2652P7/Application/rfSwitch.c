@@ -36,6 +36,7 @@ void rfDriverCallbackAntennaSwitching(RF_Handle client, RF_GlobalEvent events, v
            */
            IOCPortConfigureSet(IOID_28, IOC_PORT_RFC_GPO0, IOC_IOMODE_NORMAL);
            IOCPortConfigureSet(IOID_29, IOC_PORT_RFC_GPO3, IOC_IOMODE_NORMAL);
+           GPIO_write(CONFIG_RF_HIGH_PA, 1);
        } else {
            /* RF core active --> 2.4 GHz */
            IOCPortConfigureSet(IOID_28, IOC_PORT_GPIO, IOC_IOMODE_NORMAL);
