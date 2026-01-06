@@ -123,6 +123,14 @@ from off to on using the on or toggle command.
 #include <stdio.h>
 #include <ti/drivers/UART2.h>
 
+// New modular includes
+#include "zcl_app_uart.h"
+#include "zcl_app_reporting.h"
+#include "zcl_app_clusters.h"
+#include "zcl_app_ui.h"
+#include "zcl_app_network.h"
+#include "zcl_app_internal.h"
+
 #if !defined(DISABLE_GREENPOWER_BASIC_PROXY) && (ZG_BUILD_RTR_TYPE)
 #include "gp_common.h"
 #endif
@@ -183,31 +191,31 @@ uint8_t reportableChange[] = {0x01, 0x00};
 #endif
 
 // Semaphore used to post events to the application thread
-static Semaphore_Handle appSemHandle;
+Semaphore_Handle appSemHandle;
 static Semaphore_Struct appSem;
 
 /* App service ID used for messaging with stack service task */
 uint8_t appServiceTaskId;
 /* App service task events, set by the stack service task when sending a message
  */
-static uint32_t appServiceTaskEvents;
+uint32_t appServiceTaskEvents;
 
 static endPointDesc_t zclSampleLightEpDesc = {0};
 
 #if ZG_BUILD_ENDDEVICE_TYPE
-static ClockP_Handle EndDeviceRejoinClkHandle;
-static ClockP_Struct EndDeviceRejoinClkStruct;
+ClockP_Handle EndDeviceRejoinClkHandle;
+ClockP_Struct EndDeviceRejoinClkStruct;
 #endif
 #ifdef ZCL_LEVEL_CTRL
-static ClockP_Handle LevelControlClkHandle;
-static ClockP_Struct LevelControlClkStruct;
+ClockP_Handle LevelControlClkHandle;
+ClockP_Struct LevelControlClkStruct;
 #endif
 
-static ClockP_Handle DiscoveryClkHandle;
-static ClockP_Struct DiscoveryClkStruct;
+ClockP_Handle DiscoveryClkHandle;
+ClockP_Struct DiscoveryClkStruct;
 
-static ClockP_Handle ReportDelayClkHandle;
-static ClockP_Struct ReportDelayClkStruct;
+ClockP_Handle ReportDelayClkHandle;
+ClockP_Struct ReportDelayClkStruct;
 
 #if defined(USE_DMM) && defined(BLE_START)
 static ClockP_Struct SyncAttrClkStruct;
@@ -221,7 +229,7 @@ static uint16_t zclSampleLight_BdbCommissioningModes;
 afAddrType_t zclSampleLight_DstAddr;
 
 #ifdef ZCL_LEVEL_CTRL
-uint8_t zclSampleLight_WithOnOff; // set to TRUE if state machine should set
+bool zclSampleLight_WithOnOff; // set to TRUE if state machine should set
                                   // light on/off
 uint8_t zclSampleLight_NewLevel;  // new level when done moving
 uint8_t zclSampleLight_LevelChangeCmd; // current level change was triggered by
@@ -245,36 +253,39 @@ static uint16_t powerTestZEDAddr = 0xFFFE;
 
 
 // Button handle for manual handling when CUI is disabled
-static Button_Handle gLeftButtonHandle = NULL;
+Button_Handle gLeftButtonHandle = NULL;
+// [MOVED to separate module] Function zclSampleLight_buttonCallback
+#if 0
 static void zclSampleLight_buttonCallback(Button_Handle handle,
                                           Button_EventMask events);
+#endif
 
 // LED handles for network search indication
-static LED_Handle gRedLedHandle_NwkSearch;
-static LED_Handle gGreenLedHandle_NwkSearch;
+LED_Handle gRedLedHandle_NwkSearch;
+LED_Handle gGreenLedHandle_NwkSearch;
 
 // LED handle for dimmable light (controlled by ON/OFF and LEVEL_CONTROL clusters)
-static LED_Handle gLightLedHandle;
+LED_Handle gLightLedHandle;
 
 // Clock for alternating LED blink during network search
-static ClockP_Handle NwkSearchLedClkHandle;
-static ClockP_Struct NwkSearchLedClkStruct;
+ClockP_Handle NwkSearchLedClkHandle;
+ClockP_Struct NwkSearchLedClkStruct;
 
 // Clock for retry network steering
-static ClockP_Handle RetrySteeringClkHandle;
-static ClockP_Struct RetrySteeringClkStruct;
+ClockP_Handle RetrySteeringClkHandle;
+ClockP_Struct RetrySteeringClkStruct;
 
 // Clock for button hold detection (5 seconds)
-static ClockP_Handle ButtonHoldClkHandle;
-static ClockP_Struct ButtonHoldClkStruct;
+ClockP_Handle ButtonHoldClkHandle;
+ClockP_Struct ButtonHoldClkStruct;
 
 // Timer for system reset after leaving network
-static ClockP_Struct SystemResetClkStruct;
-static ClockP_Handle SystemResetClkHandle;
+ClockP_Struct SystemResetClkStruct;
+ClockP_Handle SystemResetClkHandle;
 
 // Network search state
-static bool isSearchingForNetwork = false;
-static bool ledBlinkState = false; // false = red on, true = green on
+bool isSearchingForNetwork = false;
+bool ledBlinkState = false; // false = red on, true = green on
 
 // UART2 handle for direct access
 static UART2_Handle uart2Handle = NULL;
@@ -284,52 +295,65 @@ static UART2_Handle uart2Handle = NULL;
 static void tl_BDBFindingBindingCb(void);
 #endif // defined ( BDB_TL_TARGET ) || defined (BDB_TL_INITIATOR)
 
-static uint8_t endPointDiscovered = 0x00;
+uint8_t endPointDiscovered = 0x00;
 
 // Discovery in progress state. This last 3 seconds to get the responses.
-static uint8_t discoveryInprogress = 0x00;
+uint8_t discoveryInprogress = 0x00;
 #define DISCOVERY_IN_PROGRESS_TIMEOUT 3000
 
 /*********************************************************************
  * LOCAL FUNCTIONS
  */
-static void zclSampleLight_initialization(void);
-static void zclSampleLight_process_loop(void);
-static void zclSampleLight_initParameters(void);
-static void zclSampleLight_processZStackMsgs(zstackmsg_genericReq_t *pMsg);
+void zclSampleLight_initialization(void);
+void zclSampleLight_process_loop(void);
+void zclSampleLight_initParameters(void);
+void zclSampleLight_processZStackMsgs(zstackmsg_genericReq_t *pMsg);
 static void SetupZStackCallbacks(void);
-static void
+void
 zclSampleLight_processAfIncomingMsgInd(zstack_afIncomingMsgInd_t *pInMsg);
-static void zclSampleLight_initializeClocks(void);
+void zclSampleLight_initializeClocks(void);
 #if ZG_BUILD_ENDDEVICE_TYPE
 static void zclSampleLight_processEndDeviceRejoinTimeoutCallback(UArg a0);
 #endif
-static void zclSampleLight_processDiscoveryTimeoutCallback(UArg a0);
-static void zclSampleLight_processNwkSearchLedCallback(UArg a0);
-static void zclSampleLight_startNetworkSearchLedBlink(void);
-static void zclSampleLight_stopNetworkSearchLedBlink(void);
-static void zclSampleLight_processRetrySteeringTimeoutCallback(UArg a0);
-static void zclSampleLight_processButtonHoldTimeoutCallback(UArg a0);
-static void zclSampleLight_processSystemResetTimeoutCallback(UArg a0);
-static void zclSampleLight_processReportDelayTimeoutCallback(UArg a0);
+void zclSampleLight_processDiscoveryTimeoutCallback(UArg a0);
+void zclSampleLight_processNwkSearchLedCallback(UArg a0);
+void zclSampleLight_startNetworkSearchLedBlink(void);
+void zclSampleLight_stopNetworkSearchLedBlink(void);
+void zclSampleLight_processRetrySteeringTimeoutCallback(UArg a0);
+void zclSampleLight_processButtonHoldTimeoutCallback(UArg a0);
+void zclSampleLight_processSystemResetTimeoutCallback(UArg a0);
+void zclSampleLight_processReportDelayTimeoutCallback(UArg a0);
+
+// ZCL message processing functions
+uint8_t zclSampleLight_ProcessIncomingMsg(zclIncoming_t *msg);
+uint8_t zclSampleLight_ProcessInReadRspCmd(zclIncoming_t *pInMsg);
+uint8_t zclSampleLight_ProcessInWriteRspCmd(zclIncoming_t *pInMsg);
+uint8_t zclSampleLight_ProcessInDefaultRspCmd(zclIncoming_t *pInMsg);
+uint8_t zclSampleLight_ProcessInDiscCmdsRspCmd(zclIncoming_t *pInMsg);
+uint8_t zclSampleLight_ProcessInDiscAttrsRspCmd(zclIncoming_t *pInMsg);
+uint8_t zclSampleLight_ProcessInDiscAttrsExtRspCmd(zclIncoming_t *pInMsg);
 
 // UART2 helper functions
-static void uart2_init(void);
-static void uart2_write_string(const char *str);
-static void uart2_printf(const char *format, ...);
+void uart2_init(void);
+void uart2_write_string(const char *str);
+void uart2_printf(const char *format, ...);
 
-static void zclSampleLight_Init(void);
+void zclSampleLight_Init(void);
+// [MOVED to zcl_app_clusters.c] Function zclSampleLight_BasicResetCB
+#if 0
 
-static void zclSampleLight_BasicResetCB(void);
-static void zclSampleLight_IdentifyQueryRspCB(zclIdentifyQueryRsp_t *pRsp);
+
+
 static void zclSampleLight_processKey(uint8_t key,
                                       Button_EventMask buttonEvents);
 static void zclSampleLight_buttonCallback(Button_Handle handle,
                                           Button_EventMask events);
 
-static uint8_t zclSampleLight_SceneStoreCB(zclSceneReq_t *pReq);
-static void zclSampleLight_SceneRecallCB(zclSceneReq_t *pReq);
-static void zclSampleLight_OnOffCB(uint8_t cmd);
+
+
+// [MOVED to zcl_app_clusters.c] Function zclSampleLight_OnOffCB
+#if 0
+
 ZStatus_t zclSampleLight_ReadWriteAttrCB(uint16_t clusterId, uint16_t attrId,
                                          uint8_t oper, uint8_t *pValue,
                                          uint16_t *pLen);
@@ -338,34 +362,21 @@ static void zclSampleLight_ProcessCommissioningStatus(
     bdbCommissioningModeMsg_t *bdbCommissioningModeMsg);
 
 #ifdef ZCL_LEVEL_CTRL
-static void zclSampleLight_LevelControlMoveToLevelCB(zclLCMoveToLevel_t *pCmd);
-static void zclSampleLight_LevelControlMoveCB(zclLCMove_t *pCmd);
-static void zclSampleLight_LevelControlStepCB(zclLCStep_t *pCmd);
-static void zclSampleLight_LevelControlStopCB(zclLCStop_t *pCmd);
-static void
-zclSampleLight_LevelControlMoveToClosestFrequencyCB(zclLCMoveFreq_t *pCmd);
-static void zclSampleLight_DefaultMove(uint8_t OnOff);
+// [MOVED to zcl_app_clusters.c] Function zclSampleLight_LevelControlMoveToLevelCB
+#if 0
+
+
+
+
+
+// [MOVED to zcl_app_clusters.c] Function zclSampleLight_DefaultMove
+#if 0
+
 static uint32_t zclSampleLight_TimeRateHelper(uint8_t newLevel);
 static uint16_t zclSampleLight_GetTime(uint8_t level, uint16_t time);
-static void zclSampleLight_MoveBasedOnRate(uint8_t newLevel, uint32_t rate);
-static void zclSampleLight_MoveBasedOnTime(uint8_t newLevel, uint16_t time);
-static void zclSampleLight_AdjustLightLevel(void);
-#endif
 
-// Functions to process ZCL Foundation incoming Command/Response messages
-static uint8_t zclSampleLight_ProcessIncomingMsg(zclIncoming_t *msg);
-#ifdef ZCL_READ
-static uint8_t zclSampleLight_ProcessInReadRspCmd(zclIncoming_t *pInMsg);
-#endif
-#ifdef ZCL_WRITE
-static uint8_t zclSampleLight_ProcessInWriteRspCmd(zclIncoming_t *pInMsg);
-#endif
-static uint8_t zclSampleLight_ProcessInDefaultRspCmd(zclIncoming_t *pInMsg);
-#ifdef ZCL_DISCOVER
-static uint8_t zclSampleLight_ProcessInDiscCmdsRspCmd(zclIncoming_t *pInMsg);
-static uint8_t zclSampleLight_ProcessInDiscAttrsRspCmd(zclIncoming_t *pInMsg);
-static uint8_t
-zclSampleLight_ProcessInDiscAttrsExtRspCmd(zclIncoming_t *pInMsg);
+
+
 #endif
 
 static void zclSampleLight_UpdateLedState(void);
@@ -386,7 +397,17 @@ zclSampleLight_GPSink_Identify(zclGpNotification_t *zclGpNotification);
 
 #if defined(BDB_TL_TARGET) || defined(BDB_TL_INITIATOR)
 tl_BDBFindingBindingCb_t tl_FindingBindingCb = {tl_BDBFindingBindingCb};
-#endif // defined ( BDB_TL_TARGET ) || defined (BDB_TL_INITIATOR)
+#endif
+#endif
+
+#endif
+
+#endif
+
+#endif
+
+
+
 
 #if defined(USE_DMM) && defined(BLE_START)
 // Clock callback functions
@@ -419,9 +440,6 @@ static DMMPolicy_AppCbs_t dmmPolicyAppCBs = {zclSampleLight_dmmPausePolicyCb};
  * CONSTANTS
  */
 
-#define LEVEL_CHANGED_BY_LEVEL_CMD 0
-#define LEVEL_CHANGED_BY_ON_CMD 1
-#define LEVEL_CHANGED_BY_OFF_CMD 2
 
 /*********************************************************************
  * REFERENCED EXTERNALS
@@ -449,7 +467,7 @@ static zclGeneral_AppCallbacks_t zclSampleLight_CmdCallbacks = {
     zclSampleLight_LevelControlMoveCB,        // Level Control Move command
     zclSampleLight_LevelControlStepCB,        // Level Control Step command
     zclSampleLight_LevelControlStopCB,        // Level Control Stop command
-    zclSampleLight_LevelControlMoveToClosestFrequencyCB, // Level Control Stop
+    NULL, // Level Control Move To Closest Frequency (not implemented)
                                                          // command
 #endif
 #ifdef ZCL_GROUPS
@@ -583,7 +601,7 @@ void app_task(NVINTF_nvFuncts_t *pfnNV) {
  *
  * @return      none
  */
-static void zclSampleLight_initialization(void) {
+void zclSampleLight_initialization(void) {
   // Initialize UART2 FIRST so we can debug initialization
   uart2_init();
 
@@ -658,7 +676,7 @@ static void SetupZStackCallbacks(void) {
  *
  * @return      none
  */
-static void zclSampleLight_Init(void) {
+void zclSampleLight_Init(void) {
 #ifdef BDB_REPORTING
   zstack_bdbRepAddAttrCfgRecordDefaultToListReq_t Req = {0};
 #endif
@@ -822,7 +840,7 @@ static void zclSampleLight_Init(void) {
 }
 
 
-static void zclSampleLight_initParameters(void) {
+void zclSampleLight_initParameters(void) {
   zstack_bdbSetAttributesReq_t zstack_bdbSetAttrReq;
 
   zstack_bdbSetAttrReq.bdbCommissioningGroupID =
@@ -867,7 +885,7 @@ static void zclSampleLight_initParameters(void) {
  *
  * @return  none
  */
-static void zclSampleLight_initializeClocks(void) {
+void zclSampleLight_initializeClocks(void) {
 #if ZG_BUILD_ENDDEVICE_TYPE
   // Initialize the timers needed for this application
   EndDeviceRejoinClkHandle =
@@ -934,6 +952,17 @@ static void zclSampleLight_initializeClocks(void) {
  *
  * @return  none
  */
+// [MOVED to separate module] Function zclSampleLight_processEndDeviceRejoinTimeoutCallback
+#if 0
+/*******************************************************************************
+ * @fn      zclSampleLight_processEndDeviceRejoinTimeoutCallback
+ *
+ * @brief   Timeout handler function
+ *
+ * @param   a0 - ignored
+ *
+ * @return  none
+ */
 static void zclSampleLight_processEndDeviceRejoinTimeoutCallback(UArg a0) {
   (void)a0; // Parameter is not used
 
@@ -943,6 +972,20 @@ static void zclSampleLight_processEndDeviceRejoinTimeoutCallback(UArg a0) {
   Semaphore_post(appSemHandle);
 }
 #endif
+
+#endif
+
+/*******************************************************************************
+ * @fn      zclSampleLight_processDiscoveryTimeoutCallback
+ *
+ * @brief   Timeout handler function
+ *
+ * @param   a0 - ignored
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_processDiscoveryTimeoutCallback
+#if 0
 
 /*******************************************************************************
  * @fn      zclSampleLight_processDiscoveryTimeoutCallback
@@ -961,6 +1004,20 @@ static void zclSampleLight_processDiscoveryTimeoutCallback(UArg a0) {
   // Wake up the application thread when it waits for clock event
   Semaphore_post(appSemHandle);
 }
+#endif
+
+
+/*******************************************************************************
+ * @fn      zclSampleLight_processRetrySteeringTimeoutCallback
+ *
+ * @brief   Timeout handler for retrying network steering
+ *
+ * @param   a0 - ignored
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_processRetrySteeringTimeoutCallback
+#if 0
 
 /*******************************************************************************
  * @fn      zclSampleLight_processRetrySteeringTimeoutCallback
@@ -979,6 +1036,20 @@ static void zclSampleLight_processRetrySteeringTimeoutCallback(UArg a0) {
   // Wake up the application thread when it waits for clock event
   Semaphore_post(appSemHandle);
 }
+#endif
+
+
+/*******************************************************************************
+ * @fn      zclSampleLight_processButtonHoldTimeoutCallback
+ *
+ * @brief   Timeout handler for button hold (5 seconds)
+ *
+ * @param   a0 - ignored
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_processButtonHoldTimeoutCallback
+#if 0
 
 /*******************************************************************************
  * @fn      zclSampleLight_processButtonHoldTimeoutCallback
@@ -997,6 +1068,20 @@ static void zclSampleLight_processButtonHoldTimeoutCallback(UArg a0) {
   // Wake up the application thread
   Semaphore_post(appSemHandle);
 }
+#endif
+
+
+/*******************************************************************************
+ * @fn      zclSampleLight_processSystemResetTimeoutCallback
+ *
+ * @brief   Timeout handler for system reset after leaving network
+ *
+ * @param   a0 - ignored
+ *
+ * @return  none (does not return - system resets)
+ */
+// [MOVED to separate module] Function zclSampleLight_processSystemResetTimeoutCallback
+#if 0
 
 /*******************************************************************************
  * @fn      zclSampleLight_processSystemResetTimeoutCallback
@@ -1013,6 +1098,20 @@ static void zclSampleLight_processSystemResetTimeoutCallback(UArg a0) {
   // Perform system reset
   SysCtrlSystemReset();
 }
+#endif
+
+
+/*******************************************************************************
+ * @fn      zclSampleLight_processReportDelayTimeoutCallback
+ *
+ * @brief   Timeout handler for delayed attribute report sending
+ *
+ * @param   a0 - ignored
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_processReportDelayTimeoutCallback
+#if 0
 
 /*******************************************************************************
  * @fn      zclSampleLight_processReportDelayTimeoutCallback
@@ -1032,6 +1131,20 @@ static void zclSampleLight_processReportDelayTimeoutCallback(UArg a0) {
   // Wake up the application thread when it waits for clock event
   Semaphore_post(appSemHandle);
 }
+#endif
+
+
+/*******************************************************************************
+ * @fn      zclSampleLight_processNwkSearchLedCallback
+ *
+ * @brief   Timer callback for alternating LED blink during network search
+ *
+ * @param   a0 - ignored
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_processNwkSearchLedCallback
+#if 0
 
 /*******************************************************************************
  * @fn      zclSampleLight_processNwkSearchLedCallback
@@ -1062,6 +1175,20 @@ static void zclSampleLight_processNwkSearchLedCallback(UArg a0) {
     ledBlinkState = true;
   }
 }
+#endif
+
+
+/*******************************************************************************
+ * @fn      zclSampleLight_startNetworkSearchLedBlink
+ *
+ * @brief   Start alternating LED blink to indicate network search
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_startNetworkSearchLedBlink
+#if 0
 
 /*******************************************************************************
  * @fn      zclSampleLight_startNetworkSearchLedBlink
@@ -1083,6 +1210,20 @@ static void zclSampleLight_startNetworkSearchLedBlink(void) {
   // Start the periodic timer
   UtilTimer_start(&NwkSearchLedClkStruct);
 }
+#endif
+
+
+/*******************************************************************************
+ * @fn      zclSampleLight_stopNetworkSearchLedBlink
+ *
+ * @brief   Stop LED blink and turn off both LEDs
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_stopNetworkSearchLedBlink
+#if 0
 
 /*******************************************************************************
  * @fn      zclSampleLight_stopNetworkSearchLedBlink
@@ -1103,6 +1244,20 @@ static void zclSampleLight_stopNetworkSearchLedBlink(void) {
   LED_setOff(gRedLedHandle_NwkSearch);
   LED_setOff(gGreenLedHandle_NwkSearch);
 }
+#endif
+
+
+/*******************************************************************************
+ * @fn      uart2_init
+ *
+ * @brief   Initialize UART2 for direct access
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function uart2_init
+#if 0
 
 /*******************************************************************************
  * @fn      uart2_init
@@ -1131,6 +1286,20 @@ static void uart2_init(void) {
       ;
   }
 }
+#endif
+
+
+/*******************************************************************************
+ * @fn      uart2_write_string
+ *
+ * @brief   Write a null-terminated string to UART2
+ *
+ * @param   str - pointer to null-terminated string
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function uart2_write_string
+#if 0
 
 /*******************************************************************************
  * @fn      uart2_write_string
@@ -1151,6 +1320,21 @@ static void uart2_write_string(const char *str) {
 
   UART2_write(uart2Handle, str, len, &bytesWritten);
 }
+#endif
+
+
+/*******************************************************************************
+ * @fn      uart2_printf
+ *
+ * @brief   Printf-style function to send formatted data to UART2
+ *
+ * @param   format - printf-style format string
+ * @param   ... - variable arguments
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function uart2_printf
+#if 0
 
 /*******************************************************************************
  * @fn      uart2_printf
@@ -1176,6 +1360,8 @@ static void uart2_printf(const char *format, ...) {
 
   uart2_write_string(buffer);
 }
+#endif
+
 
 /*******************************************************************************
  * @fn      zclSampleLight_process_loop
@@ -1186,7 +1372,7 @@ static void uart2_printf(const char *format, ...) {
  *
  * @return  void
  */
-static void zclSampleLight_process_loop(void) {
+void zclSampleLight_process_loop(void) {
   /* Forever loop */
   for (;;) {
     zstackmsg_genericReq_t *pMsg = NULL;
@@ -1618,6 +1804,21 @@ static void zclSampleLight_processSyncAttrTimeoutCallback(UArg a0) {
  *
  * @return  none
  */
+// [MOVED to separate module] Function zclSampleLight_IdentifyQueryRspCB
+#if 0
+// [MOVED to zcl_app_clusters.c] Function zclSampleLight_IdentifyQueryRspCB
+#if 0
+
+/*********************************************************************
+ * @fn      zclSampleLight_IdentifyQueryRspCB
+ *
+ * @brief   Callback from the ZCL General Cluster Library
+ *          to process a Indentify Query Rsp.
+ *
+ * @param   none
+ *
+ * @return  none
+ */
 static void zclSampleLight_IdentifyQueryRspCB(zclIdentifyQueryRsp_t *pRsp) {
   zstack_zdoMatchDescReq_t Req;
   uint16_t OnOffCluster = ZCL_CLUSTER_ID_GENERAL_ON_OFF;
@@ -1637,6 +1838,10 @@ static void zclSampleLight_IdentifyQueryRspCB(zclIdentifyQueryRsp_t *pRsp) {
     Zstackapi_ZdoMatchDescReq(appServiceTaskId, &Req);
   }
 }
+#endif
+#endif
+
+
 
 /*******************************************************************************
  * @fn      zclSampleLight_processZStackMsgs
@@ -1647,7 +1852,7 @@ static void zclSampleLight_IdentifyQueryRspCB(zclIdentifyQueryRsp_t *pRsp) {
  *
  * @return  void
  */
-static void zclSampleLight_processZStackMsgs(zstackmsg_genericReq_t *pMsg) {
+void zclSampleLight_processZStackMsgs(zstackmsg_genericReq_t *pMsg) {
   switch (pMsg->hdr.event) {
   case zstackmsg_CmdIDs_BDB_NOTIFICATION: {
     zstackmsg_bdbNotificationInd_t *pInd;
@@ -1867,7 +2072,7 @@ static void zclSampleLight_processZStackMsgs(zstackmsg_genericReq_t *pMsg) {
  * @return      none
  *
  */
-static void
+void
 zclSampleLight_processAfIncomingMsgInd(zstack_afIncomingMsgInd_t *pInMsg) {
   afIncomingMSGPacket_t afMsg;
 
@@ -1904,6 +2109,20 @@ zclSampleLight_processAfIncomingMsgInd(zstack_afIncomingMsgInd_t *pInMsg) {
 
   zcl_ProcessMessageMSG(&afMsg);
 }
+
+/*********************************************************************
+ * @fn      zclSampleLight_ProcessCommissioningStatus
+ *
+ * @brief   Callback in which the status of the commissioning process are
+ * reported
+ *
+ * @param   bdbCommissioningModeMsg - Context message of the status of a
+ * commissioning process
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_ProcessCommissioningStatus
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_ProcessCommissioningStatus
@@ -2031,6 +2250,23 @@ static void zclSampleLight_ProcessCommissioningStatus(
   }
 
 }
+#endif
+
+
+/*********************************************************************
+ * @fn      zclSampleLight_BasicResetCB
+ *
+ * @brief   Callback from the ZCL General Cluster Library
+ *          to set all the Basic Cluster attributes to default values.
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_BasicResetCB
+#if 0
+// [MOVED to zcl_app_clusters.c] Function zclSampleLight_BasicResetCB
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_BasicResetCB
@@ -2050,6 +2286,25 @@ static void zclSampleLight_BasicResetCB(void) {
   zclSampleLight_UpdateLedState();
 
 }
+#endif
+#endif
+
+
+
+/*********************************************************************
+ * @fn      zclSampleLight_OnOffCB
+ *
+ * @brief   Callback from the ZCL General Cluster Library when
+ *          it received an On/Off Command for this application.
+ *
+ * @param   cmd - COMMAND_ON_OFF_ON, COMMAND_ON_OFF_OFF or COMMAND_ON_OFF_TOGGLE
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_OnOffCB
+#if 0
+// [MOVED to zcl_app_clusters.c] Function zclSampleLight_OnOffCB
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_OnOffCB
@@ -2122,8 +2377,24 @@ static void zclSampleLight_OnOffCB(uint8_t cmd) {
 
 
 }
+#endif
+#endif
+
+
 
 #ifdef ZCL_LEVEL_CTRL
+
+/*******************************************************************************
+ * @fn      zclSampleLight_processLevelControlTimeoutCallback
+ *
+ * @brief   Timeout handler function
+ *
+ * @param   a0 - ignored
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_processLevelControlTimeoutCallback
+#if 0
 
 /*******************************************************************************
  * @fn      zclSampleLight_processLevelControlTimeoutCallback
@@ -2142,6 +2413,8 @@ static void zclSampleLight_processLevelControlTimeoutCallback(UArg a0) {
   // Wake up the application thread when it waits for clock event
   Semaphore_post(appSemHandle);
 }
+#endif
+
 
 /*********************************************************************
  * @fn      zclSampleLight_TimeRateHelper
@@ -2153,7 +2426,7 @@ static void zclSampleLight_processLevelControlTimeoutCallback(UArg a0) {
  * @return  diff (directly), zclSampleLight_CurrentLevel32 and
  * zclSampleLight_NewLevel, zclSampleLight_NewLevelUp
  */
-static uint32_t zclSampleLight_TimeRateHelper(uint8_t newLevel) {
+uint32_t zclSampleLight_TimeRateHelper(uint8_t newLevel) {
   uint32_t diff;
   uint32_t newLevel32;
 
@@ -2185,6 +2458,19 @@ static uint32_t zclSampleLight_TimeRateHelper(uint8_t newLevel) {
  *
  * @return  none
  */
+// [MOVED to separate module] Function zclSampleLight_MoveBasedOnRate
+#if 0
+
+/*********************************************************************
+ * @fn      zclSampleLight_MoveBasedOnRate
+ *
+ * @brief   Calculate time based on rate, and startup level state machine
+ *
+ * @param   newLevel - new level for current level
+ * @param   rate16   - fixed point rate (e.g. 16.123)
+ *
+ * @return  none
+ */
 static void zclSampleLight_MoveBasedOnRate(uint8_t newLevel, uint32_t rate) {
   uint32_t diff;
 
@@ -2200,6 +2486,21 @@ static void zclSampleLight_MoveBasedOnRate(uint8_t newLevel, uint32_t rate) {
   UtilTimer_setTimeout(LevelControlClkHandle, 100);
   UtilTimer_start(&LevelControlClkStruct);
 }
+#endif
+
+
+/*********************************************************************
+ * @fn      zclSampleLight_MoveBasedOnTime
+ *
+ * @brief   Calculate rate based on time, and startup level state machine
+ *
+ * @param   newLevel  - new level for current level
+ * @param   time      - in 10ths of seconds
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_MoveBasedOnTime
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_MoveBasedOnTime
@@ -2222,6 +2523,8 @@ static void zclSampleLight_MoveBasedOnTime(uint8_t newLevel, uint16_t time) {
   UtilTimer_setTimeout(LevelControlClkHandle, 100);
   UtilTimer_start(&LevelControlClkStruct);
 }
+#endif
+
 
 /*********************************************************************
  * @fn      zclSampleLight_GetTime
@@ -2234,7 +2537,7 @@ static void zclSampleLight_MoveBasedOnTime(uint8_t newLevel, uint16_t time) {
  *
  * @return  none
  */
-static uint16_t zclSampleLight_GetTime(uint8_t newLevel, uint16_t time) {
+uint16_t zclSampleLight_GetTime(uint8_t newLevel, uint16_t time) {
   // there is a hierarchy of the amount of time to use for transitioning
   // check each one in turn. If none of defaults are set, then use fastest
   // time possible.
@@ -2263,6 +2566,20 @@ static uint16_t zclSampleLight_GetTime(uint8_t newLevel, uint16_t time) {
 
   return (time);
 }
+
+/*********************************************************************
+ * @fn      zclSampleLight_DefaultMove
+ *
+ * @brief   We were turned on/off. Use default time to move to on or off.
+ *
+ * @param   zclSampleLight_OnOff - must be set prior to calling this function.
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_DefaultMove
+#if 0
+// [MOVED to zcl_app_clusters.c] Function zclSampleLight_DefaultMove
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_DefaultMove
@@ -2317,6 +2634,22 @@ static void zclSampleLight_DefaultMove(uint8_t OnOff) {
   zclSampleLight_WithOnOff = TRUE;
   zclSampleLight_MoveBasedOnRate(newLevel, rate);
 }
+#endif
+#endif
+
+
+
+/*********************************************************************
+ * @fn      zclSampleLight_AdjustLightLevel
+ *
+ * @brief   Called each 10th of a second while state machine running
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_AdjustLightLevel
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_AdjustLightLevel
@@ -2385,6 +2718,23 @@ static void zclSampleLight_AdjustLightLevel(void) {
     UtilTimer_start(&LevelControlClkStruct);
   }
 }
+#endif
+
+
+/*********************************************************************
+ * @fn      zclSampleLight_LevelControlMoveToLevelCB
+ *
+ * @brief   Callback from the ZCL General Cluster Library when
+ *          it received a LevelControlMoveToLevel Command for this application.
+ *
+ * @param   pCmd - ZigBee command parameters
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_LevelControlMoveToLevelCB
+#if 0
+// [MOVED to zcl_app_clusters.c] Function zclSampleLight_LevelControlMoveToLevelCB
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_LevelControlMoveToLevelCB
@@ -2402,6 +2752,23 @@ static void zclSampleLight_LevelControlMoveToLevelCB(zclLCMoveToLevel_t *pCmd) {
   zclSampleLight_WithOnOff = pCmd->withOnOff;
   zclSampleLight_MoveBasedOnTime(pCmd->level, pCmd->transitionTime);
 }
+#endif
+#endif
+
+
+
+/*********************************************************************
+ * @fn      zclSampleLight_LevelControlMoveCB
+ *
+ * @brief   Callback from the ZCL General Cluster Library when
+ *          it received a LevelControlMove Command for this application.
+ *
+ * @param   pCmd - ZigBee command parameters
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_LevelControlMoveCB
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_LevelControlMoveCB
@@ -2432,6 +2799,21 @@ static void zclSampleLight_LevelControlMoveCB(zclLCMove_t *pCmd) {
   rate = (uint32_t)100 * pCmd->rate;
   zclSampleLight_MoveBasedOnRate(newLevel, rate);
 }
+#endif
+
+
+/*********************************************************************
+ * @fn      zclSampleLight_LevelControlStepCB
+ *
+ * @brief   Callback from the ZCL General Cluster Library when
+ *          it received an On/Off Command for this application.
+ *
+ * @param   pCmd - ZigBee command parameters
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_LevelControlStepCB
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_LevelControlStepCB
@@ -2468,6 +2850,21 @@ static void zclSampleLight_LevelControlStepCB(zclLCStep_t *pCmd) {
   zclSampleLight_WithOnOff = pCmd->withOnOff;
   zclSampleLight_MoveBasedOnTime(newLevel, pCmd->transitionTime);
 }
+#endif
+
+
+/*********************************************************************
+ * @fn      zclSampleLight_LevelControlStopCB
+ *
+ * @brief   Callback from the ZCL General Cluster Library when
+ *          it received an Level Control Stop Command for this application.
+ *
+ * @param   pCmd - ZigBee command parameters
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_LevelControlStopCB
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_LevelControlStopCB
@@ -2489,6 +2886,8 @@ static void zclSampleLight_LevelControlStopCB(zclLCStop_t *pCmd) {
 
   zclSampleLight_LevelRemainingTime = 0;
 }
+#endif
+
 
 /*********************************************************************
  * @fn      zclSampleLight_LevelControlMoveToClosestFrequencyCB
@@ -2506,6 +2905,25 @@ zclSampleLight_LevelControlMoveToClosestFrequencyCB(zclLCMoveFreq_t *pCmd) {
   // TODO
 }
 #endif
+
+/******************************************************************************
+ *
+ *  Functions for processing ZCL Foundation incoming Command/Response messages
+ *
+ *****************************************************************************/
+
+/*********************************************************************
+ * @fn      zclSampleLight_SceneRecallCB
+ *
+ * @brief   Callback from the ZCL Scenes Cluster Library
+ *          to recall a set of attributes from a stored scene.
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_SceneRecallCB
+#if 0
 
 /******************************************************************************
  *
@@ -2567,6 +2985,21 @@ static void zclSampleLight_SceneRecallCB(zclSceneReq_t *pReq) {
 
   zclSampleLight_UpdateLedState();
 }
+#endif
+
+
+/*********************************************************************
+ * @fn      zclSampleLight_SceneStoreCB
+ *
+ * @brief   Callback from the ZCL Scenes Cluster Library
+ *          to store a set of attributes to a specific scene.
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_SceneStoreCB
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_SceneStoreCB
@@ -2629,6 +3062,8 @@ static uint8_t zclSampleLight_SceneStoreCB(zclSceneReq_t *pReq) {
 
   return sceneChanged;
 }
+#endif
+
 
 /*********************************************************************
  * @fn      zclSampleLight_ReadWriteAttrCB
@@ -2665,7 +3100,7 @@ ZStatus_t zclSampleLight_ReadWriteAttrCB(uint16_t clusterId, uint16_t attrId,
  *
  * @return  uint8_t - TRUE if got handled
  */
-static uint8_t zclSampleLight_ProcessIncomingMsg(zclIncoming_t *pInMsg) {
+uint8_t zclSampleLight_ProcessIncomingMsg(zclIncoming_t *pInMsg) {
   uint8_t handled = FALSE;
 
   switch (pInMsg->hdr.commandID) {
@@ -2731,7 +3166,7 @@ static uint8_t zclSampleLight_ProcessIncomingMsg(zclIncoming_t *pInMsg) {
  *
  * @return  none
  */
-static uint8_t zclSampleLight_ProcessInReadRspCmd(zclIncoming_t *pInMsg) {
+uint8_t zclSampleLight_ProcessInReadRspCmd(zclIncoming_t *pInMsg) {
   zclReadRspCmd_t *readRspCmd;
   uint8_t i;
 
@@ -2756,7 +3191,7 @@ static uint8_t zclSampleLight_ProcessInReadRspCmd(zclIncoming_t *pInMsg) {
  *
  * @return  none
  */
-static uint8_t zclSampleLight_ProcessInWriteRspCmd(zclIncoming_t *pInMsg) {
+uint8_t zclSampleLight_ProcessInWriteRspCmd(zclIncoming_t *pInMsg) {
   zclWriteRspCmd_t *writeRspCmd;
   uint8_t i;
 
@@ -2779,7 +3214,7 @@ static uint8_t zclSampleLight_ProcessInWriteRspCmd(zclIncoming_t *pInMsg) {
  *
  * @return  none
  */
-static uint8_t zclSampleLight_ProcessInDefaultRspCmd(zclIncoming_t *pInMsg) {
+uint8_t zclSampleLight_ProcessInDefaultRspCmd(zclIncoming_t *pInMsg) {
   // zclDefaultRspCmd_t *defaultRspCmd = (zclDefaultRspCmd_t *)pInMsg->attrCmd;
 
   // Device is notified of the Default Response command.
@@ -2798,7 +3233,7 @@ static uint8_t zclSampleLight_ProcessInDefaultRspCmd(zclIncoming_t *pInMsg) {
  *
  * @return  none
  */
-static uint8_t zclSampleLight_ProcessInDiscCmdsRspCmd(zclIncoming_t *pInMsg) {
+uint8_t zclSampleLight_ProcessInDiscCmdsRspCmd(zclIncoming_t *pInMsg) {
   zclDiscoverCmdsCmdRsp_t *discoverRspCmd;
   uint8_t i;
 
@@ -2819,7 +3254,7 @@ static uint8_t zclSampleLight_ProcessInDiscCmdsRspCmd(zclIncoming_t *pInMsg) {
  *
  * @return  none
  */
-static uint8_t zclSampleLight_ProcessInDiscAttrsRspCmd(zclIncoming_t *pInMsg) {
+uint8_t zclSampleLight_ProcessInDiscAttrsRspCmd(zclIncoming_t *pInMsg) {
   zclDiscoverAttrsRspCmd_t *discoverRspCmd;
   uint8_t i;
 
@@ -2840,8 +3275,7 @@ static uint8_t zclSampleLight_ProcessInDiscAttrsRspCmd(zclIncoming_t *pInMsg) {
  *
  * @return  none
  */
-static uint8_t
-zclSampleLight_ProcessInDiscAttrsExtRspCmd(zclIncoming_t *pInMsg) {
+uint8_t zclSampleLight_ProcessInDiscAttrsExtRspCmd(zclIncoming_t *pInMsg) {
   zclDiscoverAttrsExtRsp_t *discoverRspCmd;
   uint8_t i;
 
@@ -2854,9 +3288,17 @@ zclSampleLight_ProcessInDiscAttrsExtRspCmd(zclIncoming_t *pInMsg) {
 }
 #endif // ZCL_DISCOVER
 
+// [MOVED to separate module] Function zclSampleLight_UiActionToggleLight
+#if 0
+
 void zclSampleLight_UiActionToggleLight(const int32_t _itemEntry) {
   zclSampleLight_OnOffCB(COMMAND_ON_OFF_TOGGLE);
 }
+#endif
+
+
+// [MOVED to separate module] Function zclSampleLight_UiActionSwitchDiscovery
+#if 0
 
 void zclSampleLight_UiActionSwitchDiscovery(const int32_t _itemEntry) {
 
@@ -2876,6 +3318,11 @@ void zclSampleLight_UiActionSwitchDiscovery(const int32_t _itemEntry) {
   zclGeneral_SendIdentifyQuery(SAMPLELIGHT_ENDPOINT, &destAddr, FALSE,
                                Rsp.zclFrameCounter);
 }
+#endif
+
+
+// [MOVED to separate module] Function zclSampleLight_UpdateLedState
+#if 0
 
 static void zclSampleLight_UpdateLedState(void) {
   // Get current ON/OFF state
@@ -2913,6 +3360,21 @@ static void zclSampleLight_UpdateLedState(void) {
 #endif
   }
 }
+#endif
+
+
+/*********************************************************************
+ * @fn      zclSampleLight_SendAttributeReports
+ *
+ * @brief   Send attribute reports to the coordinator
+ *          Reports OnOff state and Level (if level control enabled)
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_SendAttributeReports
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_SendAttributeReports
@@ -2992,6 +3454,18 @@ static void zclSampleLight_SendAttributeReports(void) {
   }
 #endif
 }
+#endif
+
+
+/****************************************************************************
+****************************************************************************/
+
+/*********************************************************************
+ * @fn      zclSampleLight_buttonCallback
+ * @brief   Callback from the Button driver (used when CUI is disabled)
+ */
+// [MOVED to separate module] Function zclSampleLight_buttonCallback
+#if 0
 
 /****************************************************************************
 ****************************************************************************/
@@ -3011,6 +3485,21 @@ static void zclSampleLight_buttonCallback(Button_Handle handle, Button_EventMask
     zclSampleLight_processKey(key, events);
   }
 }
+#endif
+
+
+/*********************************************************************
+ * @fn      zclSampleLight_processKey
+ *
+ * @brief   Key event handler function
+ *
+ * @param   key - key to handle action for
+ *          buttonEvents - event to handle action for
+ *
+ * @return  none
+ */
+// [MOVED to separate module] Function zclSampleLight_processKey
+#if 0
 
 /*********************************************************************
  * @fn      zclSampleLight_processKey
@@ -3038,6 +3527,8 @@ static void zclSampleLight_processKey(uint8_t key,
     }
   }
 }
+#endif
+
 
 #ifdef DMM_OAD
 /*********************************************************************

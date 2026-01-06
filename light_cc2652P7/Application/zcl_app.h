@@ -115,6 +115,7 @@ extern "C" {
 extern bdbTLDeviceInfo_t tlSampleLight_DeviceInfo;
 #endif
 
+extern afAddrType_t zclSampleLight_DstAddr;
 extern SimpleDescriptionFormat_t zclSampleLight_SimpleDesc;
 
 extern CONST zclCommandRec_t zclSampleLight_Cmds[];
@@ -197,6 +198,24 @@ extern uint8_t zclSampleLight_getCurrentLevelAttribute(void);
 void zclSampleLight_setGPSinkCommissioningMode(const int32_t _itemEntry);
 #endif
 #endif
+
+/*
+ * Main application functions
+ */
+extern void zclSampleLight_initialization(void);
+extern void zclSampleLight_initializeClocks(void);
+extern void zclSampleLight_Init(void);
+extern void zclSampleLight_initParameters(void);
+extern void zclSampleLight_process_loop(void);
+
+/*
+ * ZCL message processing functions
+ */
+extern uint8_t zclSampleLight_ProcessIncomingMsg(zclIncoming_t *pInMsg);
+extern ZStatus_t zclSampleLight_ReadWriteAttrCB(uint16_t clusterId, uint16_t attrId,
+                                                 uint8_t oper, uint8_t *pValue,
+                                                 uint16_t *pLen);
+
 /*********************************************************************
 *********************************************************************/
 
