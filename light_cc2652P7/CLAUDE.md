@@ -301,3 +301,20 @@ The application uses TI's Button driver with the following events:
 - **Event Processing**: zcl_app.c:2872-2887 (`zclSampleLight_processKey`)
 - **Event Handlers**: zcl_app.c:1264-1283
 - **Reset Timer**: zcl_app.c:910-914 (initialization), 1000-1005 (callback)
+
+## Common Errors to Avoid
+
+### Hardware Configuration
+- When debugging device blocking/unresponsiveness issues in Zigbee applications, check interrupt-context dependent hardware initialization functions like `rfDriverCallbackAntennaSwitching` which may not be correctly setting required hardware switches (e.g., PA switch for CC2652P7)
+- The `rfDriverCallbackAntennaSwitching` function for CC2652P7 is critical for proper device operation and must correctly configure the PA (Power Amplifier) switch on DIO29 - improper configuration causes device blocking and unresponsiveness
+- For CC2652P7 Zigbee module (RF-BM-2652P7), the antenna PA switch control must be properly implemented in `rfDriverCallbackAntennaSwitching` using the configured DIO pins to prevent device hang/blocking
+
+### Code Organization and Debugging
+- After debugging and resolving blocking/interrupt-related issues in embedded Zigbee applications, always remove temporary debug logging (`uart2_printf` statements) from production code to avoid potential ISR/callback context violations
+
+## Project Conventions
+
+### Code Modularization
+- Large monolithic application files (like the original 3000-line zcl_app.c for Zigbee Light applications) benefit from modularization by extracting related functionality into separate compilation units: `zcl_app_network.c`, `zcl_app_clusters.c`, `zcl_app_ui.c`, `zcl_app_reporting.c`, `zcl_app_uart.c` with a shared internal header (`zcl_app_internal.h`) for cross-module declarations
+- When converting a monolithic C file into modules, static storage class declarations must be removed from variables and functions that need to be shared across translation units, and appropriate extern declarations added to a shared internal header file
+- Zigbee application modularity pattern: separate cluster handlers (ZCL command processing) from network management (BDB commissioning), from UI layer (button/LED), from reporting logic, and from UART utilities to enable independent testing and maintenance

@@ -102,6 +102,13 @@ extern int32_t zclSampleLight_Rate32;
 // OnOff attribute
 extern uint8_t zclSampleLight_OnOff;
 
+// Occupancy Sensing attributes (for cross-module access)
+extern uint8_t  zclSampleLight_OccupancyMaxMotionGate;
+extern uint8_t  zclSampleLight_OccupancyMaxStaticGate;
+extern uint16_t zclSampleLight_OccupancyNoPeopleDuration;
+extern uint8_t  zclSampleLight_OccupancyMotionSensitivity[9];
+extern uint8_t  zclSampleLight_OccupancyStaticSensitivity[9];
+
 // Discovery endpoint
 extern uint8_t endPointDiscovered;
 

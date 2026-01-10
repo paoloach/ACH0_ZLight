@@ -463,3 +463,101 @@ void zclSampleLight_IdentifyQueryRspCB(zclIdentifyQueryRsp_t *pRsp) {
   }
 }
 
+/*********************************************************************
+ * @fn      zclSampleLight_OccupancyAttrWriteCB
+ *
+ * @brief   Callback from ZCL when occupancy config attributes are written
+ *
+ *          Handles writes to LD2410 configuration attributes and sends
+ *          corresponding commands to the sensor over UART.
+ *
+ * @param   attrId - attribute ID being written
+ * @param   pValue - pointer to attribute data
+ * @param   len - length of data
+ *
+ * @return  ZCL_STATUS_SUCCESS or error code
+ */
+uint8_t zclSampleLight_OccupancyAttrWriteCB(uint16_t attrId,
+                                            uint8_t *pValue,
+                                            uint16_t len) {
+    if (pValue == NULL) {
+        return ZCL_STATUS_INVALID_VALUE;
+    }
+
+    // Max motion gate (0x8010)
+    if (attrId == 0x8010) {
+        uint8_t gate = *pValue;
+        if (gate < 2 || gate > 8) {
+            return ZCL_STATUS_INVALID_VALUE;
+        }
+
+        // Send config to LD2410
+        LD2410_sendEnableConfig();
+        LD2410_sendMaxDistanceConfig(gate,
+                                     zclSampleLight_OccupancyMaxStaticGate,
+                                     zclSampleLight_OccupancyNoPeopleDuration);
+        LD2410_sendEndConfig();
+
+        uart2_printf("LD2410: MaxMotionGate set to %d\r\n", gate);
+        return ZCL_STATUS_SUCCESS;
+    }
+
+    // Max static gate (0x8011)
+    if (attrId == 0x8011) {
+        uint8_t gate = *pValue;
+        if (gate < 2 || gate > 8) {
+            return ZCL_STATUS_INVALID_VALUE;
+        }
+
+        LD2410_sendEnableConfig();
+        LD2410_sendMaxDistanceConfig(zclSampleLight_OccupancyMaxMotionGate,
+                                     gate,
+                                     zclSampleLight_OccupancyNoPeopleDuration);
+        LD2410_sendEndConfig();
+
+        uart2_printf("LD2410: MaxStaticGate set to %d\r\n", gate);
+        return ZCL_STATUS_SUCCESS;
+    }
+
+    // No-people duration (0x8012)
+    if (attrId == 0x8012) {
+        if (len != 2) {
+            return ZCL_STATUS_INVALID_VALUE;
+        }
+        uint16_t duration = BUILD_UINT16(pValue[0], pValue[1]);
+
+        LD2410_sendEnableConfig();
+        LD2410_sendMaxDistanceConfig(zclSampleLight_OccupancyMaxMotionGate,
+                                     zclSampleLight_OccupancyMaxStaticGate,
+                                     duration);
+        LD2410_sendEndConfig();
+
+        uart2_printf("LD2410: NoPeopleDuration set to %d sec\r\n", duration);
+        return ZCL_STATUS_SUCCESS;
+    }
+
+    // Sensitivity attributes (0x8020-0x8031)
+    if (attrId >= 0x8020 && attrId <= 0x8031) {
+        uint8_t sensitivity = *pValue;
+        if (sensitivity > 100) {
+            return ZCL_STATUS_INVALID_VALUE;
+        }
+
+        uint8_t gate = (attrId - 0x8020) / 2;  // Gate 0-8
+        bool isMotion = ((attrId - 0x8020) % 2 == 0);  // Even = motion, odd = static
+
+        uint8_t motionSens = isMotion ? sensitivity : zclSampleLight_OccupancyMotionSensitivity[gate];
+        uint8_t staticSens = isMotion ? zclSampleLight_OccupancyStaticSensitivity[gate] : sensitivity;
+
+        LD2410_sendEnableConfig();
+        LD2410_sendSensitivityConfig(gate, motionSens, staticSens);
+        LD2410_sendEndConfig();
+
+        uart2_printf("LD2410: Gate %d sensitivity set: %s=%d\r\n",
+                    gate, isMotion ? "motion" : "static", sensitivity);
+        return ZCL_STATUS_SUCCESS;
+    }
+
+    return ZCL_STATUS_UNSUPPORTED_ATTRIBUTE;
+}
+

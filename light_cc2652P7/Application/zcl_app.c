@@ -130,6 +130,8 @@ from off to on using the on or toggle command.
 #include "zcl_app_ui.h"
 #include "zcl_app_network.h"
 #include "zcl_app_internal.h"
+#include "zcl_app_ld2410.h"  // LD2410 radar sensor driver
+#include "zcl_ms.h"           // Measurement & Sensing cluster definitions
 
 #if !defined(DISABLE_GREENPOWER_BASIC_PROXY) && (ZG_BUILD_RTR_TYPE)
 #include "gp_common.h"
@@ -605,6 +607,10 @@ void zclSampleLight_initialization(void) {
   // Initialize UART2 FIRST so we can debug initialization
   uart2_init();
 
+  // Initialize LD2410 radar sensor on UART2_1
+  LD2410_init();
+  uart2_printf("LD2410 radar sensor initialized on UART2_1\r\n");
+
   /* Initialize user clocks */
   zclSampleLight_initializeClocks();
 
@@ -1037,6 +1043,39 @@ static void zclSampleLight_processRetrySteeringTimeoutCallback(UArg a0) {
   Semaphore_post(appSemHandle);
 }
 #endif
+
+/*******************************************************************************
+ * @fn      zclSampleLight_processLD2410DataEvent
+ *
+ * @brief   Process LD2410 radar sensor data received over UART
+ *
+ *          This function is called from the main event loop when
+ *          SAMPLEAPP_LD2410_DATA_RX_EVT is posted by the UART RX callback.
+ *          It parses incoming data frames and updates occupancy attributes.
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+static void zclSampleLight_processLD2410DataEvent(void) {
+    // Parse incoming UART data (safe - main task context)
+    if (LD2410_parseIncomingData()) {
+        LD2410_TargetData_t* pTargetData = LD2410_getTargetData();
+
+        // Update occupancy based on target state
+        bool occupied = (pTargetData->targetState != LD2410_TARGET_NONE);
+        zclSampleLight_updateOccupancyAttribute(occupied);
+
+        // Update distance and energy attributes
+        zclSampleLight_updateOccupancyTargetData(
+            pTargetData->movingTargetDistance,
+            pTargetData->stationaryTargetDistance,
+            pTargetData->movingTargetEnergy,
+            pTargetData->stationaryTargetEnergy
+        );
+
+    }
+}
 
 
 /*******************************************************************************
@@ -1490,6 +1529,18 @@ void zclSampleLight_process_loop(void) {
         appServiceTaskEvents &= ~SAMPLEAPP_SYNC_ATTR_EVT;
       }
 #endif // defined(USE_DMM) && defined(BLE_START)
+
+      // LD2410 Radar Sensor Event Handlers
+      if (appServiceTaskEvents & SAMPLEAPP_LD2410_DATA_RX_EVT) {
+        appServiceTaskEvents &= ~SAMPLEAPP_LD2410_DATA_RX_EVT;
+        zclSampleLight_processLD2410DataEvent();
+      }
+
+      if (appServiceTaskEvents & SAMPLEAPP_LD2410_ERROR_EVT) {
+        appServiceTaskEvents &= ~SAMPLEAPP_LD2410_ERROR_EVT;
+        uart2_printf("LD2410: UART error detected\r\n");
+        // Could implement error recovery here (e.g., reinit UART)
+      }
 
       // Button event handlers (always enabled, not dependent on DMM/BLE)
       if (appServiceTaskEvents & SAMPLEAPP_BUTTON_CLICK_EVT) {
@@ -3088,6 +3139,12 @@ ZStatus_t zclSampleLight_ReadWriteAttrCB(uint16_t clusterId, uint16_t attrId,
       return zclGeneral_ReadSceneCountCB(clusterId, attrId, oper, pValue, pLen);
     }
   }
+
+  // Handle Occupancy Sensing config attribute writes
+  if (clusterId == ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING && oper == ZCL_OPER_WRITE) {
+    return zclSampleLight_OccupancyAttrWriteCB(attrId, pValue, *pLen);
+  }
+
   return ZSuccess;
 }
 

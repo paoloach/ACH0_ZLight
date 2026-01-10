@@ -82,7 +82,9 @@ extern "C" {
 #define SAMPLEAPP_RETRY_STEERING_EVT 0x0100
 #define SAMPLEAPP_BUTTON_HOLD_EVT 0x0200
 #define SAMPLEAPP_BUTTON_CLICK_EVT 0x0400
+#define SAMPLEAPP_LD2410_ERROR_EVT 0x0800
 #define SAMPLEAPP_SEND_REPORTS_EVT 0x2000
+#define SAMPLEAPP_LD2410_DATA_RX_EVT 0x4000
 
 #if defined(Z_POWER_TEST)
 #define SAMPLEAPP_POWER_TEST_START_EVT 0x800
@@ -192,6 +194,16 @@ extern void zclSampleLight_updateCurrentLevelAttribute(uint8_t CurrentLevel);
  */
 extern uint8_t zclSampleLight_getCurrentLevelAttribute(void);
 #endif
+
+/*
+ * Occupancy Sensing functions
+ */
+extern void zclSampleLight_updateOccupancyAttribute(bool occupied);
+extern void zclSampleLight_updateOccupancyTargetData(uint16_t movingDist,
+                                                     uint16_t stationaryDist,
+                                                     uint8_t movingEnergy,
+                                                     uint8_t stationaryEnergy);
+extern uint8_t zclSampleLight_getOccupancyAttribute(void);
 
 #ifndef CUI_DISABLE
 #if defined(ENABLE_GREENPOWER_COMBO_BASIC)

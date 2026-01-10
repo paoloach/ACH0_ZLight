@@ -53,6 +53,13 @@ extern void zclSampleLight_SceneRecallCB(zclSceneReq_t *pReq);
 extern void zclSampleLight_BasicResetCB(void);
 extern void zclSampleLight_IdentifyQueryRspCB(zclIdentifyQueryRsp_t *pRsp);
 
+/*********************************************************************
+ * FUNCTIONS - Occupancy Sensing Cluster
+ */
+extern uint8_t zclSampleLight_OccupancyAttrWriteCB(uint16_t attrId,
+                                                   uint8_t *pValue,
+                                                   uint16_t len);
+
 #ifdef __cplusplus
 }
 #endif

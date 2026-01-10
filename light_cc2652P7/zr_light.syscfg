@@ -32,6 +32,7 @@ const TRNG         = scripting.addModule("/ti/drivers/TRNG");
 const TRNG1        = TRNG.addInstance();
 const UART2        = scripting.addModule("/ti/drivers/UART2", {}, false);
 const UART21       = UART2.addInstance();
+const UART22       = UART2.addInstance();
 const Button       = scripting.addModule("/ti/drivers/apps/Button");
 const Button1      = Button.addInstance();
 const LED          = scripting.addModule("/ti/drivers/apps/LED");
@@ -103,6 +104,11 @@ UART21.txRingBufferSize   = 256;
 UART21.rxRingBufferSize   = 16;
 UART21.uart.$assign       = "UART0";
 UART21.uart.txPin.$assign = "DIO_16";
+
+UART22.$name              = "CONFIG_UART2_1";
+UART22.rxRingBufferSize   = 128;
+UART22.uart.txPin.$assign = "DIO_22";
+UART22.uart.rxPin.$assign = "DIO_23";
 
 Button1.$name          = "CONFIG_BTN_LEFT";
 Button1.autoHwConfig   = false;
@@ -177,3 +183,10 @@ zstack.advanced.$name                        = "ti_zstack_advanced_zstack_advanc
 zstack.advanced.routing.$name                = "ti_zstack_advanced_zstack_routing0";
 zstack.advanced.packetSending.$name          = "ti_zstack_advanced_zstack_packet_sending0";
 zstack.advanced.tableSize.$name              = "ti_zstack_advanced_zstack_table_size0";
+
+/**
+ * Pinmux solution for unlocked pins/peripherals. This ensures that minor changes to the automatic solver in a future
+ * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
+ * re-solve from scratch.
+ */
+UART22.uart.$suggestSolution = "UART1";
