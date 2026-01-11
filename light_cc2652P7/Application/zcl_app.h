@@ -85,6 +85,7 @@ extern "C" {
 #define SAMPLEAPP_LD2410_ERROR_EVT 0x0800
 #define SAMPLEAPP_SEND_REPORTS_EVT 0x2000
 #define SAMPLEAPP_LD2410_DATA_RX_EVT 0x4000
+#define SAMPLEAPP_LD2410_READ_PARAMS_EVT 0x10000
 
 #if defined(Z_POWER_TEST)
 #define SAMPLEAPP_POWER_TEST_START_EVT 0x800
@@ -203,6 +204,9 @@ extern void zclSampleLight_updateOccupancyTargetData(uint16_t movingDist,
                                                      uint16_t stationaryDist,
                                                      uint8_t movingEnergy,
                                                      uint8_t stationaryEnergy);
+extern void zclSampleLight_updateOccupancyConfig(uint8_t maxMotion,
+                                                 uint8_t maxStatic,
+                                                 uint16_t timeout);
 extern uint8_t zclSampleLight_getOccupancyAttribute(void);
 
 #ifndef CUI_DISABLE
@@ -224,9 +228,10 @@ extern void zclSampleLight_process_loop(void);
  * ZCL message processing functions
  */
 extern uint8_t zclSampleLight_ProcessIncomingMsg(zclIncoming_t *pInMsg);
-extern ZStatus_t zclSampleLight_ReadWriteAttrCB(uint16_t clusterId, uint16_t attrId,
-                                                 uint8_t oper, uint8_t *pValue,
-                                                 uint16_t *pLen);
+extern ZStatus_t zclSampleLight_ReadWriteAttrCB(uint16_t clusterId,
+                                                uint16_t attrId, uint8_t oper,
+                                                uint8_t *pValue,
+                                                uint16_t *pLen);
 
 /*********************************************************************
 *********************************************************************/

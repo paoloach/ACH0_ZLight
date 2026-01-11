@@ -1,618 +1,658 @@
 /**************************************************************************************************
   Filename:       zcl_app_ld2410.c
   Description:    HLK-LD2410C radar sensor driver implementation
-
-  Copyright 2026 Texas Instruments Incorporated. All rights reserved.
-
-  IMPORTANT: Your use of this Software is limited to those specific rights
-  granted under the terms of a software license agreement between the user
-  who downloaded the software, his/her employer (which must be your employer)
-  and Texas Instruments Incorporated (the "License").
 **************************************************************************************************/
 
-/*********************************************************************
- * INCLUDES
- */
 #include "zcl_app_ld2410.h"
+#include "ti_drivers_config.h"
 #include "zcl_app.h"
 #include "zcl_app_internal.h"
 #include "zcl_app_uart.h"
-#include <ti/drivers/UART2.h>
-#include <ti/sysbios/knl/Semaphore.h>
-#include "ti_drivers_config.h"
 #include <string.h>
+#include <ti/drivers/UART2.h>
+#include <ti/sysbios/BIOS.h>
+#include <ti/sysbios/knl/Semaphore.h>
+#include <ti/sysbios/knl/Task.h>
 
-/*********************************************************************
- * MACROS
- */
+#define LD2410_TASK_PRIORITY 3
+#define LD2410_TASK_STACK_SIZE 2048
 
-/*********************************************************************
- * CONSTANTS
- */
-
-/*********************************************************************
- * TYPEDEFS
- */
-
-// Parser state machine states
 typedef enum {
-    PARSER_IDLE = 0,
-    PARSER_SEEK_HEADER,
-    PARSER_READ_LENGTH_LSB,
-    PARSER_READ_LENGTH_MSB,
-    PARSER_READ_DATA,
-    PARSER_VERIFY_FOOTER
-} ParserState_t;
+  LD2410_MSG_UNKNOWN = 0,
+  LD2410_MSG_BASIC_DATA,
+  LD2410_MSG_ENGINEERING_DATA,
+  LD2410_MSG_COMMAND_ACK
+} LD2410_MessageType_t;
 
-/*********************************************************************
- * GLOBAL VARIABLES
- */
-
-/*********************************************************************
- * LOCAL VARIABLES
- */
-
-// UART handle for LD2410
 static UART2_Handle ld2410Handle = NULL;
-
-// UART async read buffer (for callback mode)
 static uint8_t uartRxBuffer[32];
-
-// Circular buffer for incoming UART data
 static uint8_t rxCircularBuffer[LD2410_RX_BUFFER_SIZE];
 static volatile uint16_t rxWriteIndex = 0;
 static uint16_t rxReadIndex = 0;
-
-// Parser state
-static ParserState_t parserState = PARSER_IDLE;
-static uint8_t frameBuffer[LD2410_MAX_FRAME_SIZE];
-static uint16_t frameIndex = 0;
-static uint16_t expectedDataLength = 0;
-
-// Most recent target data
 static LD2410_TargetData_t currentTargetData = {0};
-static bool newDataAvailable = false;
 
-// Semaphore from main application (extern declaration)
-extern Semaphore_Handle appSemHandle;
-extern uint32_t appServiceTaskEvents;
+static Task_Handle ld2410TaskHandle = NULL;
+static Semaphore_Handle ld2410SemHandle = NULL;
+static Task_Struct ld2410TaskStruct;
 
-/*********************************************************************
- * LOCAL FUNCTIONS
- */
+#if defined(__TI_COMPILER_VERSION__) || defined(__clang__)
+#pragma DATA_ALIGN(ld2410TaskStack, 8)
+#endif
+static uint8_t ld2410TaskStack[LD2410_TASK_STACK_SIZE]
+    __attribute__((aligned(8)));
 
+static void LD2410_processingTask(UArg arg0, UArg arg1);
 static void LD2410_uartReadCallback(UART2_Handle handle, void *buf,
                                     size_t count, void *userArg,
                                     int_fast16_t status);
-static bool LD2410_searchAndParseFrame(void);
-static bool LD2410_validateAndExtractData(uint8_t *pData, uint16_t dataLen);
+static bool LD2410_findNextMessage(uint8_t *pMsgBuffer, uint16_t *pMsgLen,
+                                   uint16_t *pDataLen);
+static LD2410_MessageType_t LD2410_determineMessageType(uint8_t *pMsgBuffer,
+                                                        uint16_t msgLen,
+                                                        uint16_t dataLen);
+static void LD2410_handleBasicDataMessage(uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleEngineeringDataMessage(volatile uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleCommandAckMessage(uint8_t *pData, uint16_t dataLen);
 
-/*********************************************************************
- * PUBLIC FUNCTIONS
- */
+// Command ACK specific handlers
+static void LD2410_handleEnableConfigAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleEndConfigAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleMaxDistanceConfigAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleReadParamsAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleEnableEngModeAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleEndEngModeAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleSensitivityConfigAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleReadVersionAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleSetBaudAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleFactoryResetAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleRestartAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
 
-/**
- * @brief   Initialize LD2410 UART driver
- */
 void LD2410_init(void) {
-    UART2_Params uart2Params;
+  UART2_Params uart2Params;
+  Semaphore_Params semParams;
+  Task_Params taskParams;
 
-    uart2_printf("[LD2410] Initializing LD2410 radar sensor driver\r\n");
+  uart2_write_string("[LD2410] Driver Init...\r\n");
 
-    // Initialize UART parameters
-    UART2_Params_init(&uart2Params);
-    uart2Params.baudRate = 256000;  // LD2410 default baud rate
-    uart2Params.readMode = UART2_Mode_CALLBACK;  // Interrupt-driven RX
-    uart2Params.readCallback = LD2410_uartReadCallback;
-    uart2Params.writeMode = UART2_Mode_BLOCKING;  // Simple blocking writes
+  if (ld2410SemHandle == NULL) {
+    Semaphore_Params_init(&semParams);
+    semParams.mode = Semaphore_Mode_BINARY;
+    ld2410SemHandle = Semaphore_create(0, &semParams, NULL);
+  }
 
-    // Open UART2_1 (configured in SysConfig)
-    ld2410Handle = UART2_open(CONFIG_UART2_1, &uart2Params);
+  if (ld2410TaskHandle == NULL) {
+    Task_Params_init(&taskParams);
+    taskParams.stackSize = LD2410_TASK_STACK_SIZE;
+    taskParams.priority = LD2410_TASK_PRIORITY;
+    taskParams.stack = ld2410TaskStack;
+    Task_construct(&ld2410TaskStruct, (Task_FuncPtr)LD2410_processingTask,
+                   &taskParams, NULL);
+    ld2410TaskHandle = Task_handle(&ld2410TaskStruct);
+  }
 
-    if (ld2410Handle != NULL) {
-        uart2_printf("[LD2410] UART initialized successfully at 256000 baud\r\n");
+  UART2_Params_init(&uart2Params);
+  uart2Params.baudRate = 256000;
+  uart2Params.readMode = UART2_Mode_CALLBACK;
+  uart2Params.readCallback = LD2410_uartReadCallback;
+  uart2Params.readReturnMode = UART2_ReadReturnMode_PARTIAL;
+  uart2Params.writeMode = UART2_Mode_BLOCKING;
 
-        // Initialize parser state
-        parserState = PARSER_IDLE;
-        rxWriteIndex = 0;
-        rxReadIndex = 0;
-        frameIndex = 0;
-        newDataAvailable = false;
+  ld2410Handle = UART2_open(CONFIG_UART2_1, &uart2Params);
 
-        // Start async read (callback mode requires explicit UART2_read call)
-        int32_t readStatus = UART2_read(ld2410Handle, uartRxBuffer, sizeof(uartRxBuffer), NULL);
-
-        if (readStatus == UART2_STATUS_SUCCESS) {
-            uart2_printf("[LD2410] Async read started, ready to receive data\r\n");
-        } else {
-            uart2_printf("[LD2410] WARNING: Failed to start async read (status=%d)\r\n", readStatus);
-        }
-    } else {
-        uart2_printf("[LD2410] ERROR: Failed to initialize UART\r\n");
-    }
-    // If init fails, ld2410Handle will be NULL - calling functions will handle this
+  if (ld2410Handle != NULL) {
+    uart2_write_string("[LD2410] UART OPEN SUCCESS\r\n");
+    rxWriteIndex = 0;
+    rxReadIndex = 0;
+    UART2_read(ld2410Handle, uartRxBuffer, sizeof(uartRxBuffer), NULL);
+  } else {
+    uart2_write_string("[LD2410] ERROR: UART OPEN FAILED\r\n");
+  }
 }
 
-/**
- * @brief   UART RX Callback - RUNS IN INTERRUPT CONTEXT!
- *
- * CRITICAL: This callback executes in interrupt context
- * DO NOT call:
- *   - uart2_printf() (uses malloc)
- *   - Zstackapi_*() functions
- *   - Any complex processing
- *
- * Only post event to main loop for safe processing
- */
+static void LD2410_processingTask(UArg arg0, UArg arg1) {
+  uint8_t msgBuffer[LD2410_MAX_FRAME_SIZE];
+  uint16_t msgLen, dataLen;
+  uint32_t lastLogTime = 0;
+
+  while (1) {
+    Semaphore_pend(ld2410SemHandle, BIOS_WAIT_FOREVER);
+    while (LD2410_findNextMessage(msgBuffer, &msgLen, &dataLen)) {
+      LD2410_MessageType_t msgType =
+          LD2410_determineMessageType(msgBuffer, msgLen, dataLen);
+      uint8_t *pData = &msgBuffer[6];
+
+      uint32_t now = ClockP_getSystemTicks();
+      bool shouldLog =
+          (now - lastLogTime) > 500000; // Log ogni ~5 secondi (con tick a 10us)
+
+      switch (msgType) {
+      case LD2410_MSG_BASIC_DATA:
+        if (shouldLog) {
+          uart2_write_string("[LD2410] Basic Data RX\r\n");
+          lastLogTime = now;
+        }
+        LD2410_handleBasicDataMessage(pData, dataLen);
+        break;
+      case LD2410_MSG_ENGINEERING_DATA:
+        if (shouldLog) {
+          uart2_write_string("[LD2410] Engineering Data RX\r\n");
+          lastLogTime = now;
+        }
+        LD2410_handleEngineeringDataMessage(pData, dataLen);
+        break;
+      case LD2410_MSG_COMMAND_ACK:
+        LD2410_handleCommandAckMessage(pData, dataLen);
+        break;
+      default:
+        break;
+      }
+    }
+  }
+}
+
 static void LD2410_uartReadCallback(UART2_Handle handle, void *buf,
                                     size_t count, void *userArg,
                                     int_fast16_t status) {
-    (void)userArg;
-
-    // CRITICAL: Interrupt context - only post event and restart read
-    if (status == UART2_STATUS_SUCCESS && count > 0) {
-        // Copy received data from buffer to circular buffer
-        uint8_t *pData = (uint8_t *)buf;
-        for (size_t i = 0; i < count; i++) {
-            rxCircularBuffer[rxWriteIndex] = pData[i];
-            rxWriteIndex = (rxWriteIndex + 1) % LD2410_RX_BUFFER_SIZE;
-        }
-
-        // Post event to main loop for safe processing
-        appServiceTaskEvents |= SAMPLEAPP_LD2410_DATA_RX_EVT;
-        Semaphore_post(appSemHandle);
+  if (status == UART2_STATUS_SUCCESS && count > 0) {
+    uint8_t *pData = (uint8_t *)buf;
+    for (size_t i = 0; i < count; i++) {
+      rxCircularBuffer[rxWriteIndex] = pData[i];
+      rxWriteIndex = (rxWriteIndex + 1) % LD2410_RX_BUFFER_SIZE;
     }
-    else if (status != UART2_STATUS_SUCCESS) {
-        // UART error occurred
-        appServiceTaskEvents |= SAMPLEAPP_LD2410_ERROR_EVT;
-        Semaphore_post(appSemHandle);
-    }
-
-    // Restart async read to continue receiving data
-    UART2_read(handle, uartRxBuffer, sizeof(uartRxBuffer), NULL);
+    Semaphore_post(ld2410SemHandle);
+  }
+  UART2_read(handle, uartRxBuffer, sizeof(uartRxBuffer), NULL);
 }
 
-/**
- * @brief   Parse incoming UART data for valid LD2410 frames
- *
- * This function is called from main loop (safe context) when
- * SAMPLEAPP_LD2410_DATA_RX_EVT is posted.
- *
- * Searches circular buffer for frame header and validates frame structure.
- *
- * @return  true if valid frame parsed, false otherwise
- */
-bool LD2410_parseIncomingData(void) {
-    if (ld2410Handle == NULL) {
+static bool LD2410_findNextMessage(uint8_t *pMsgBuffer, uint16_t *pMsgLen,
+                                   uint16_t *pDataLen) {
+  uint16_t avail;
+  if (rxWriteIndex >= rxReadIndex)
+    avail = rxWriteIndex - rxReadIndex;
+  else
+    avail = LD2410_RX_BUFFER_SIZE - rxReadIndex + rxWriteIndex;
+  if (avail < 10)
+    return false;
+  for (uint16_t sIdx = 0; sIdx < avail - 9; sIdx++) {
+    uint16_t idx = (rxReadIndex + sIdx) % LD2410_RX_BUFFER_SIZE;
+    // Data Frame Start: F4 F3 F2 F1
+    if (rxCircularBuffer[idx] == 0xF4 &&
+        rxCircularBuffer[(idx + 1) % LD2410_RX_BUFFER_SIZE] == 0xF3) {
+      uint16_t frameIdx = (idx + 4) % LD2410_RX_BUFFER_SIZE;
+      uint16_t dLen =
+          rxCircularBuffer[frameIdx] |
+          (rxCircularBuffer[(frameIdx + 1) % LD2410_RX_BUFFER_SIZE] << 8);
+      uint16_t tLen = 4 + 2 + dLen + 4;
+      if (sIdx + tLen > avail)
         return false;
+      uint16_t eIdx = idx;
+      for (uint16_t i = 0; i < tLen; i++) {
+        pMsgBuffer[i] = rxCircularBuffer[eIdx];
+        eIdx = (eIdx + 1) % LD2410_RX_BUFFER_SIZE;
+      }
+      rxReadIndex = (idx + tLen) % LD2410_RX_BUFFER_SIZE;
+      *pMsgLen = tLen;
+      *pDataLen = dLen;
+      return true;
     }
-
-    // Calculate buffer occupancy
-    uint16_t bufferOccupancy;
-    if (rxWriteIndex >= rxReadIndex) {
-        bufferOccupancy = rxWriteIndex - rxReadIndex;
-    } else {
-        bufferOccupancy = LD2410_RX_BUFFER_SIZE - rxReadIndex + rxWriteIndex;
-    }
-
-    if (bufferOccupancy == 0) {
-        uart2_printf("[LD2410] Parse called but buffer is empty\r\n");
+    // CMD Frame Start: FD FC FB FA
+    if (rxCircularBuffer[idx] == 0xFD &&
+        rxCircularBuffer[(idx + 1) % LD2410_RX_BUFFER_SIZE] == 0xFC) {
+      uint16_t frameIdx = (idx + 4) % LD2410_RX_BUFFER_SIZE;
+      uint16_t dLen =
+          rxCircularBuffer[frameIdx] |
+          (rxCircularBuffer[(frameIdx + 1) % LD2410_RX_BUFFER_SIZE] << 8);
+      uint16_t tLen = 4 + 2 + dLen + 4;
+      if (sIdx + tLen > avail)
         return false;
+      uint16_t eIdx = idx;
+      for (uint16_t i = 0; i < tLen; i++) {
+        pMsgBuffer[i] = rxCircularBuffer[eIdx];
+        eIdx = (eIdx + 1) % LD2410_RX_BUFFER_SIZE;
+      }
+      rxReadIndex = (idx + tLen) % LD2410_RX_BUFFER_SIZE;
+      *pMsgLen = tLen;
+      *pDataLen = dLen;
+      return true;
     }
-
-    // Search for valid frame in circular buffer
-    bool frameFound = LD2410_searchAndParseFrame();
-    if (!frameFound && bufferOccupancy > 0) {
-        uart2_printf("[LD2410] No valid frame found in %d bytes\r\n", bufferOccupancy);
-    }
-
-    return frameFound;
+  }
+  return false;
 }
 
-/**
- * @brief   Search circular buffer for frame header and parse frame
- *
- * Frame structure (basic mode):
- * [F4 F3 F2 F1] - Header (4 bytes)
- * [LL LL]       - Length LSB, MSB (2 bytes) - should be 0x000D (13)
- * [TT]          - Data type (1 byte) - 0x02 for basic mode
- * [AA]          - Data header (1 byte)
- * [DD...DD]     - Target data (9 bytes - see LD2410_TargetData_t)
- * [55]          - Tail (1 byte)
- * [00]          - Checksum (1 byte)
- * [F8 F7 F6 F5] - Footer (4 bytes)
- *
- * Total: 4 + 2 + 13 + 4 = 23 bytes
- *
- * @return  true if valid frame found and parsed
- */
-static bool LD2410_searchAndParseFrame(void) {
-    uint16_t availableBytes;
-    uint16_t searchIndex;
-    uint16_t tempReadIndex;
-    bool frameFound = false;
-
-    // Calculate available bytes in circular buffer
-    if (rxWriteIndex >= rxReadIndex) {
-        availableBytes = rxWriteIndex - rxReadIndex;
-    } else {
-        availableBytes = LD2410_RX_BUFFER_SIZE - rxReadIndex + rxWriteIndex;
-    }
-
-    // Need at least 23 bytes for complete basic frame
-    if (availableBytes < 23) {
-        return false;
-    }
-
-    // Search for frame header: F4 F3 F2 F1
-    tempReadIndex = rxReadIndex;
-    for (searchIndex = 0; searchIndex < availableBytes - 22; searchIndex++) {
-        uint16_t idx = (rxReadIndex + searchIndex) % LD2410_RX_BUFFER_SIZE;
-        uint16_t idx1 = (idx + 1) % LD2410_RX_BUFFER_SIZE;
-        uint16_t idx2 = (idx + 2) % LD2410_RX_BUFFER_SIZE;
-        uint16_t idx3 = (idx + 3) % LD2410_RX_BUFFER_SIZE;
-
-        if (rxCircularBuffer[idx] == LD2410_DATA_FRAME_START_0 &&
-            rxCircularBuffer[idx1] == LD2410_DATA_FRAME_START_1 &&
-            rxCircularBuffer[idx2] == LD2410_DATA_FRAME_START_2 &&
-            rxCircularBuffer[idx3] == LD2410_DATA_FRAME_START_3) {
-
-            // Found header! Extract frame
-            uint16_t frameIdx = (idx + 4) % LD2410_RX_BUFFER_SIZE;  // Skip header
-
-            // Read length (2 bytes, little-endian)
-            uint8_t lengthLSB = rxCircularBuffer[frameIdx];
-            frameIdx = (frameIdx + 1) % LD2410_RX_BUFFER_SIZE;
-            uint8_t lengthMSB = rxCircularBuffer[frameIdx];
-            frameIdx = (frameIdx + 1) % LD2410_RX_BUFFER_SIZE;
-            uint16_t dataLength = lengthLSB | (lengthMSB << 8);
-
-            // Validate length (should be 0x000D = 13 for basic mode)
-            if (dataLength != LD2410_BASIC_DATA_LENGTH) {
-                // Invalid length, skip this byte and continue searching
-                continue;
-            }
-
-            // Extract data section (13 bytes)
-            uint8_t dataSection[LD2410_BASIC_DATA_LENGTH];
-            for (uint16_t i = 0; i < LD2410_BASIC_DATA_LENGTH; i++) {
-                dataSection[i] = rxCircularBuffer[frameIdx];
-                frameIdx = (frameIdx + 1) % LD2410_RX_BUFFER_SIZE;
-            }
-
-            // Verify footer: F8 F7 F6 F5
-            uint16_t footerIdx = frameIdx;
-            if (rxCircularBuffer[footerIdx] == LD2410_DATA_FRAME_END_0 &&
-                rxCircularBuffer[(footerIdx + 1) % LD2410_RX_BUFFER_SIZE] == LD2410_DATA_FRAME_END_1 &&
-                rxCircularBuffer[(footerIdx + 2) % LD2410_RX_BUFFER_SIZE] == LD2410_DATA_FRAME_END_2 &&
-                rxCircularBuffer[(footerIdx + 3) % LD2410_RX_BUFFER_SIZE] == LD2410_DATA_FRAME_END_3) {
-
-                // Valid frame! Validate and extract target data
-                if (LD2410_validateAndExtractData(dataSection, dataLength)) {
-                    frameFound = true;
-                    newDataAvailable = true;
-
-                    // Update read index to skip parsed frame
-                    rxReadIndex = (footerIdx + 4) % LD2410_RX_BUFFER_SIZE;
-                    break;
-                } else {
-                    uart2_printf("[LD2410] Frame validation failed\r\n");
-                }
-            }
-        }
-    }
-
-    // If no frame found, advance read index to prevent buffer overflow
-    if (!frameFound && availableBytes > LD2410_RX_BUFFER_SIZE / 2) {
-        // Discard oldest half of buffer
-        rxReadIndex = (rxReadIndex + availableBytes / 2) % LD2410_RX_BUFFER_SIZE;
-    }
-
-    return frameFound;
+static LD2410_MessageType_t LD2410_determineMessageType(uint8_t *pMsgBuffer,
+                                                        uint16_t msgLen,
+                                                        uint16_t dataLen) {
+  if (pMsgBuffer[0] == 0xF4) {
+    if (pMsgBuffer[6] == 0x02)
+      return LD2410_MSG_BASIC_DATA;
+    if (pMsgBuffer[6] == 0x01)
+      return LD2410_MSG_ENGINEERING_DATA;
+  } else if (pMsgBuffer[0] == 0xFD)
+    return LD2410_MSG_COMMAND_ACK;
+  return LD2410_MSG_UNKNOWN;
 }
 
-/**
- * @brief   Validate data section and extract target data
- *
- * Data section structure (13 bytes):
- * Byte 0:    Data type (0x02 = basic)
- * Byte 1:    Data header (0xAA)
- * Byte 2:    Target state (0x00-0x03)
- * Bytes 3-4: Moving target distance (uint16_t, little-endian, cm)
- * Byte 5:    Moving target energy (uint8_t, 0-100)
- * Bytes 6-7: Stationary target distance (uint16_t, little-endian, cm)
- * Byte 8:    Stationary target energy (uint8_t, 0-100)
- * Bytes 9-10: Detection distance (uint16_t, little-endian, cm)
- * Byte 11:   Tail (0x55)
- * Byte 12:   Checksum (0x00)
- *
- * @param   pData - pointer to data section
- * @param   dataLen - length of data section (should be 13)
- *
- * @return  true if valid data extracted
- */
-static bool LD2410_validateAndExtractData(uint8_t *pData, uint16_t dataLen) {
-    if (pData == NULL || dataLen != LD2410_BASIC_DATA_LENGTH) {
-        return false;
-    }
+static void LD2410_handleBasicDataMessage(uint8_t *pData, uint16_t dataLen) {
+  static bool firstDataReceived = false;
 
-    // Validate data type (0x02 = basic mode)
-    if (pData[0] != LD2410_DATA_TYPE_BASIC) {
-        return false;
-    }
-
-    // Validate data header (0xAA)
-    if (pData[1] != LD2410_DATA_HEADER_BYTE) {
-        return false;
-    }
-
-    // Validate tail (0x55)
-    if (pData[11] != LD2410_DATA_TAIL_BYTE) {
-        return false;
-    }
-
-    // Validate checksum (0x00)
-    if (pData[12] != LD2410_DATA_CHECKSUM_BYTE) {
-        return false;
-    }
-
-    // Extract target data (Table 12 from protocol doc)
+  if (dataLen == 13 && pData[1] == 0xAA) {
     currentTargetData.targetState = pData[2];
-    currentTargetData.movingTargetDistance = pData[3] | (pData[4] << 8);  // Little-endian
+    currentTargetData.movingTargetDistance = pData[3] | (pData[4] << 8);
     currentTargetData.movingTargetEnergy = pData[5];
     currentTargetData.stationaryTargetDistance = pData[6] | (pData[7] << 8);
     currentTargetData.stationaryTargetEnergy = pData[8];
     currentTargetData.detectionDistance = pData[9] | (pData[10] << 8);
+    zclSampleLight_updateOccupancyAttribute(currentTargetData.targetState != 0);
+    zclSampleLight_updateOccupancyTargetData(
+        currentTargetData.movingTargetDistance,
+        currentTargetData.stationaryTargetDistance,
+        currentTargetData.movingTargetEnergy,
+        currentTargetData.stationaryTargetEnergy);
 
-    // Log presence detection data
-    const char* targetStateStr;
-    switch (currentTargetData.targetState) {
-        case LD2410_TARGET_NONE:
-            targetStateStr = "NO TARGET";
-            break;
-        case LD2410_TARGET_MOVING:
-            targetStateStr = "MOVING";
-            break;
-        case LD2410_TARGET_STATIONARY:
-            targetStateStr = "STATIONARY";
-            break;
-        case LD2410_TARGET_BOTH:
-            targetStateStr = "BOTH";
-            break;
-        default:
-            targetStateStr = "UNKNOWN";
-            uart2_printf("[LD2410] Detection: UNKNOWN state (0x%02X)\r\n",
-                         currentTargetData.targetState);
-            break;
+    // On first data reception, read sensor configuration
+    if (!firstDataReceived) {
+      firstDataReceived = true;
+      uart2_write_string("[LD2410] First data received - reading sensor configuration\r\n");
+
+      // Send command sequence: EnableConfig -> ReadParams -> EndConfig
+      // Per protocol section 2.4.1: must enable config before any command
+      LD2410_sendEnableConfig();
+      LD2410_sendReadParams();
+      LD2410_sendEndConfig();
     }
-
-    return true;
+  }
 }
 
-/**
- * @brief   Get pointer to most recent target data
- */
-LD2410_TargetData_t* LD2410_getTargetData(void) {
-    return &currentTargetData;
-}
+static void LD2410_handleEngineeringDataMessage(volatile uint8_t *pData, uint16_t dataLen) {
+  // Engineering mode data format (protocol Table 14):
+  // Byte 0: Data type (0x01) - already checked
+  // Byte 1: Header (0xAA)
+  // Byte 2: Target state
+  // Byte 3-4: Moving target distance (2 bytes, little-endian)
+  // Byte 5: Moving target energy (1 byte)
+  // Byte 6-7: Stationary target distance (2 bytes, little-endian)
+  // Byte 8: Stationary target energy (1 byte)
+  // Byte 9-10: Detection distance (2 bytes, little-endian)
+  // Byte 11: Max movement distance gate
+  // Byte 12: Max static distance gate
+  // Byte 13-21: Moving gate 0-8 energy values (9 bytes)
+  // Byte 22-30: Static gate 0-8 energy values (9 bytes)
+  // Byte 31+: Extra data (photosensitive, OUT status, etc.)
+  // Last-2: Tail (0x55)
+  // Last-1: Calibration (0x00)
 
-/**
- * @brief   Send "Enable Configuration" command
- *
- * Frame structure:
- * [FD FC FB FA] - Command frame header
- * [04 00]       - Data length = 4 bytes
- * [FF 00]       - Command word = 0x00FF
- * [01 00]       - Command value = 0x0001 (enable)
- * [04 03 02 01] - Command frame footer
- */
-void LD2410_sendEnableConfig(void) {
-    if (ld2410Handle == NULL) {
-        uart2_printf("[LD2410] ERROR: Cannot send Enable Config - UART not initialized\r\n");
-        return;
+  // Minimum length check: 1(type) + 1(header) + 9(base) + 2(gates) + 9(moving) + 9(static) + 1(tail) + 1(calib) = 33
+  if (dataLen < 33 || pData[1] != 0xAA) {
+    uart2_printf("[LD2410] Engineering Data: Invalid format (len=%d, header=0x%02X)\r\n",
+                 dataLen, pData[1]);
+    return;
+  }
+
+  // Parse basic target data (bytes 2-10, total 9 bytes)
+  currentTargetData.targetState = pData[2];
+  currentTargetData.movingTargetDistance = pData[3] | (pData[4] << 8);
+  currentTargetData.movingTargetEnergy = pData[5];
+  currentTargetData.stationaryTargetDistance = pData[6] | (pData[7] << 8);
+  currentTargetData.stationaryTargetEnergy = pData[8];
+  currentTargetData.detectionDistance = pData[9] | (pData[10] << 8);
+
+  // Parse max gate configuration (bytes 11-12)
+  uint8_t maxMovementGate = pData[11];
+  uint8_t maxStaticGate = pData[12];
+
+  // Update Zigbee attributes with basic data
+  zclSampleLight_updateOccupancyAttribute(currentTargetData.targetState != 0);
+  zclSampleLight_updateOccupancyTargetData(
+      currentTargetData.movingTargetDistance,
+      currentTargetData.stationaryTargetDistance,
+      currentTargetData.movingTargetEnergy,
+      currentTargetData.stationaryTargetEnergy);
+
+  // Log engineering data (gate energies) - periodically, not every frame
+  static uint32_t lastEngLogTime = 0;
+  uint32_t now = ClockP_getSystemTicks();
+
+  // Log detailed engineering data every ~10 seconds
+  if ((now - lastEngLogTime) > 1000000) {
+    uart2_write_string("[LD2410] Engineering Data Detail:\r\n");
+    uart2_printf("  Target State: %d, Distance: %d cm\r\n",
+                 currentTargetData.targetState, currentTargetData.detectionDistance);
+    uart2_printf("  Max Gates: Moving=%d, Static=%d\r\n", maxMovementGate, maxStaticGate);
+
+    uart2_write_string("  Moving Gate Energy (0-8): ");
+    for (int gate = 0; gate < 9; gate++) {
+      uart2_printf("%d ", pData[13 + gate]);
+    }
+    uart2_write_string("\r\n");
+
+    uart2_write_string("  Static Gate Energy (0-8): ");
+    for (int gate = 0; gate < 9; gate++) {
+      uart2_printf("%d ", pData[22 + gate]);
+    }
+    uart2_write_string("\r\n");
+
+    // Log extra data if available (photosensitive at byte 31, OUT status at byte 32)
+    if (dataLen >= 35) {
+      uart2_printf("  Photosensitive: %d, OUT Status: %d\r\n", pData[31], pData[32]);
     }
 
-    uart2_printf("[LD2410] Sending Enable Configuration command\r\n");
-
-    uint8_t cmd[] = {
-        LD2410_CMD_FRAME_START_0, LD2410_CMD_FRAME_START_1,
-        LD2410_CMD_FRAME_START_2, LD2410_CMD_FRAME_START_3,  // Header
-        0x04, 0x00,                                           // Length = 4
-        0xFF, 0x00,                                           // Command = 0x00FF
-        0x01, 0x00,                                           // Value = 0x0001
-        LD2410_CMD_FRAME_END_0, LD2410_CMD_FRAME_END_1,
-        LD2410_CMD_FRAME_END_2, LD2410_CMD_FRAME_END_3       // Footer
-    };
-
-    size_t bytesWritten = 0;
-    UART2_write(ld2410Handle, cmd, sizeof(cmd), &bytesWritten);
-
-    uart2_printf("[LD2410] Enable Config sent (%d bytes)\r\n", bytesWritten);
+    lastEngLogTime = now;
+  }
 }
 
-/**
- * @brief   Send "End Configuration" command
- *
- * Frame structure:
- * [FD FC FB FA] - Command frame header
- * [02 00]       - Data length = 2 bytes
- * [FE 00]       - Command word = 0x00FE
- * [04 03 02 01] - Command frame footer
- */
-void LD2410_sendEndConfig(void) {
-    if (ld2410Handle == NULL) {
-        uart2_printf("[LD2410] ERROR: Cannot send End Config - UART not initialized\r\n");
-        return;
-    }
+static void LD2410_handleCommandAckMessage(uint8_t *pData, uint16_t dataLen) {
+  if (dataLen < 4)
+    return;
 
-    uart2_printf("[LD2410] Sending End Configuration command\r\n");
+  uint16_t cmdId = pData[0] | (pData[1] << 8);
+  uint16_t result = pData[2] | (pData[3] << 8);
 
-    uint8_t cmd[] = {
-        LD2410_CMD_FRAME_START_0, LD2410_CMD_FRAME_START_1,
-        LD2410_CMD_FRAME_START_2, LD2410_CMD_FRAME_START_3,  // Header
-        0x02, 0x00,                                           // Length = 2
-        0xFE, 0x00,                                           // Command = 0x00FE
-        LD2410_CMD_FRAME_END_0, LD2410_CMD_FRAME_END_1,
-        LD2410_CMD_FRAME_END_2, LD2410_CMD_FRAME_END_3       // Footer
-    };
+  // Per protocol Table 5: ACK command word = Send command word | 0x0100
+  // Strip the ACK bit to get the original command
+  uint16_t originalCmd = cmdId & ~0x0100;
 
-    size_t bytesWritten = 0;
-    UART2_write(ld2410Handle, cmd, sizeof(cmd), &bytesWritten);
+  // Route to specific handler based on original command ID
+  switch (originalCmd) {
+    case LD2410_CMD_ENABLE_CONFIG:
+      LD2410_handleEnableConfigAck(result, pData, dataLen);
+      break;
 
-    uart2_printf("[LD2410] End Config sent (%d bytes)\r\n", bytesWritten);
+    case LD2410_CMD_END_CONFIG:
+      LD2410_handleEndConfigAck(result, pData, dataLen);
+      break;
+
+    case LD2410_CMD_MAX_DISTANCE:
+      LD2410_handleMaxDistanceConfigAck(result, pData, dataLen);
+      break;
+
+    case LD2410_CMD_READ_PARAMS:
+      LD2410_handleReadParamsAck(result, pData, dataLen);
+      break;
+
+    case LD2410_CMD_ENABLE_ENG_MODE:
+      LD2410_handleEnableEngModeAck(result, pData, dataLen);
+      break;
+
+    case LD2410_CMD_END_ENG_MODE:
+      LD2410_handleEndEngModeAck(result, pData, dataLen);
+      break;
+
+    case LD2410_CMD_SENSITIVITY:
+      LD2410_handleSensitivityConfigAck(result, pData, dataLen);
+      break;
+
+    case LD2410_CMD_READ_VERSION:
+      LD2410_handleReadVersionAck(result, pData, dataLen);
+      break;
+
+    case LD2410_CMD_SET_BAUD:
+      LD2410_handleSetBaudAck(result, pData, dataLen);
+      break;
+
+    case LD2410_CMD_FACTORY_RESET:
+      LD2410_handleFactoryResetAck(result, pData, dataLen);
+      break;
+
+    case LD2410_CMD_RESTART:
+      LD2410_handleRestartAck(result, pData, dataLen);
+      break;
+
+    default:
+      uart2_printf("[LD2410] ACK Unknown Cmd: 0x%04X (Original: 0x%04X), Result: %d\r\n",
+                   cmdId, originalCmd, result);
+      break;
+  }
 }
 
-/**
- * @brief   Send max distance gates and no-people duration configuration
- *
- * Frame structure:
- * [FD FC FB FA] - Command frame header
- * [14 00]       - Data length = 20 bytes (0x14)
- * [60 00]       - Command word = 0x0060
- * [00 00]       - Parameter word = 0x0000 (max motion gate)
- * [XX 00 00 00] - Max motion gate value (4 bytes, little-endian)
- * [01 00]       - Parameter word = 0x0001 (max static gate)
- * [XX 00 00 00] - Max static gate value (4 bytes, little-endian)
- * [02 00]       - Parameter word = 0x0002 (no-people duration)
- * [XX XX 00 00] - Duration value (4 bytes, little-endian, seconds)
- * [04 03 02 01] - Command frame footer
- */
-void LD2410_sendMaxDistanceConfig(uint8_t maxMotionGate,
-                                  uint8_t maxStaticGate,
-                                  uint16_t noPeopleDuration) {
-    if (ld2410Handle == NULL) {
-        uart2_printf("[LD2410] ERROR: Cannot send Max Distance Config - UART not initialized\r\n");
-        return;
-    }
+// ====================================================================
+// Command ACK Handler Implementations
+// ====================================================================
 
-    uart2_printf("[LD2410] Setting Max Distance: Motion=%d, Static=%d, NoPeopleDur=%ds\r\n",
-                 maxMotionGate, maxStaticGate, noPeopleDuration);
+static void LD2410_handleEnableConfigAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: Enable Configuration Mode\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
 
-    uint8_t cmd[] = {
-        LD2410_CMD_FRAME_START_0, LD2410_CMD_FRAME_START_1,
-        LD2410_CMD_FRAME_START_2, LD2410_CMD_FRAME_START_3,  // Header
-        0x14, 0x00,                                           // Length = 20 (0x14)
-        0x60, 0x00,                                           // Command = 0x0060
-        0x00, 0x00,                                           // Param word = max motion gate
-        maxMotionGate, 0x00, 0x00, 0x00,                      // Max motion gate (4 bytes)
-        0x01, 0x00,                                           // Param word = max static gate
-        maxStaticGate, 0x00, 0x00, 0x00,                      // Max static gate (4 bytes)
-        0x02, 0x00,                                           // Param word = duration
-        (uint8_t)(noPeopleDuration & 0xFF),                   // Duration LSB
-        (uint8_t)((noPeopleDuration >> 8) & 0xFF),            // Duration MSB
-        0x00, 0x00,                                           // Duration upper bytes
-        LD2410_CMD_FRAME_END_0, LD2410_CMD_FRAME_END_1,
-        LD2410_CMD_FRAME_END_2, LD2410_CMD_FRAME_END_3       // Footer
-    };
-
-    size_t bytesWritten = 0;
-    UART2_write(ld2410Handle, cmd, sizeof(cmd), &bytesWritten);
-
-    uart2_printf("[LD2410] Max Distance Config sent (%d bytes)\r\n", bytesWritten);
+  if (dataLen > 4) {
+    uart2_printf("  Protocol Version: 0x%02X%02X\r\n", pData[5], pData[4]);
+    uart2_printf("  Buffer Length: 0x%02X%02X\r\n", pData[7], pData[6]);
+  }
 }
 
-/**
- * @brief   Send distance gate sensitivity configuration
- *
- * Frame structure:
- * [FD FC FB FA] - Command frame header
- * [14 00]       - Data length = 20 bytes (0x14)
- * [64 00]       - Command word = 0x0064
- * [00 00]       - Parameter word = 0x0000 (distance gate)
- * [XX 00 00 00] - Gate value (4 bytes) - gate number (0-8) or 0xFF for all
- * [01 00]       - Parameter word = 0x0001 (motion sensitivity)
- * [XX 00 00 00] - Motion sensitivity (4 bytes, 0-100)
- * [02 00]       - Parameter word = 0x0002 (static sensitivity)
- * [XX 00 00 00] - Static sensitivity (4 bytes, 0-100)
- * [04 03 02 01] - Command frame footer
- */
-void LD2410_sendSensitivityConfig(uint8_t gate,
-                                  uint8_t motionSensitivity,
-                                  uint8_t staticSensitivity) {
-    if (ld2410Handle == NULL) {
-        uart2_printf("[LD2410] ERROR: Cannot send Sensitivity Config - UART not initialized\r\n");
-        return;
-    }
-
-    // For "all gates", use 0xFFFF as gate value
-    uint16_t gateValue = (gate == 0xFF) ? 0xFFFF : gate;
-
-    if (gate == 0xFF) {
-        uart2_printf("[LD2410] Setting Sensitivity for ALL gates: Motion=%d, Static=%d\r\n",
-                     motionSensitivity, staticSensitivity);
-    } else {
-        uart2_printf("[LD2410] Setting Sensitivity for gate %d: Motion=%d, Static=%d\r\n",
-                     gate, motionSensitivity, staticSensitivity);
-    }
-
-    uint8_t cmd[] = {
-        LD2410_CMD_FRAME_START_0, LD2410_CMD_FRAME_START_1,
-        LD2410_CMD_FRAME_START_2, LD2410_CMD_FRAME_START_3,  // Header
-        0x14, 0x00,                                           // Length = 20 (0x14)
-        0x64, 0x00,                                           // Command = 0x0064
-        0x00, 0x00,                                           // Param word = distance gate
-        (uint8_t)(gateValue & 0xFF),                          // Gate value LSB
-        (uint8_t)((gateValue >> 8) & 0xFF),                   // Gate value MSB
-        0x00, 0x00,                                           // Gate value upper bytes
-        0x01, 0x00,                                           // Param word = motion sens
-        motionSensitivity, 0x00, 0x00, 0x00,                  // Motion sens (4 bytes)
-        0x02, 0x00,                                           // Param word = static sens
-        staticSensitivity, 0x00, 0x00, 0x00,                  // Static sens (4 bytes)
-        LD2410_CMD_FRAME_END_0, LD2410_CMD_FRAME_END_1,
-        LD2410_CMD_FRAME_END_2, LD2410_CMD_FRAME_END_3       // Footer
-    };
-
-    size_t bytesWritten = 0;
-    UART2_write(ld2410Handle, cmd, sizeof(cmd), &bytesWritten);
-
-    uart2_printf("[LD2410] Sensitivity Config sent (%d bytes)\r\n", bytesWritten);
+static void LD2410_handleEndConfigAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: End Configuration Mode\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
 }
 
-/**
- * @brief   Send read parameters command
- *
- * Frame structure:
- * [FD FC FB FA] - Command frame header
- * [02 00]       - Data length = 2 bytes
- * [61 00]       - Command word = 0x0061
- * [04 03 02 01] - Command frame footer
- *
- * Expected ACK format (Table 4 protocol doc):
- * [FD FC FB FA] - Header
- * [1C 00]       - Length = 28 (0x1C)
- * [61 01]       - ACK = 0x0161 (command word | 0x0100)
- * [00 00]       - Status (0x0000 = success)
- * [AA]          - Header byte
- * [08]          - Max distance gate N (8)
- * [XX]          - Configured max motion gate
- * [XX]          - Configured max static gate
- * [XX...XX]     - Motion sensitivities for gates 0-8 (9 bytes)
- * [XX...XX]     - Static sensitivities for gates 0-8 (9 bytes)
- * [XX XX]       - No-people duration (2 bytes, little-endian)
- * [04 03 02 01] - Footer
- */
+static void LD2410_handleMaxDistanceConfigAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: Max Distance Configuration\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
+
+  if (result == 0x0000 && dataLen > 4) {
+    uart2_write_string("  Configuration applied successfully\r\n");
+  }
+}
+
+static void LD2410_handleReadParamsAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: Read Parameters\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
+
+  if (result == 0x0000 && dataLen >= 27) {
+    uint8_t header = pData[4];
+    uint8_t maxMotionGate = pData[5];
+    uint8_t maxStaticGate = pData[6];
+    uint16_t timeout = pData[25] | (pData[26] << 8);
+
+    uart2_printf("  Header: 0x%02X\r\n", header);
+    uart2_printf("  Max Motion Gate: %d (%.2f meters)\r\n", maxMotionGate, maxMotionGate * 0.75);
+    uart2_printf("  Max Static Gate: %d (%.2f meters)\r\n", maxStaticGate, maxStaticGate * 0.75);
+    uart2_printf("  No-People Timeout: %d seconds\r\n", timeout);
+
+    // Log sensitivity values for all gates
+    uart2_write_string("  Sensitivity (Motion/Static):\r\n");
+    for (int gate = 0; gate < 9; gate++) {
+      uint8_t motionSens = pData[7 + gate * 2];
+      uint8_t staticSens = pData[8 + gate * 2];
+      uart2_printf("    Gate %d: %d / %d\r\n", gate, motionSens, staticSens);
+    }
+
+    // Update Zigbee attributes
+    zclSampleLight_updateOccupancyConfig(maxMotionGate, maxStaticGate, timeout);
+  } else {
+    uart2_printf("  Data length: %d (expected >= 27)\r\n", dataLen);
+  }
+}
+
+static void LD2410_handleEnableEngModeAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: Enable Engineering Mode\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
+
+  if (result == 0x0000) {
+    uart2_write_string("  Engineering mode enabled - detailed data will be sent\r\n");
+  }
+}
+
+static void LD2410_handleEndEngModeAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: End Engineering Mode\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
+
+  if (result == 0x0000) {
+    uart2_write_string("  Engineering mode disabled - basic data will be sent\r\n");
+  }
+}
+
+static void LD2410_handleSensitivityConfigAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: Sensitivity Configuration\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
+
+  if (result == 0x0000 && dataLen > 4) {
+    uart2_write_string("  Sensitivity configuration applied successfully\r\n");
+  }
+}
+
+static void LD2410_handleReadVersionAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: Read Version\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
+
+  if (result == 0x0000 && dataLen >= 10) {
+    // Version info format (based on typical LD2410 protocol):
+    // Bytes 4-5: Firmware type
+    // Bytes 6-9: Firmware version (major.minor.patch)
+    uint8_t fwType = pData[4];
+    uint8_t fwMajor = pData[5];
+    uint8_t fwMinor = pData[7];
+    uint32_t fwPatch = pData[8] | (pData[9] << 8);
+
+    uart2_printf("  Firmware Type: 0x%02X\r\n", fwType);
+    uart2_printf("  Firmware Version: v%d.%02d.%08X\r\n", fwMajor, fwMinor, fwPatch);
+  } else {
+    uart2_printf("  Data length: %d (expected >= 10)\r\n", dataLen);
+  }
+}
+
+static void LD2410_handleSetBaudAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: Set Baud Rate\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
+
+  if (result == 0x0000 && dataLen > 4) {
+    uart2_write_string("  WARNING: Baud rate changed - UART reinitialization required!\r\n");
+  }
+}
+
+static void LD2410_handleFactoryResetAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: Factory Reset\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
+
+  if (result == 0x0000) {
+    uart2_write_string("  Device reset to factory defaults\r\n");
+    uart2_write_string("  All custom configurations cleared\r\n");
+  }
+}
+
+static void LD2410_handleRestartAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: Restart Module\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
+
+  if (result == 0x0000) {
+    uart2_write_string("  Module will restart now\r\n");
+  }
+}
+
+LD2410_TargetData_t LD2410_getTargetData(void) { return currentTargetData; }
+
 void LD2410_sendReadParams(void) {
-    if (ld2410Handle == NULL) {
-        uart2_printf("[LD2410] ERROR: Cannot send Read Params - UART not initialized\r\n");
-        return;
-    }
-
-    uart2_printf("[LD2410] Requesting current parameters from sensor\r\n");
-
-    uint8_t cmd[] = {
-        LD2410_CMD_FRAME_START_0, LD2410_CMD_FRAME_START_1,
-        LD2410_CMD_FRAME_START_2, LD2410_CMD_FRAME_START_3,  // Header
-        0x02, 0x00,                                           // Length = 2
-        0x61, 0x00,                                           // Command = 0x0061
-        LD2410_CMD_FRAME_END_0, LD2410_CMD_FRAME_END_1,
-        LD2410_CMD_FRAME_END_2, LD2410_CMD_FRAME_END_3       // Footer
-    };
-
-    size_t bytesWritten = 0;
-    UART2_write(ld2410Handle, cmd, sizeof(cmd), &bytesWritten);
-
-    uart2_printf("[LD2410] Read Params command sent (%d bytes)\r\n", bytesWritten);
+  uart2_write_string("[LD2410] Sending ReadParams request...\r\n");
+  if (ld2410Handle == NULL) {
+    uart2_write_string("[LD2410] ERR: HANDLE NULL\r\n");
+    return;
+  }
+  uint8_t cmd[] = {0xFD, 0xFC, 0xFB, 0xFA, 0x02, 0x00,
+                   0x61, 0x00, 0x04, 0x03, 0x02, 0x01};
+  size_t bw;
+  UART2_write(ld2410Handle, cmd, sizeof(cmd), &bw);
 }
 
-/**************************************************************************************************
-**************************************************************************************************/
+void LD2410_sendEnableConfig(void) {
+  if (ld2410Handle == NULL)
+    return;
+  uint8_t cmd[] = {0xFD, 0xFC, 0xFB, 0xFA, 0x04, 0x00, 0xFF,
+                   0x00, 0x01, 0x00, 0x04, 0x03, 0x02, 0x01};
+  size_t bw;
+  UART2_write(ld2410Handle, cmd, sizeof(cmd), &bw);
+}
+
+void LD2410_sendEndConfig(void) {
+  if (ld2410Handle == NULL)
+    return;
+  uint8_t cmd[] = {0xFD, 0xFC, 0xFB, 0xFA, 0x02, 0x00,
+                   0xFE, 0x00, 0x04, 0x03, 0x02, 0x01};
+  size_t bw;
+  UART2_write(ld2410Handle, cmd, sizeof(cmd), &bw);
+}
+
+void LD2410_sendMaxDistanceConfig(uint8_t maxMotionGate, uint8_t maxStaticGate,
+                                  uint16_t noPeopleDuration) {
+  if (ld2410Handle == NULL)
+    return;
+  uint8_t cmd[] = {0xFD,
+                   0xFC,
+                   0xFB,
+                   0xFA,
+                   0x14,
+                   0x00,
+                   0x60,
+                   0x00,
+                   0x00,
+                   0x00,
+                   maxMotionGate,
+                   0x00,
+                   0x00,
+                   0x00,
+                   0x01,
+                   0x00,
+                   maxStaticGate,
+                   0x00,
+                   0x00,
+                   0x00,
+                   0x02,
+                   0x00,
+                   (uint8_t)(noPeopleDuration & 0xFF),
+                   (uint8_t)(noPeopleDuration >> 8),
+                   0x00,
+                   0x00,
+                   0x04,
+                   0x03,
+                   0x02,
+                   0x01};
+  size_t bw;
+  UART2_write(ld2410Handle, cmd, sizeof(cmd), &bw);
+}
+
+void LD2410_sendSensitivityConfig(uint8_t gate, uint8_t motionSensitivity,
+                                  uint8_t staticSensitivity) {
+  if (ld2410Handle == NULL)
+    return;
+  uint16_t g = (gate == 0xFF) ? 0xFFFF : gate;
+  uint8_t cmd[] = {0xFD,
+                   0xFC,
+                   0xFB,
+                   0xFA,
+                   0x14,
+                   0x00,
+                   0x64,
+                   0x00,
+                   0x00,
+                   0x00,
+                   (uint8_t)(g & 0xFF),
+                   (uint8_t)(g >> 8),
+                   0x00,
+                   0x00,
+                   0x01,
+                   0x00,
+                   motionSensitivity,
+                   0x00,
+                   0x00,
+                   0x00,
+                   0x02,
+                   0x00,
+                   staticSensitivity,
+                   0x00,
+                   0x00,
+                   0x00,
+                   0x04,
+                   0x03,
+                   0x02,
+                   0x01};
+  size_t bw;
+  UART2_write(ld2410Handle, cmd, sizeof(cmd), &bw);
+}

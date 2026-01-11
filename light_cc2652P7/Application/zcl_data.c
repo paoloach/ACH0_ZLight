@@ -50,8 +50,8 @@
 #include "zcl_general.h"
 #include "zcl_ha.h"
 #include "zcl_hvac.h"
-#include "zcl_ms.h"
 #include "zcl_meter_identification.h"
+#include "zcl_ms.h"
 #include "zcl_poll_control.h"
 #include "zcl_power_profile.h"
 #include "zcomdef.h"
@@ -78,8 +78,9 @@
 #define DEFAULT_MOVE_RATE 0 // as fast as possible
 
 #define DEFAULT_ON_OFF_STATE LIGHT_OFF
-// Start with level at mid-brightness (127) - light is OFF but ready at 50% when turned ON
-// This ensures Home Assistant correctly interprets the state based on OnOff attribute
+// Start with level at mid-brightness (127) - light is OFF but ready at 50% when
+// turned ON This ensures Home Assistant correctly interprets the state based on
+// OnOff attribute
 #define DEFAULT_LEVEL 127
 
 /*********************************************************************
@@ -141,26 +142,25 @@ uint8_t zclSampleLight_LevelDefaultMoveRate;
 
 // Occupancy Sensing Cluster (0x0406) - Standard + Custom Attributes
 // Standard attributes (mandatory)
-static uint8_t zclSampleLight_Occupancy = 0x00;  // Bitmap8: bit 0 = occupied
-static uint8_t zclSampleLight_OccupancySensorType = 0x00;  // 0x00 = PIR
+static uint8_t zclSampleLight_Occupancy = 0x00; // Bitmap8: bit 0 = occupied
+static uint8_t zclSampleLight_OccupancySensorType = 0x00; // 0x00 = PIR
 
 // Custom manufacturer attributes (0x8000+) - LD2410 sensor data
-static uint16_t zclSampleLight_OccupancyMovingDistance = 0;      // cm
-static uint16_t zclSampleLight_OccupancyStationaryDistance = 0;  // cm
-static uint8_t  zclSampleLight_OccupancyMovingEnergy = 0;        // 0-100
-static uint8_t  zclSampleLight_OccupancyStationaryEnergy = 0;    // 0-100
+static uint16_t zclSampleLight_OccupancyMovingDistance = 0;     // cm
+static uint16_t zclSampleLight_OccupancyStationaryDistance = 0; // cm
+static uint8_t zclSampleLight_OccupancyMovingEnergy = 0;        // 0-100
+static uint8_t zclSampleLight_OccupancyStationaryEnergy = 0;    // 0-100
 
 // Configuration attributes (0x8010-0x8012)
-uint8_t  zclSampleLight_OccupancyMaxMotionGate = 8;       // 2-8 (default 8 = 6m)
-uint8_t  zclSampleLight_OccupancyMaxStaticGate = 8;       // 2-8 (default 8 = 6m)
-uint16_t zclSampleLight_OccupancyNoPeopleDuration = 5;    // seconds (default 5s)
+uint8_t zclSampleLight_OccupancyMaxMotionGate = 8;     // 2-8 (default 8 = 6m)
+uint8_t zclSampleLight_OccupancyMaxStaticGate = 8;     // 2-8 (default 8 = 6m)
+uint16_t zclSampleLight_OccupancyNoPeopleDuration = 5; // seconds (default 5s)
 
 // Sensitivity arrays for distance gates 0-8 (factory defaults from Table 7)
-uint8_t zclSampleLight_OccupancyMotionSensitivity[9] = {
-    50, 50, 40, 40, 30, 30, 20, 20, 20
-};
+uint8_t zclSampleLight_OccupancyMotionSensitivity[9] = {50, 50, 40, 40, 30,
+                                                        30, 20, 20, 20};
 uint8_t zclSampleLight_OccupancyStaticSensitivity[9] = {
-    0, 0, 40, 40, 40, 40, 30, 30, 30  // Gates 0-1: 0 = not settable
+    0, 0, 40, 40, 40, 40, 30, 30, 30 // Gates 0-1: 0 = not settable
 };
 
 uint8_t zclSampleLight_ScenesCurrentScene = 0;
@@ -353,53 +353,44 @@ CONST zclAttrRec_t zclSampleLight_Attrs[] = {
     // *** Occupancy Sensing Cluster (0x0406) Attributes ***
     // Standard mandatory attributes
     {ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING,
-     {0x0000,  // ATTRID_OCCUPANCY_SENSING_OCCUPANCY
-      ZCL_DATATYPE_BITMAP8,
-      ACCESS_CONTROL_READ | ACCESS_REPORTABLE,
+     {0x0000, // ATTRID_OCCUPANCY_SENSING_OCCUPANCY
+      ZCL_DATATYPE_BITMAP8, ACCESS_CONTROL_READ | ACCESS_REPORTABLE,
       (void *)&zclSampleLight_Occupancy}},
     {ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING,
-     {0x0001,  // ATTRID_OCCUPANCY_SENSING_OCCUPANCY_SENSOR_TYPE
-      ZCL_DATATYPE_ENUM8,
-      ACCESS_CONTROL_READ,
+     {0x0001, // ATTRID_OCCUPANCY_SENSING_OCCUPANCY_SENSOR_TYPE
+      ZCL_DATATYPE_ENUM8, ACCESS_CONTROL_READ,
       (void *)&zclSampleLight_OccupancySensorType}},
 
     // Custom manufacturer attributes (0x8000+) - LD2410 sensor data
     {ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING,
-     {0x8000,  // Moving target distance (cm)
-      ZCL_DATATYPE_UINT16,
-      ACCESS_CONTROL_READ | ACCESS_REPORTABLE,
+     {0x8000, // Moving target distance (cm)
+      ZCL_DATATYPE_UINT16, ACCESS_CONTROL_READ | ACCESS_REPORTABLE,
       (void *)&zclSampleLight_OccupancyMovingDistance}},
     {ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING,
-     {0x8001,  // Stationary target distance (cm)
-      ZCL_DATATYPE_UINT16,
-      ACCESS_CONTROL_READ | ACCESS_REPORTABLE,
+     {0x8001, // Stationary target distance (cm)
+      ZCL_DATATYPE_UINT16, ACCESS_CONTROL_READ | ACCESS_REPORTABLE,
       (void *)&zclSampleLight_OccupancyStationaryDistance}},
     {ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING,
-     {0x8002,  // Moving target energy (0-100)
-      ZCL_DATATYPE_UINT8,
-      ACCESS_CONTROL_READ | ACCESS_REPORTABLE,
+     {0x8002, // Moving target energy (0-100)
+      ZCL_DATATYPE_UINT8, ACCESS_CONTROL_READ | ACCESS_REPORTABLE,
       (void *)&zclSampleLight_OccupancyMovingEnergy}},
     {ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING,
-     {0x8003,  // Stationary target energy (0-100)
-      ZCL_DATATYPE_UINT8,
-      ACCESS_CONTROL_READ | ACCESS_REPORTABLE,
+     {0x8003, // Stationary target energy (0-100)
+      ZCL_DATATYPE_UINT8, ACCESS_CONTROL_READ | ACCESS_REPORTABLE,
       (void *)&zclSampleLight_OccupancyStationaryEnergy}},
 
     // Configuration attributes (0x8010-0x8012)
     {ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING,
-     {0x8010,  // Max motion gate (2-8)
-      ZCL_DATATYPE_UINT8,
-      ACCESS_CONTROL_READ | ACCESS_CONTROL_WRITE,
+     {0x8010, // Max motion gate (2-8)
+      ZCL_DATATYPE_UINT8, ACCESS_CONTROL_READ | ACCESS_CONTROL_WRITE,
       (void *)&zclSampleLight_OccupancyMaxMotionGate}},
     {ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING,
-     {0x8011,  // Max static gate (2-8)
-      ZCL_DATATYPE_UINT8,
-      ACCESS_CONTROL_READ | ACCESS_CONTROL_WRITE,
+     {0x8011, // Max static gate (2-8)
+      ZCL_DATATYPE_UINT8, ACCESS_CONTROL_READ | ACCESS_CONTROL_WRITE,
       (void *)&zclSampleLight_OccupancyMaxStaticGate}},
     {ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING,
-     {0x8012,  // No-people duration (seconds)
-      ZCL_DATATYPE_UINT16,
-      ACCESS_CONTROL_READ | ACCESS_CONTROL_WRITE,
+     {0x8012, // No-people duration (seconds)
+      ZCL_DATATYPE_UINT16, ACCESS_CONTROL_READ | ACCESS_CONTROL_WRITE,
       (void *)&zclSampleLight_OccupancyNoPeopleDuration}},
 
     // Sensitivity attributes for distance gates 0-8 (0x8020-0x8031)
@@ -469,9 +460,7 @@ CONST zclAttrRec_t zclSampleLight_Attrs[] = {
 
     // Cluster revision (always last attribute for this cluster)
     {ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING,
-     {ATTRID_CLUSTER_REVISION,
-      ZCL_DATATYPE_UINT16,
-      ACCESS_CONTROL_READ,
+     {ATTRID_CLUSTER_REVISION, ZCL_DATATYPE_UINT16, ACCESS_CONTROL_READ,
       (void *)&zclSampleLight_occupancy_clusterRevision}},
 
 };
@@ -485,15 +474,13 @@ uint8_t CONST zclSampleLight_NumAttributes =
 // This is the Cluster ID List and should be filled with Application
 // specific cluster IDs.
 const cId_t zclSampleLight_InClusterList[] = {
-    ZCL_CLUSTER_ID_GENERAL_BASIC,
-    ZCL_CLUSTER_ID_GENERAL_IDENTIFY,
-    ZCL_CLUSTER_ID_GENERAL_GROUPS,
-    ZCL_CLUSTER_ID_GENERAL_SCENES,
+    ZCL_CLUSTER_ID_GENERAL_BASIC,         ZCL_CLUSTER_ID_GENERAL_IDENTIFY,
+    ZCL_CLUSTER_ID_GENERAL_GROUPS,        ZCL_CLUSTER_ID_GENERAL_SCENES,
     ZCL_CLUSTER_ID_GENERAL_ON_OFF,
 #ifdef ZCL_LEVEL_CTRL
     ZCL_CLUSTER_ID_GENERAL_LEVEL_CONTROL,
 #endif
-    ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING  // LD2410 radar sensor
+    ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING // LD2410 radar sensor
 };
 
 #define ZCLSAMPLELIGHT_MAX_INCLUSTERS                                          \
@@ -628,19 +615,19 @@ uint8_t zclSampleLight_getCurrentLevelAttribute(void) {
  * @return  none
  */
 void zclSampleLight_updateOccupancyAttribute(bool occupied) {
-    uint8_t newOccupancy = occupied ? 0x01 : 0x00;
+  uint8_t newOccupancy = occupied ? 0x01 : 0x00;
 
-    if (zclSampleLight_Occupancy != newOccupancy) {
-        zclSampleLight_Occupancy = newOccupancy;
+  if (zclSampleLight_Occupancy != newOccupancy) {
+    zclSampleLight_Occupancy = newOccupancy;
 
 #ifdef BDB_REPORTING
-        zstack_bdbRepChangedAttrValueReq_t Req;
-        Req.attrID = 0x0000;  // ATTRID_OCCUPANCY_SENSING_OCCUPANCY
-        Req.cluster = ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING;
-        Req.endpoint = SAMPLELIGHT_ENDPOINT;
-        Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
+    zstack_bdbRepChangedAttrValueReq_t Req;
+    Req.attrID = 0x0000; // ATTRID_OCCUPANCY_SENSING_OCCUPANCY
+    Req.cluster = ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING;
+    Req.endpoint = SAMPLELIGHT_ENDPOINT;
+    Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
 #endif
-    }
+  }
 }
 
 /*********************************************************************
@@ -659,41 +646,71 @@ void zclSampleLight_updateOccupancyTargetData(uint16_t movingDist,
                                               uint16_t stationaryDist,
                                               uint8_t movingEnergy,
                                               uint8_t stationaryEnergy) {
-    bool changed = false;
+  bool changed = false;
 
-    if (zclSampleLight_OccupancyMovingDistance != movingDist) {
-        zclSampleLight_OccupancyMovingDistance = movingDist;
-        changed = true;
-    }
-    if (zclSampleLight_OccupancyStationaryDistance != stationaryDist) {
-        zclSampleLight_OccupancyStationaryDistance = stationaryDist;
-        changed = true;
-    }
-    if (zclSampleLight_OccupancyMovingEnergy != movingEnergy) {
-        zclSampleLight_OccupancyMovingEnergy = movingEnergy;
-        changed = true;
-    }
-    if (zclSampleLight_OccupancyStationaryEnergy != stationaryEnergy) {
-        zclSampleLight_OccupancyStationaryEnergy = stationaryEnergy;
-        changed = true;
-    }
+  if (zclSampleLight_OccupancyMovingDistance != movingDist) {
+    zclSampleLight_OccupancyMovingDistance = movingDist;
+    changed = true;
+  }
+  if (zclSampleLight_OccupancyStationaryDistance != stationaryDist) {
+    zclSampleLight_OccupancyStationaryDistance = stationaryDist;
+    changed = true;
+  }
+  if (zclSampleLight_OccupancyMovingEnergy != movingEnergy) {
+    zclSampleLight_OccupancyMovingEnergy = movingEnergy;
+    changed = true;
+  }
+  if (zclSampleLight_OccupancyStationaryEnergy != stationaryEnergy) {
+    zclSampleLight_OccupancyStationaryEnergy = stationaryEnergy;
+    changed = true;
+  }
 
 #ifdef BDB_REPORTING
-    if (changed) {
-        // Report all 4 custom attributes (0x8000-0x8003)
-        zstack_bdbRepChangedAttrValueReq_t Req;
-        Req.cluster = ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING;
-        Req.endpoint = SAMPLELIGHT_ENDPOINT;
+  if (changed) {
+    // Report all 4 custom attributes (0x8000-0x8003)
+    zstack_bdbRepChangedAttrValueReq_t Req;
+    Req.cluster = ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING;
+    Req.endpoint = SAMPLELIGHT_ENDPOINT;
 
-        Req.attrID = 0x8000;  // Moving distance
-        Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
-        Req.attrID = 0x8001;  // Stationary distance
-        Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
-        Req.attrID = 0x8002;  // Moving energy
-        Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
-        Req.attrID = 0x8003;  // Stationary energy
-        Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
-    }
+    Req.attrID = 0x8000; // Moving distance
+    Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
+    Req.attrID = 0x8001; // Stationary distance
+    Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
+    Req.attrID = 0x8002; // Moving energy
+    Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
+    Req.attrID = 0x8003; // Stationary energy
+    Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
+  }
+#endif
+}
+/*********************************************************************
+ * @fn      zclSampleLight_updateOccupancyConfig
+ *
+ * @brief   Update LD2410 configuration attributes and trigger BDB reports
+ *
+ * @param   maxMotion - max motion gate (2-8)
+ * @param   maxStatic - max static gate (2-8)
+ * @param   timeout - no-people duration in seconds
+ *
+ * @return  none
+ */
+void zclSampleLight_updateOccupancyConfig(uint8_t maxMotion, uint8_t maxStatic,
+                                          uint16_t timeout) {
+  zclSampleLight_OccupancyMaxMotionGate = maxMotion;
+  zclSampleLight_OccupancyMaxStaticGate = maxStatic;
+  zclSampleLight_OccupancyNoPeopleDuration = timeout;
+
+#ifdef BDB_REPORTING
+  zstack_bdbRepChangedAttrValueReq_t Req;
+  Req.cluster = ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING;
+  Req.endpoint = SAMPLELIGHT_ENDPOINT;
+
+  Req.attrID = 0x8010; // Max motion gate
+  Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
+  Req.attrID = 0x8011; // Max static gate
+  Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
+  Req.attrID = 0x8012; // No-people duration
+  Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
 #endif
 }
 
@@ -707,7 +724,7 @@ void zclSampleLight_updateOccupancyTargetData(uint16_t movingDist,
  * @return  Current occupancy value (0x00 = unoccupied, 0x01 = occupied)
  */
 uint8_t zclSampleLight_getOccupancyAttribute(void) {
-    return zclSampleLight_Occupancy;
+  return zclSampleLight_Occupancy;
 }
 
 /*********************************************************************

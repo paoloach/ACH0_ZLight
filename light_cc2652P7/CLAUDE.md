@@ -98,6 +98,7 @@ default/
 - **Button**: CONFIG_BTN_LEFT - User input
 - **NVS**: Internal flash at 0xAA000 (16KB)
 - **Bootloader**: Enabled with backdoor on Pin 15 (Active Low)
+- **LD2410**: used for occupancy cluster
 
 ## Startup and Commissioning Behavior
 
@@ -301,6 +302,54 @@ The application uses TI's Button driver with the following events:
 - **Event Processing**: zcl_app.c:2872-2887 (`zclSampleLight_processKey`)
 - **Event Handlers**: zcl_app.c:1264-1283
 - **Reset Timer**: zcl_app.c:910-914 (initialization), 1000-1005 (callback)
+
+## LD2410 and occupancy cluster
+
+### comunications from device and LD2410
+* it use the UART CONFIG_UART2_1
+* baudrate is 256000
+* a new task is created to handle the read buffer
+
+### Support Functions
+#### LD2410_findNextMessage()
+Finds the frame header (data or command)
+Extracts the message length
+Checks the footer
+Extracts the complete message
+Updates rxReadIndex to skip the processed message
+Returns true if a valid message is found
+#### LD2410_determineMessageType()
+Distinguishes between data frames and command frames
+For data frames, checks the data type byte
+Returns the message type:
+LD2410_MSG_BASIC_DATA: Basic data (0x02)
+LD2410_MSG_ENGINEERING_DATA: Engineering data (0x01)
+LD2410_MSG_COMMAND_ACK: Command ACK
+LD2410_MSG_UNKNOWN: Unknown type
+Message Handler Messages
+#### LD2410_handleBasicDataMessage()
+Validates message structure (header, tail, checksum)
+Extracts target data
+Updates Zigbee occupancy attributes
+Calls attribute update functions directly
+#### LD2410_handleEngineeringDataMessage()
+TODO: Implement for engineering mode data
+#### LD2410_handleCommandAckMessage()
+TODO: Implement for command ACKs
+### Advantages of the New Architecture
+1. **Separation of Responsibilities**:
+    - Interrupt: Copy data only
+    - Task: All processing
+
+2. Full Processing:
+    - Processes ALL available messages in a loop
+    - Does not lose messages if multiple messages arrive
+3. Modular and Extensible:
+    - Easy to add new message types
+    - Each type has its own dedicated handler
+4. Thread-Safe:
+    - LD2410_getTargetData() returns a copy, not a pointer
+    - No problem of competition
 
 ## Common Errors to Avoid
 
