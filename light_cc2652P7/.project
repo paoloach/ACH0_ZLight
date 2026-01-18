@@ -169,16 +169,6 @@
 			<locationURI>COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR/source/ti/zstack/stack/bdb/touchlinkapp/touchlink_target_app.h</locationURI>
 		</link>
 		<link>
-			<name>Common/zcl/zcl.c</name>
-			<type>1</type>
-			<locationURI>COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR/source/ti/zstack/stack/zcl/zcl.c</locationURI>
-		</link>
-		<link>
-			<name>Common/zcl/zcl.h</name>
-			<type>1</type>
-			<locationURI>COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR/source/ti/zstack/stack/zcl/zcl.h</locationURI>
-		</link>
-		<link>
 			<name>Common/zcl/zcl_appliance_control.c</name>
 			<type>1</type>
 			<locationURI>COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR/source/ti/zstack/stack/zcl/zcl_appliance_control.c</locationURI>
@@ -322,11 +312,6 @@
 			<name>Common/zcl/zcl_ll.h</name>
 			<type>1</type>
 			<locationURI>COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR/source/ti/zstack/stack/zcl/zcl_ll.h</locationURI>
-		</link>
-		<link>
-			<name>Common/zcl/zcl_ms.c</name>
-			<type>1</type>
-			<locationURI>COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR/source/ti/zstack/stack/zcl/zcl_ms.c</locationURI>
 		</link>
 		<link>
 			<name>Common/zcl/zcl_ms.h</name>

@@ -70,6 +70,9 @@ extern "C" {
 #define LIGHT_OFF 0x00
 #define LIGHT_ON 0x01
 
+// Manufacturer code for custom LD2410 attributes (0x8000+)
+#define SAMPLELIGHT_MANUFACTURER_CODE 0x1234
+
 // Application Events
 #define SAMPLELIGHT_POLL_CONTROL_TIMEOUT_EVT 0x0001
 #define SAMPLELIGHT_LEVEL_CTRL_EVT 0x0002
@@ -86,6 +89,8 @@ extern "C" {
 #define SAMPLEAPP_SEND_REPORTS_EVT 0x2000
 #define SAMPLEAPP_LD2410_DATA_RX_EVT 0x4000
 #define SAMPLEAPP_LD2410_READ_PARAMS_EVT 0x10000
+#define SAMPLEAPP_LD2410_SEND_PARAMS_EVT 0x20000
+#define SAMPLEAPP_LD2410_CONFIG_CHANGED_EVT 0x40000
 
 #if defined(Z_POWER_TEST)
 #define SAMPLEAPP_POWER_TEST_START_EVT 0x800
@@ -232,6 +237,9 @@ extern ZStatus_t zclSampleLight_ReadWriteAttrCB(uint16_t clusterId,
                                                 uint16_t attrId, uint8_t oper,
                                                 uint8_t *pValue,
                                                 uint16_t *pLen);
+extern void zclSampleLight_PostWriteAttrCB(uint16_t clusterId,
+                                           uint16_t attrId, uint8_t *pValue,
+                                           uint16_t len);
 
 /*********************************************************************
 *********************************************************************/

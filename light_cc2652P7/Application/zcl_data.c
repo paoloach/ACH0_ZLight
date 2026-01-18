@@ -57,9 +57,8 @@
 #include "zcomdef.h"
 
 #include "zcl_app.h"
-#ifdef BDB_REPORTING
+#include "zcl_app_uart.h"
 #include "zstackapi.h"
-#endif
 /*********************************************************************
  * CONSTANTS
  */
@@ -536,7 +535,6 @@ void zclSampleLight_updateOnOffAttribute(uint8_t OnOff) {
     zclSampleLight_OnOff = OnOff;
     zclSampleLight_ScenesValid = FALSE;
 
-#ifdef BDB_REPORTING
     zstack_bdbRepChangedAttrValueReq_t Req;
 
     Req.attrID = ATTRID_ON_OFF_ON_OFF;
@@ -544,7 +542,6 @@ void zclSampleLight_updateOnOffAttribute(uint8_t OnOff) {
     Req.endpoint = SAMPLELIGHT_ENDPOINT;
 
     Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
-#endif
   }
 }
 
@@ -575,7 +572,6 @@ void zclSampleLight_updateCurrentLevelAttribute(uint8_t CurrentLevel) {
     zclSampleLight_LevelCurrentLevel = CurrentLevel;
     zclSampleLight_ScenesValid = FALSE;
 
-#ifdef BDB_REPORTING
     zstack_bdbRepChangedAttrValueReq_t Req;
 
     Req.attrID = ATTRID_LEVEL_CURRENT_LEVEL;
@@ -583,7 +579,6 @@ void zclSampleLight_updateCurrentLevelAttribute(uint8_t CurrentLevel) {
     Req.endpoint = SAMPLELIGHT_ENDPOINT;
 
     Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
-#endif
   }
 }
 
@@ -620,13 +615,11 @@ void zclSampleLight_updateOccupancyAttribute(bool occupied) {
   if (zclSampleLight_Occupancy != newOccupancy) {
     zclSampleLight_Occupancy = newOccupancy;
 
-#ifdef BDB_REPORTING
     zstack_bdbRepChangedAttrValueReq_t Req;
     Req.attrID = 0x0000; // ATTRID_OCCUPANCY_SENSING_OCCUPANCY
     Req.cluster = ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING;
     Req.endpoint = SAMPLELIGHT_ENDPOINT;
     Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
-#endif
   }
 }
 
@@ -646,43 +639,37 @@ void zclSampleLight_updateOccupancyTargetData(uint16_t movingDist,
                                               uint16_t stationaryDist,
                                               uint8_t movingEnergy,
                                               uint8_t stationaryEnergy) {
+  zstack_bdbRepChangedAttrValueReq_t Req;
+  Req.cluster = ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING;
+  Req.endpoint = SAMPLELIGHT_ENDPOINT;
+
   bool changed = false;
+  const uint16_t MIN_ERROR_ALLOWED=3;  // change under this value is noise and should not bee sent
 
-  if (zclSampleLight_OccupancyMovingDistance != movingDist) {
+  if (abs(zclSampleLight_OccupancyMovingDistance- movingDist) > MIN_ERROR_ALLOWED) {
     zclSampleLight_OccupancyMovingDistance = movingDist;
-    changed = true;
-  }
-  if (zclSampleLight_OccupancyStationaryDistance != stationaryDist) {
-    zclSampleLight_OccupancyStationaryDistance = stationaryDist;
-    changed = true;
-  }
-  if (zclSampleLight_OccupancyMovingEnergy != movingEnergy) {
-    zclSampleLight_OccupancyMovingEnergy = movingEnergy;
-    changed = true;
-  }
-  if (zclSampleLight_OccupancyStationaryEnergy != stationaryEnergy) {
-    zclSampleLight_OccupancyStationaryEnergy = stationaryEnergy;
-    changed = true;
-  }
-
-#ifdef BDB_REPORTING
-  if (changed) {
-    // Report all 4 custom attributes (0x8000-0x8003)
-    zstack_bdbRepChangedAttrValueReq_t Req;
-    Req.cluster = ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING;
-    Req.endpoint = SAMPLELIGHT_ENDPOINT;
-
     Req.attrID = 0x8000; // Moving distance
     Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
+  }
+  if (abs(zclSampleLight_OccupancyStationaryDistance - stationaryDist) > MIN_ERROR_ALLOWED) {
+    zclSampleLight_OccupancyStationaryDistance = stationaryDist;
     Req.attrID = 0x8001; // Stationary distance
     Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
+  }
+  if (abs(zclSampleLight_OccupancyMovingEnergy - movingEnergy) > MIN_ERROR_ALLOWED) {
+    zclSampleLight_OccupancyMovingEnergy = movingEnergy;
     Req.attrID = 0x8002; // Moving energy
     Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
+  }
+  if (abs(zclSampleLight_OccupancyStationaryEnergy - stationaryEnergy) > MIN_ERROR_ALLOWED) {
+    zclSampleLight_OccupancyStationaryEnergy = stationaryEnergy;
     Req.attrID = 0x8003; // Stationary energy
     Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
   }
-#endif
+
 }
+
+
 /*********************************************************************
  * @fn      zclSampleLight_updateOccupancyConfig
  *
@@ -700,7 +687,6 @@ void zclSampleLight_updateOccupancyConfig(uint8_t maxMotion, uint8_t maxStatic,
   zclSampleLight_OccupancyMaxStaticGate = maxStatic;
   zclSampleLight_OccupancyNoPeopleDuration = timeout;
 
-#ifdef BDB_REPORTING
   zstack_bdbRepChangedAttrValueReq_t Req;
   Req.cluster = ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING;
   Req.endpoint = SAMPLELIGHT_ENDPOINT;
@@ -711,7 +697,6 @@ void zclSampleLight_updateOccupancyConfig(uint8_t maxMotion, uint8_t maxStatic,
   Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
   Req.attrID = 0x8012; // No-people duration
   Zstackapi_bdbRepChangedAttrValueReq(appServiceTaskId, &Req);
-#endif
 }
 
 /*********************************************************************

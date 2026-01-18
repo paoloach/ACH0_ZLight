@@ -9,7 +9,9 @@
 #include "zcl_app_internal.h"
 #include "zcl_app_uart.h"
 #include <string.h>
+#include <stddef.h>
 #include <ti/drivers/UART2.h>
+#include <ti/drivers/NVS.h>
 #include <ti/sysbios/BIOS.h>
 #include <ti/sysbios/knl/Semaphore.h>
 #include <ti/sysbios/knl/Task.h>
@@ -53,6 +55,7 @@ static LD2410_MessageType_t LD2410_determineMessageType(uint8_t *pMsgBuffer,
 static void LD2410_handleBasicDataMessage(uint8_t *pData, uint16_t dataLen);
 static void LD2410_handleEngineeringDataMessage(volatile uint8_t *pData, uint16_t dataLen);
 static void LD2410_handleCommandAckMessage(uint8_t *pData, uint16_t dataLen);
+static uint16_t LD2410_calculateCRC16(const uint8_t *pData, uint16_t length);
 
 // Command ACK specific handlers
 static void LD2410_handleEnableConfigAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
@@ -66,6 +69,31 @@ static void LD2410_handleReadVersionAck(uint16_t result, uint8_t *pData, uint16_
 static void LD2410_handleSetBaudAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
 static void LD2410_handleFactoryResetAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
 static void LD2410_handleRestartAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleStartCalibrationAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+static void LD2410_handleQueryCalibrationAck(uint16_t result, uint8_t *pData, uint16_t dataLen);
+
+// Calibration state machine
+typedef enum {
+  LD2410_CALIB_STATE_IDLE = 0,
+  LD2410_CALIB_STATE_ENABLE_CONFIG,
+  LD2410_CALIB_STATE_START_CALIBRATION,
+  LD2410_CALIB_STATE_WAIT_COMPLETION,
+  LD2410_CALIB_STATE_READ_PARAMS,
+  LD2410_CALIB_STATE_SAVE_PARAMS,
+  LD2410_CALIB_STATE_END_CONFIG,
+  LD2410_CALIB_STATE_COMPLETE
+} LD2410_CalibState_t;
+
+static LD2410_CalibState_t calibrationState = LD2410_CALIB_STATE_IDLE;
+static uint16_t calibrationDuration = 10; // Default 10 seconds
+static uint8_t calibrationPollCount = 0;
+
+// External ZCL attribute declarations (defined in zcl_data.c)
+extern uint8_t zclSampleLight_OccupancyMaxMotionGate;
+extern uint8_t zclSampleLight_OccupancyMaxStaticGate;
+extern uint16_t zclSampleLight_OccupancyNoPeopleDuration;
+extern uint8_t zclSampleLight_OccupancyMotionSensitivity[9];
+extern uint8_t zclSampleLight_OccupancyStaticSensitivity[9];
 
 void LD2410_init(void) {
   UART2_Params uart2Params;
@@ -171,6 +199,7 @@ static bool LD2410_findNextMessage(uint8_t *pMsgBuffer, uint16_t *pMsgLen,
     avail = rxWriteIndex - rxReadIndex;
   else
     avail = LD2410_RX_BUFFER_SIZE - rxReadIndex + rxWriteIndex;
+  
   if (avail < 10)
     return false;
   for (uint16_t sIdx = 0; sIdx < avail - 9; sIdx++) {
@@ -233,8 +262,6 @@ static LD2410_MessageType_t LD2410_determineMessageType(uint8_t *pMsgBuffer,
 }
 
 static void LD2410_handleBasicDataMessage(uint8_t *pData, uint16_t dataLen) {
-  static bool firstDataReceived = false;
-
   if (dataLen == 13 && pData[1] == 0xAA) {
     currentTargetData.targetState = pData[2];
     currentTargetData.movingTargetDistance = pData[3] | (pData[4] << 8);
@@ -242,23 +269,33 @@ static void LD2410_handleBasicDataMessage(uint8_t *pData, uint16_t dataLen) {
     currentTargetData.stationaryTargetDistance = pData[6] | (pData[7] << 8);
     currentTargetData.stationaryTargetEnergy = pData[8];
     currentTargetData.detectionDistance = pData[9] | (pData[10] << 8);
-    zclSampleLight_updateOccupancyAttribute(currentTargetData.targetState != 0);
-    zclSampleLight_updateOccupancyTargetData(
-        currentTargetData.movingTargetDistance,
-        currentTargetData.stationaryTargetDistance,
-        currentTargetData.movingTargetEnergy,
-        currentTargetData.stationaryTargetEnergy);
 
-    // On first data reception, read sensor configuration
-    if (!firstDataReceived) {
-      firstDataReceived = true;
-      uart2_write_string("[LD2410] First data received - reading sensor configuration\r\n");
-
-      // Send command sequence: EnableConfig -> ReadParams -> EndConfig
-      // Per protocol section 2.4.1: must enable config before any command
-      LD2410_sendEnableConfig();
-      LD2410_sendReadParams();
-      LD2410_sendEndConfig();
+    // Handle calibration states (protocol section 2.2.20, Table 14)
+    if (currentTargetData.targetState == LD2410_TARGET_CALIBRATING) {
+      uart2_write_string("[LD2410] TARGET STATE: Calibration in progress\r\n");
+    } else if (currentTargetData.targetState == LD2410_TARGET_CALIB_SUCCESS) {
+      uart2_write_string("[LD2410] TARGET STATE: Calibration successful!\r\n");
+      // Query status to get completion confirmation
+      if (calibrationState == LD2410_CALIB_STATE_WAIT_COMPLETION) {
+        LD2410_sendQueryCalibration();
+      }
+    } else if (currentTargetData.targetState == LD2410_TARGET_CALIB_FAILED) {
+      uart2_write_string("[LD2410] TARGET STATE: Calibration FAILED!\r\n");
+      if (calibrationState == LD2410_CALIB_STATE_WAIT_COMPLETION) {
+        uart2_write_string("[LD2410] ERROR: Calibration failed - aborting sequence\r\n");
+        calibrationState = LD2410_CALIB_STATE_IDLE;
+      }
+    } else {
+      // Normal target states - update occupancy
+      zclSampleLight_updateOccupancyAttribute(currentTargetData.targetState != 0);
+      if (currentTargetData.targetState != 0){
+        // send these data only if something is been detected
+        zclSampleLight_updateOccupancyTargetData(
+            currentTargetData.movingTargetDistance,
+            currentTargetData.stationaryTargetDistance,
+            currentTargetData.movingTargetEnergy,
+            currentTargetData.stationaryTargetEnergy);
+      }
     }
   }
 }
@@ -302,12 +339,14 @@ static void LD2410_handleEngineeringDataMessage(volatile uint8_t *pData, uint16_
 
   // Update Zigbee attributes with basic data
   zclSampleLight_updateOccupancyAttribute(currentTargetData.targetState != 0);
-  zclSampleLight_updateOccupancyTargetData(
-      currentTargetData.movingTargetDistance,
-      currentTargetData.stationaryTargetDistance,
-      currentTargetData.movingTargetEnergy,
-      currentTargetData.stationaryTargetEnergy);
-
+  if (currentTargetData.targetState != 0){
+    // send these data only if something is been detected
+    zclSampleLight_updateOccupancyTargetData(
+        currentTargetData.movingTargetDistance,
+        currentTargetData.stationaryTargetDistance,
+        currentTargetData.movingTargetEnergy,
+        currentTargetData.stationaryTargetEnergy);
+  }
   // Log engineering data (gate energies) - periodically, not every frame
   static uint32_t lastEngLogTime = 0;
   uint32_t now = ClockP_getSystemTicks();
@@ -397,6 +436,14 @@ static void LD2410_handleCommandAckMessage(uint8_t *pData, uint16_t dataLen) {
       LD2410_handleRestartAck(result, pData, dataLen);
       break;
 
+    case LD2410_CMD_START_CALIBRATION:
+      LD2410_handleStartCalibrationAck(result, pData, dataLen);
+      break;
+
+    case LD2410_CMD_QUERY_CALIBRATION:
+      LD2410_handleQueryCalibrationAck(result, pData, dataLen);
+      break;
+
     default:
       uart2_printf("[LD2410] ACK Unknown Cmd: 0x%04X (Original: 0x%04X), Result: %d\r\n",
                    cmdId, originalCmd, result);
@@ -417,12 +464,29 @@ static void LD2410_handleEnableConfigAck(uint16_t result, uint8_t *pData, uint16
     uart2_printf("  Protocol Version: 0x%02X%02X\r\n", pData[5], pData[4]);
     uart2_printf("  Buffer Length: 0x%02X%02X\r\n", pData[7], pData[6]);
   }
+
+  // Progress calibration state machine if active
+  if (calibrationState == LD2410_CALIB_STATE_ENABLE_CONFIG && result == 0x0000) {
+    calibrationState = LD2410_CALIB_STATE_START_CALIBRATION;
+    uart2_write_string("[LD2410] Step 2/6: Starting calibration...\r\n");
+    LD2410_sendStartCalibration(calibrationDuration);
+  }
 }
 
 static void LD2410_handleEndConfigAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
   uart2_write_string("[LD2410] ACK: End Configuration Mode\r\n");
   uart2_printf("  Result: 0x%04X %s\r\n", result,
                (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
+
+  // Complete calibration sequence if active
+  if (calibrationState == LD2410_CALIB_STATE_END_CONFIG && result == 0x0000) {
+    calibrationState = LD2410_CALIB_STATE_COMPLETE;
+    uart2_write_string("\r\n[LD2410] ====================================\r\n");
+    uart2_write_string("[LD2410] CALIBRATION SEQUENCE COMPLETE!\r\n");
+    uart2_write_string("[LD2410] Parameters saved to NV flash\r\n");
+    uart2_write_string("[LD2410] ====================================\r\n\r\n");
+    calibrationState = LD2410_CALIB_STATE_IDLE;
+  }
 }
 
 static void LD2410_handleMaxDistanceConfigAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
@@ -461,8 +525,37 @@ static void LD2410_handleReadParamsAck(uint16_t result, uint8_t *pData, uint16_t
 
     // Update Zigbee attributes
     zclSampleLight_updateOccupancyConfig(maxMotionGate, maxStaticGate, timeout);
+
+    // Update sensitivity arrays in ZCL attributes
+    for (int gate = 0; gate < 9; gate++) {
+      zclSampleLight_OccupancyMotionSensitivity[gate] = pData[7 + gate * 2];
+      zclSampleLight_OccupancyStaticSensitivity[gate] = pData[8 + gate * 2];
+    }
+
+    // If in calibration sequence, save parameters and progress state
+    if (calibrationState == LD2410_CALIB_STATE_READ_PARAMS) {
+      uart2_write_string("[LD2410] Step 5/6: Saving parameters to NV flash...\r\n");
+
+      // Save all parameters to NVS flash
+      if (LD2410_saveParamsToNVS()) {
+        uart2_write_string("[LD2410] Parameters saved to flash successfully\r\n");
+      } else {
+        uart2_write_string("[LD2410] WARNING: Failed to save parameters to flash\r\n");
+      }
+
+      // Progress to end config state
+      calibrationState = LD2410_CALIB_STATE_END_CONFIG;
+      uart2_write_string("[LD2410] Step 6/6: Ending configuration mode...\r\n");
+      LD2410_sendEndConfig();
+    }
   } else {
     uart2_printf("  Data length: %d (expected >= 27)\r\n", dataLen);
+
+    // If in calibration, abort
+    if (calibrationState == LD2410_CALIB_STATE_READ_PARAMS) {
+      uart2_write_string("[LD2410] ERROR: Failed to read parameters - aborting calibration\r\n");
+      calibrationState = LD2410_CALIB_STATE_IDLE;
+    }
   }
 }
 
@@ -655,4 +748,397 @@ void LD2410_sendSensitivityConfig(uint8_t gate, uint8_t motionSensitivity,
                    0x01};
   size_t bw;
   UART2_write(ld2410Handle, cmd, sizeof(cmd), &bw);
+}
+
+// ====================================================================
+// Calibration Command Implementations
+// ====================================================================
+
+void LD2410_sendStartCalibration(uint16_t durationSeconds) {
+  uart2_printf("[LD2410] Starting calibration (%d seconds)...\r\n", durationSeconds);
+  if (ld2410Handle == NULL) {
+    uart2_write_string("[LD2410] ERR: HANDLE NULL\r\n");
+    return;
+  }
+
+  // Frame: FD FC FB FA | 04 00 | 0B 00 | duration_LSB duration_MSB | 04 03 02 01
+  uint8_t cmd[] = {0xFD, 0xFC, 0xFB, 0xFA,
+                   0x04, 0x00, // Data length = 4 bytes
+                   0x0B, 0x00, // Command word 0x000B
+                   (uint8_t)(durationSeconds & 0xFF),  // Duration LSB
+                   (uint8_t)(durationSeconds >> 8),     // Duration MSB
+                   0x04, 0x03, 0x02, 0x01}; // Footer
+  size_t bw;
+  UART2_write(ld2410Handle, cmd, sizeof(cmd), &bw);
+}
+
+void LD2410_sendQueryCalibration(void) {
+  if (ld2410Handle == NULL) {
+    uart2_write_string("[LD2410] ERR: HANDLE NULL\r\n");
+    return;
+  }
+
+  // Frame: FD FC FB FA | 02 00 | 1B 00 | 04 03 02 01
+  uint8_t cmd[] = {0xFD, 0xFC, 0xFB, 0xFA,
+                   0x02, 0x00, // Data length = 2 bytes
+                   0x1B, 0x00, // Command word 0x001B
+                   0x04, 0x03, 0x02, 0x01}; // Footer
+  size_t bw;
+  UART2_write(ld2410Handle, cmd, sizeof(cmd), &bw);
+}
+
+static void LD2410_handleStartCalibrationAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  uart2_write_string("[LD2410] ACK: Start Calibration\r\n");
+  uart2_printf("  Result: 0x%04X %s\r\n", result,
+               (result == 0x0000) ? "(SUCCESS)" : "(FAILED)");
+
+  if (result == 0x0000) {
+    uart2_write_string("  Calibration started - waiting for completion...\r\n");
+    uart2_write_string("  IMPORTANT: Ensure no one is in detection range!\r\n");
+
+    // Move to wait completion state
+    if (calibrationState == LD2410_CALIB_STATE_START_CALIBRATION) {
+      calibrationState = LD2410_CALIB_STATE_WAIT_COMPLETION;
+      calibrationPollCount = 0;
+    }
+  } else {
+    uart2_write_string("  Calibration failed to start - resetting state\r\n");
+    calibrationState = LD2410_CALIB_STATE_IDLE;
+  }
+}
+
+static void LD2410_handleQueryCalibrationAck(uint16_t result, uint8_t *pData, uint16_t dataLen) {
+  if (result != 0x0000 || dataLen < 6) {
+    uart2_printf("[LD2410] ACK Query Calib: Failed (result=0x%04X, len=%d)\r\n",
+                 result, dataLen);
+    return;
+  }
+
+  // Extract status value (bytes 4-5)
+  uint16_t status = pData[4] | (pData[5] << 8);
+
+  uart2_printf("[LD2410] Calibration Status: 0x%04X ", status);
+
+  if (status == LD2410_CALIB_NOT_IN_PROGRESS) {
+    uart2_write_string("(Not in progress)\r\n");
+  } else if (status == LD2410_CALIB_IN_PROGRESS) {
+    uart2_write_string("(In progress)\r\n");
+    calibrationPollCount++;
+  } else if (status == LD2410_CALIB_COMPLETED) {
+    uart2_write_string("(Completed!)\r\n");
+
+    // Calibration completed - move to read params state
+    if (calibrationState == LD2410_CALIB_STATE_WAIT_COMPLETION) {
+      calibrationState = LD2410_CALIB_STATE_READ_PARAMS;
+      uart2_write_string("[LD2410] Calibration complete - reading parameters...\r\n");
+      LD2410_sendReadParams();
+    }
+  } else {
+    uart2_printf("(Unknown: 0x%04X)\r\n", status);
+  }
+}
+
+void LD2410_startCalibrationSequence(uint16_t durationSeconds) {
+  if (calibrationState != LD2410_CALIB_STATE_IDLE) {
+    uart2_write_string("[LD2410] Calibration already in progress!\r\n");
+    return;
+  }
+
+  uart2_write_string("[LD2410] STARTING CALIBRATION SEQUENCE\r\n");
+  uart2_printf("[LD2410] Duration: %d seconds\r\n", durationSeconds);
+
+  calibrationDuration = durationSeconds;
+  calibrationState = LD2410_CALIB_STATE_ENABLE_CONFIG;
+  calibrationPollCount = 0;
+
+  // Step 1: Enable configuration mode
+  LD2410_sendEnableConfig();
+
+  // NOTE: State machine progression is handled by ACK handlers:
+  // - Enable Config ACK -> Start Calibration
+  // - Start Calibration ACK -> Wait for Completion (target state monitoring)
+  // - Target State = Success -> Query Calibration
+  // - Query Calibration ACK (completed) -> Read Parameters
+  // - Read Parameters ACK -> Save to NV -> End Config
+  // - End Config ACK -> Complete
+
+}
+
+/*********************************************************************
+ * @fn      LD2410_calculateCRC16
+ *
+ * @brief   Calculate CRC-16 checksum
+ *
+ * @param   pData - pointer to data buffer
+ * @param   length - data length in bytes
+ *
+ * @return  CRC-16 checksum value
+ */
+static uint16_t LD2410_calculateCRC16(const uint8_t *pData, uint16_t length) {
+  uint16_t crc = 0xFFFF;
+
+  for (uint16_t i = 0; i < length; i++) {
+    crc ^= pData[i];
+    for (uint8_t j = 0; j < 8; j++) {
+      if (crc & 0x0001) {
+        crc = (crc >> 1) ^ 0xA001;
+      } else {
+        crc = crc >> 1;
+      }
+    }
+  }
+
+  return crc;
+}
+
+bool LD2410_loadParamsFromNVS(void) {
+  NVS_Handle nvsHandle;
+  LD2410_CalibParams_t params;
+  int_fast16_t status;
+  uint16_t calculatedCRC;
+
+  uart2_write_string("\r\n========================================\r\n");
+  uart2_write_string("[LD2410 NVS] Loading params from flash...\r\n");
+  uart2_printf("[LD2410 NVS] Region: CONFIG_INTERNAL1, Offset: %d, Size: %d bytes\r\n",
+               LD2410_NVS_OFFSET, sizeof(params));
+
+  // Zero the structure before reading (ensures padding bytes are deterministic)
+  memset(&params, 0, sizeof(params));
+
+  // Open NVS region
+  nvsHandle = NVS_open(CONFIG_INTERNAL1, NULL);
+  if (nvsHandle == NULL) {
+    uart2_write_string("[LD2410 NVS] ERROR: Failed to open NVS region\r\n");
+    uart2_write_string("========================================\r\n\r\n");
+    return false;
+  }
+
+  // Read parameters structure
+  status = NVS_read(nvsHandle, LD2410_NVS_OFFSET, &params, sizeof(params));
+  NVS_close(nvsHandle);
+
+  uart2_printf("[LD2410 NVS] NVS_read status: %d (0=SUCCESS)\r\n", status);
+
+  if (status != NVS_STATUS_SUCCESS) {
+    uart2_write_string("[LD2410 NVS] Read FAILED - using factory defaults\r\n");
+    uart2_write_string("========================================\r\n\r\n");
+    return false;
+  }
+
+  // Debug: print raw bytes read from flash
+  uart2_write_string("[LD2410 NVS] Raw bytes read:\r\n  ");
+  uint8_t *rawPtr = (uint8_t*)&params;
+  for (int i = 0; i < (int)sizeof(params); i++) {
+    uart2_printf("%02X ", rawPtr[i]);
+    if ((i + 1) % 16 == 0) uart2_write_string("\r\n  ");
+  }
+  uart2_write_string("\r\n");
+
+  uart2_printf("[LD2410 NVS] Signature: 0x%08X (expected: 0x%08X)\r\n",
+               params.signature, LD2410_NVS_SIGNATURE);
+
+  // Validate signature
+  if (params.signature != LD2410_NVS_SIGNATURE) {
+    uart2_write_string("[LD2410 NVS] INVALID signature - flash empty or corrupted\r\n");
+    uart2_write_string("[LD2410 NVS] Using factory defaults\r\n");
+    uart2_write_string("========================================\r\n\r\n");
+    return false;
+  }
+
+  uart2_printf("[LD2410 NVS] Version: 0x%02X (expected: 0x%02X)\r\n",
+               params.version, LD2410_NVS_VERSION);
+
+  // Validate version
+  if (params.version != LD2410_NVS_VERSION) {
+    uart2_write_string("[LD2410 NVS] VERSION mismatch\r\n");
+    uart2_write_string("[LD2410 NVS] Using factory defaults\r\n");
+    uart2_write_string("========================================\r\n\r\n");
+    return false;
+  }
+
+  // Validate CRC - calculate over data bytes only (excluding crc16 field)
+  size_t crcDataLen = offsetof(LD2410_CalibParams_t, crc16);
+  calculatedCRC = LD2410_calculateCRC16((const uint8_t*)&params, crcDataLen);
+  uart2_printf("[LD2410 NVS] CRC16 over %d bytes: stored=0x%04X, calculated=0x%04X\r\n",
+               (int)crcDataLen, params.crc16, calculatedCRC);
+
+  if (calculatedCRC != params.crc16) {
+    uart2_write_string("[LD2410 NVS] CRC MISMATCH - data corrupted\r\n");
+    uart2_write_string("[LD2410 NVS] Using factory defaults\r\n");
+    uart2_write_string("========================================\r\n\r\n");
+    return false;
+  }
+
+  // Parameters valid - load into ZCL attributes
+  uart2_write_string("[LD2410 NVS] Validation OK! Loading into ZCL attributes:\r\n");
+
+  zclSampleLight_OccupancyMaxMotionGate = params.maxMotionGate;
+  zclSampleLight_OccupancyMaxStaticGate = params.maxStaticGate;
+  zclSampleLight_OccupancyNoPeopleDuration = params.noPeopleDuration;
+
+  uart2_printf("  MaxMotion: %d (%.2fm), MaxStatic: %d (%.2fm), Timeout: %ds\r\n",
+               params.maxMotionGate, params.maxMotionGate * 0.75,
+               params.maxStaticGate, params.maxStaticGate * 0.75,
+               params.noPeopleDuration);
+
+  uart2_write_string("  Sensitivity (Motion/Static):\r\n");
+  for (int i = 0; i < 9; i++) {
+    zclSampleLight_OccupancyMotionSensitivity[i] = params.motionSensitivity[i];
+    zclSampleLight_OccupancyStaticSensitivity[i] = params.staticSensitivity[i];
+    uart2_printf("    Gate%d: %3d/%3d ", i,
+                 params.motionSensitivity[i], params.staticSensitivity[i]);
+    if ((i + 1) % 3 == 0) uart2_write_string("\r\n");
+  }
+
+  uart2_write_string("[LD2410 NVS] SUCCESS - Parameters restored from flash!\r\n");
+  uart2_write_string("========================================\r\n\r\n");
+
+  return true;
+}
+
+bool LD2410_saveParamsToNVS(void) {
+  NVS_Handle nvsHandle;
+  LD2410_CalibParams_t params;
+  int_fast16_t status;
+
+  uart2_write_string("\r\n========================================\r\n");
+  uart2_write_string("[LD2410 NVS] Saving params to flash...\r\n");
+
+  // Zero the entire structure to ensure padding bytes are initialized
+  // This is critical for CRC consistency - padding bytes must be deterministic
+  memset(&params, 0, sizeof(params));
+
+  // Populate structure from ZCL attributes
+  params.signature = LD2410_NVS_SIGNATURE;
+  params.version = LD2410_NVS_VERSION;
+  params.maxMotionGate = zclSampleLight_OccupancyMaxMotionGate;
+  params.maxStaticGate = zclSampleLight_OccupancyMaxStaticGate;
+  params.noPeopleDuration = zclSampleLight_OccupancyNoPeopleDuration;
+
+  uart2_write_string("[LD2410 NVS] Preparing data structure:\r\n");
+  uart2_printf("  Signature: 0x%08X\r\n", params.signature);
+  uart2_printf("  Version: 0x%02X\r\n", params.version);
+  uart2_printf("  MaxMotion: %d (%.2fm), MaxStatic: %d (%.2fm), Timeout: %ds\r\n",
+               params.maxMotionGate, params.maxMotionGate * 0.75,
+               params.maxStaticGate, params.maxStaticGate * 0.75,
+               params.noPeopleDuration);
+
+  uart2_write_string("  Sensitivity (Motion/Static):\r\n");
+  for (int i = 0; i < 9; i++) {
+    params.motionSensitivity[i] = zclSampleLight_OccupancyMotionSensitivity[i];
+    params.staticSensitivity[i] = zclSampleLight_OccupancyStaticSensitivity[i];
+    uart2_printf("    Gate%d: %3d/%3d ", i,
+                 params.motionSensitivity[i], params.staticSensitivity[i]);
+    if ((i + 1) % 3 == 0) uart2_write_string("\r\n");
+  }
+
+  // Calculate CRC over data bytes only (excluding crc16 field and end padding)
+  // Use offsetof to get exact size of data before crc16 field
+  size_t crcDataLen = offsetof(LD2410_CalibParams_t, crc16);
+  params.crc16 = LD2410_calculateCRC16((const uint8_t*)&params, crcDataLen);
+  uart2_printf("[LD2410 NVS] CRC16 calculated over %d bytes: 0x%04X\r\n",
+               (int)crcDataLen, params.crc16);
+
+  // Debug: print raw bytes being saved
+  uart2_write_string("[LD2410 NVS] Raw bytes to save:\r\n  ");
+  uint8_t *rawPtr = (uint8_t*)&params;
+  for (int i = 0; i < (int)sizeof(params); i++) {
+    uart2_printf("%02X ", rawPtr[i]);
+    if ((i + 1) % 16 == 0) uart2_write_string("\r\n  ");
+  }
+  uart2_write_string("\r\n");
+
+  // Open NVS region
+  uart2_write_string("[LD2410 NVS] Opening NVS region CONFIG_INTERNAL1...\r\n");
+  nvsHandle = NVS_open(CONFIG_INTERNAL1, NULL);
+  if (nvsHandle == NULL) {
+    uart2_write_string("[LD2410 NVS] ERROR: Failed to open NVS for write\r\n");
+    uart2_write_string("========================================\r\n\r\n");
+    return false;
+  }
+
+  // Write parameters (with erase to ensure clean write - flash can only change 1→0 without erase)
+  uart2_printf("[LD2410 NVS] Writing %d bytes to offset %d...\r\n",
+               sizeof(params), LD2410_NVS_OFFSET);
+  status = NVS_write(nvsHandle, LD2410_NVS_OFFSET, &params, sizeof(params),
+                     NVS_WRITE_ERASE | NVS_WRITE_POST_VERIFY);
+  NVS_close(nvsHandle);
+
+  uart2_printf("[LD2410 NVS] NVS_write status: %d (0=SUCCESS)\r\n", status);
+
+  if (status != NVS_STATUS_SUCCESS) {
+    uart2_printf("[LD2410 NVS] ERROR: Write FAILED (status=%d)\r\n", status);
+    uart2_write_string("========================================\r\n\r\n");
+    return false;
+  }
+
+  uart2_write_string("[LD2410 NVS] SUCCESS - Parameters saved to flash!\r\n");
+  uart2_write_string("========================================\r\n\r\n");
+  return true;
+}
+
+void LD2410_sendParamsToSensor(void) {
+  uart2_write_string("\r\n========================================\r\n");
+  uart2_write_string("[LD2410 SENSOR] Configuring sensor with current ZCL attributes...\r\n");
+
+  uart2_printf("[LD2410 SENSOR] Parameters to send:\r\n");
+  uart2_printf("  MaxMotion: %d (%.2fm)\r\n",
+               zclSampleLight_OccupancyMaxMotionGate,
+               zclSampleLight_OccupancyMaxMotionGate * 0.75);
+  uart2_printf("  MaxStatic: %d (%.2fm)\r\n",
+               zclSampleLight_OccupancyMaxStaticGate,
+               zclSampleLight_OccupancyMaxStaticGate * 0.75);
+  uart2_printf("  Timeout: %d seconds\r\n", zclSampleLight_OccupancyNoPeopleDuration);
+
+  // Enable configuration mode
+  uart2_write_string("[LD2410 SENSOR] Step 1: Enable config mode\r\n");
+  LD2410_sendEnableConfig();
+
+  // Small delay to ensure sensor processes enable config
+  Task_sleep(100000 / ClockP_getSystemTickPeriod()); // 100ms
+
+  // Send max distance configuration
+  uart2_write_string("[LD2410 SENSOR] Step 2: Send distance config\r\n");
+  LD2410_sendMaxDistanceConfig(zclSampleLight_OccupancyMaxMotionGate,
+                               zclSampleLight_OccupancyMaxStaticGate,
+                               zclSampleLight_OccupancyNoPeopleDuration);
+
+  // Small delay between commands
+  Task_sleep(50000 / ClockP_getSystemTickPeriod()); // 50ms
+
+  // Send sensitivity for each gate
+  uart2_write_string("[LD2410 SENSOR] Step 3: Send sensitivity for 9 gates\r\n");
+  for (int gate = 0; gate < 9; gate++) {
+    uart2_printf("  Gate %d: M=%d, S=%d\r\n", gate,
+                 zclSampleLight_OccupancyMotionSensitivity[gate],
+                 zclSampleLight_OccupancyStaticSensitivity[gate]);
+    LD2410_sendSensitivityConfig(gate,
+                                 zclSampleLight_OccupancyMotionSensitivity[gate],
+                                 zclSampleLight_OccupancyStaticSensitivity[gate]);
+    Task_sleep(50000 / ClockP_getSystemTickPeriod()); // 50ms between gates
+  }
+
+  // End configuration mode
+  uart2_write_string("[LD2410 SENSOR] Step 4: End config mode\r\n");
+  LD2410_sendEndConfig();
+
+  uart2_write_string("[LD2410 SENSOR] SUCCESS - Sensor configured!\r\n");
+  uart2_write_string("========================================\r\n\r\n");
+}
+
+/**
+ * @brief   Timer callback for LD2410 read params after network join
+ *          Posts event to main loop - NEVER call LD2410_sendReadParams directly from here!
+ *
+ * @param   a0 - ignored
+ * @return  none
+ */
+void LD2410_processReadParamsTimeoutCallback(UArg a0) {
+  (void)a0; // Parameter is not used
+
+  // Post event to main loop - do NOT call any UART/LD2410 functions here!
+  appServiceTaskEvents |= SAMPLEAPP_LD2410_READ_PARAMS_EVT;
+
+  // Wake up the application thread
+  Semaphore_post(appSemHandle);
 }

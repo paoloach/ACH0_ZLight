@@ -40,6 +40,8 @@ extern ClockP_Handle RetrySteeringClkHandle;
 extern ClockP_Struct RetrySteeringClkStruct;
 extern ClockP_Handle ReportDelayClkHandle;
 extern ClockP_Struct ReportDelayClkStruct;
+extern ClockP_Handle LD2410ReadParamsClkHandle;
+extern ClockP_Struct LD2410ReadParamsClkStruct;
 
 #if ZG_BUILD_ENDDEVICE_TYPE
 extern ClockP_Handle EndDeviceRejoinClkHandle;
@@ -174,6 +176,11 @@ void zclSampleLight_ProcessCommissioningStatus(
       uart2_write_string("Scheduling attribute reports (3s delay)...\r\n");
       UtilTimer_setTimeout(ReportDelayClkHandle, 3000);
       UtilTimer_start(&ReportDelayClkStruct);
+
+      // Schedule LD2410 read params after 1 second
+      uart2_write_string("Scheduling LD2410 read params (1s delay)...\r\n");
+      UtilTimer_setTimeout(LD2410ReadParamsClkHandle, 1000);
+      UtilTimer_start(&LD2410ReadParamsClkStruct);
     } else {
       // See the possible errors for nwk steering procedure
       // No suitable networks found

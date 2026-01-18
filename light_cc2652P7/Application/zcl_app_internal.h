@@ -69,6 +69,8 @@ extern ClockP_Handle SystemResetClkHandle;
 extern ClockP_Struct SystemResetClkStruct;
 extern ClockP_Handle ReportDelayClkHandle;
 extern ClockP_Struct ReportDelayClkStruct;
+extern ClockP_Handle LD2410ReadParamsClkHandle;
+extern ClockP_Struct LD2410ReadParamsClkStruct;
 extern ClockP_Handle LevelControlClkHandle;
 extern ClockP_Struct LevelControlClkStruct;
 

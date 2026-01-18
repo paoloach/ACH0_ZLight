@@ -29,7 +29,7 @@
                             </option>
                             <option id="com.ti.ccstudio.buildDefinitions.core.OPT_CODEGEN_VERSION.353953006" superClass="com.ti.ccstudio.buildDefinitions.core.OPT_CODEGEN_VERSION" value="TICLANG_3.2.2.LTS" valueType="string"/>
                             <targetPlatform id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.targetPlatformDebug.1483663725" name="Platform" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.targetPlatformDebug"/>
-                            <builder buildPath="${BuildDirectory}" id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.builderDebug.2076825469" name="GNU Make.default" parallelBuildOn="true" parallelizationNumber="optimal" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.builderDebug"/>
+                            <builder buildPath="${BuildDirectory}" id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.builderDebug.2076825469" keepEnvironmentInBuildfile="false" name="GNU Make" parallelBuildOn="true" parallelizationNumber="optimal" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.builderDebug"/>
                             <tool id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1637204342" name="Arm Compiler" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug">
                                 <option id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.MCPU.1520331857" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.MCPU" value="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.MCPU.cortex-m4" valueType="enumerated"/>
                                 <option id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.MFLOAT_ABI.180511045" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.MFLOAT_ABI" value="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.MFLOAT_ABI.hard" valueType="enumerated"/>
@@ -44,7 +44,7 @@
                                     <listOptionValue value="${PROJECT_ROOT}/${ConfigName}"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Application/StartUp"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Application/Services"/>
-                                    <listOptionValue value="${PROJECT_ROOT}/Application/ui"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Application"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Application/util"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Application/ZStackApi"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Common/gp"/>
@@ -209,8 +209,111 @@
                             </tool>
                         </toolChain>
                     </folderInfo>
+                    <folderInfo id="com.ti.ccstudio.buildDefinitions.TMS470.Default.1340958234.Application" name="Application" resourcePath="Application">
+                        <toolChain id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.DebugToolchain.1024378750" name="TI Build Tools" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.DebugToolchain" unusedChildren="">
+                            <option id="com.ti.ccstudio.buildDefinitions.core.OPT_TAGS.553559105.952306210" superClass="com.ti.ccstudio.buildDefinitions.core.OPT_TAGS.553559105"/>
+                            <option id="com.ti.ccstudio.buildDefinitions.core.OPT_CODEGEN_VERSION.353953006.576800313" superClass="com.ti.ccstudio.buildDefinitions.core.OPT_CODEGEN_VERSION.353953006"/>
+                            <targetPlatform id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.targetPlatformDebug" name="Platform" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.targetPlatformDebug"/>
+                            <tool id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1159036690" name="Arm Compiler" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1637204342">
+                                <option id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.INCLUDE_PATH.1011587087" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.INCLUDE_PATH" valueType="includePath">
+                                    <listOptionValue value="${SYSCONFIG_TOOL_INCLUDE_PATH}"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INCLUDE_PATH}"/>
+                                    <listOptionValue value="${PROJECT_ROOT}"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/${ConfigName}"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Application/StartUp"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Application/Services"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Application"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Application/util"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Application/ZStackApi"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Common/gp"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Common/touchlink"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/af"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/bdb"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/Config"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/gp"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/HAL/Crypto"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/HAL/Platform"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/HAL/RF"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/MAC/HighLevel"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/MAC/LowLevel"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/MAC"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/nwk"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/osal_port"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/ROM"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/sec"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/sys"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/zdo"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/zmac"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/ZStackTask"/>
+                                    <listOptionValue value="${CG_TOOL_ROOT}/include"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/mt"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/osal"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/services/saddr"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/services/sdata"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/hal/crypto"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/hal/platform"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/hal/rf"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/af"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/bdb"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/bdb/touchlinkapp"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/gp"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/api"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/nwk"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/sec"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/sys"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/zcl"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/zdo"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/zmac"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/zmac/f8w"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/ui"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/common/cui"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/fh"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/high_level"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/inc"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/inc/cc13xx"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/low_level/cc13xx"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/tracer"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/rom"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/common/heapmgr"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/common/osal_port"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/common/osal_port/osal_port_posix"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/common/nv"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/util"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/common/util"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/config"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/startup"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/common/api/inc"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/common/time"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/apps/light"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Common/zcl"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/common/boards"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/devices/cc13x2_cc26x2"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/devices/cc13x2_cc26x2/inc"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/devices/cc13x2_cc26x2/driverlib"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/posix/ticlang"/>
+                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/kernel/tirtos7/packages"/>
+                                </option>
+                            </tool>
+                            <tool id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.linkerDebug.1379409284" name="Arm Linker" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.linkerDebug.1665929762"/>
+                            <tool id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.hex.853324079" name="Arm Hex Utility" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.hex.90426075"/>
+                            <tool id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.objcopy.1783245845" name="Arm Objcopy Utility" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.objcopy.511512653"/>
+                            <tool id="com.ti.ccstudio.buildDefinitions.sysConfig.593549902" name="SysConfig" superClass="com.ti.ccstudio.buildDefinitions.sysConfig.338952728"/>
+                        </toolChain>
+                    </folderInfo>
+                    <fileInfo id="com.ti.ccstudio.buildDefinitions.TMS470.Default.1340958234.Application/zcl_app.c" name="zcl_app.c" rcbsApplicability="disable" resourcePath="Application/zcl_app.c" toolsToInvoke="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1159036690.1357280071">
+                        <tool id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1159036690.1357280071" name="Arm Compiler" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1159036690">
+                            <option id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.OPT_LEVEL.598653047" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.OPT_LEVEL" value="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.OPT_LEVEL.1" valueType="enumerated"/>
+                        </tool>
+                    </fileInfo>
+                    <fileInfo id="com.ti.ccstudio.buildDefinitions.TMS470.Default.1340958234.Common/zcl/zcl.c" name="zcl.c" rcbsApplicability="disable" resourcePath="Common/zcl/zcl.c" toolsToInvoke="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1637204342.77529610">
+                        <tool id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1637204342.77529610" name="Arm Compiler" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.exe.compilerDebug.1637204342">
+                            <option id="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.OPT_LEVEL.1337837310" superClass="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.OPT_LEVEL" value="com.ti.ccstudio.buildDefinitions.TMS470_TICLANG_3.2.compilerID.OPT_LEVEL.1" valueType="enumerated"/>
+                        </tool>
+                    </fileInfo>
                     <sourceEntries>
-                        <entry excluding="Common/zcl/zcl_ss.h|Common/zcl/zcl_ss.c|Common/zcl/zcl_se.h|Common/zcl/zcl_se.c|Common/zcl/zcl_power_profile.h|Common/zcl/zcl_power_profile.c|Common/zcl/zcl_poll_control.h|Common/zcl/zcl_poll_control.c|Common/zcl/zcl_pi.h|Common/zcl/zcl_pi.c|Common/zcl/zcl_partition.h|Common/zcl/zcl_partition.c|Common/zcl/zcl_ota.h|Common/zcl/zcl_ota.c|Common/zcl/zcl_ms.h|Common/zcl/zcl_ms.c|Common/zcl/zcl_ll.h|Common/zcl/zcl_ll.c|Common/zcl/zcl_lighting.h|Common/zcl/zcl_lighting.c|Common/zcl/zcl_telecommunication.h|Common/zcl/zcl_telecommunication.c|Common/zcl/zcl_retail.h|Common/zcl/zcl_retail.c|Common/zcl/zcl_hvac.h|Common/zcl/zcl_hvac.c|Common/zcl/zcl_electrical_measurement.h|Common/zcl/zcl_electrical_measurement.c|Common/zcl/zcl_cert_data.c|Common/zcl/zcl_cc.h|Common/zcl/zcl_cc.c|Common/zcl/zcl_appliance_statistics.h|Common/zcl/zcl_appliance_statistics.c|Common/zcl/zcl_appliance_identification.h|Common/zcl/zcl_appliance_events_alerts.h|Common/zcl/zcl_appliance_events_alerts.c|Common/zcl/zcl_appliance_control.h|Common/zcl/zcl_appliance_control.c|Common/zcl/zcl_closures.h|Common/zcl/zcl_closures.c|Common/zcl/zcl_diagnostic.h|Common/zcl/zcl_diagnostic.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+                        <entry excluding="Common/zcl/zcl_ss.h|Common/zcl/zcl_ss.c|Common/zcl/zcl_se.h|Common/zcl/zcl_se.c|Common/zcl/zcl_power_profile.h|Common/zcl/zcl_power_profile.c|Common/zcl/zcl_poll_control.h|Common/zcl/zcl_poll_control.c|Common/zcl/zcl_pi.h|Common/zcl/zcl_pi.c|Common/zcl/zcl_partition.h|Common/zcl/zcl_partition.c|Common/zcl/zcl_ota.h|Common/zcl/zcl_ota.c|Common/zcl/zcl_ms.h|Common/zcl/zcl_ll.h|Common/zcl/zcl_ll.c|Common/zcl/zcl_lighting.h|Common/zcl/zcl_lighting.c|Common/zcl/zcl_telecommunication.h|Common/zcl/zcl_telecommunication.c|Common/zcl/zcl_retail.h|Common/zcl/zcl_retail.c|Common/zcl/zcl_hvac.h|Common/zcl/zcl_hvac.c|Common/zcl/zcl_electrical_measurement.h|Common/zcl/zcl_electrical_measurement.c|Common/zcl/zcl_cert_data.c|Common/zcl/zcl_cc.h|Common/zcl/zcl_cc.c|Common/zcl/zcl_appliance_statistics.h|Common/zcl/zcl_appliance_statistics.c|Common/zcl/zcl_appliance_identification.h|Common/zcl/zcl_appliance_events_alerts.h|Common/zcl/zcl_appliance_events_alerts.c|Common/zcl/zcl_appliance_control.h|Common/zcl/zcl_appliance_control.c|Common/zcl/zcl_closures.h|Common/zcl/zcl_closures.c|Common/zcl/zcl_diagnostic.h|Common/zcl/zcl_diagnostic.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
                     </sourceEntries>
                 </configuration>
             </storageModule>

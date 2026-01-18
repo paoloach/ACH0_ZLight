@@ -14,6 +14,7 @@
 #include "zcl_app_internal.h"
 #include "zcl_app.h"
 #include "zcl_app_ui.h"
+#include "zcl_app_uart.h"
 #include "zstackapi.h"
 
 #include "zcl.h"
@@ -42,6 +43,10 @@ extern bool zclSampleLight_WithOnOff;
 
 extern ClockP_Handle LevelControlClkHandle;
 extern ClockP_Struct LevelControlClkStruct;
+
+// For posting events
+extern uint32_t appServiceTaskEvents;
+extern Semaphore_Handle appSemHandle;
 
 /*********************************************************************
  * EXTERNAL FUNCTIONS
@@ -480,84 +485,113 @@ void zclSampleLight_IdentifyQueryRspCB(zclIdentifyQueryRsp_t *pRsp) {
 uint8_t zclSampleLight_OccupancyAttrWriteCB(uint16_t attrId,
                                             uint8_t *pValue,
                                             uint16_t len) {
+    // Log ALL write attempts
+    uart2_write_string("\r\n>>> OCCUPANCY WRITE CALLBACK <<<\r\n");
+    uart2_printf("AttrID: 0x%04X, Len: %d\r\n", attrId, len);
+
     if (pValue == NULL) {
+        uart2_write_string("ERROR: pValue is NULL!\r\n");
+        uart2_printf("RETURN: ZCL_STATUS_INVALID_VALUE (0x%02X)\r\n", ZCL_STATUS_INVALID_VALUE);
         return ZCL_STATUS_INVALID_VALUE;
     }
 
-    // Max motion gate (0x8010)
-    if (attrId == 0x8010) {
+    // Log the value being written
+    if (len == 1) {
+        uart2_printf("Value: %d (0x%02X)\r\n", *pValue, *pValue);
+    } else if (len == 2) {
+        uint16_t val = BUILD_UINT16(pValue[0], pValue[1]);
+        uart2_printf("Value: %d (0x%04X)\r\n", val, val);
+    }
+
+    // Max motion gate (0x0020)
+    if (attrId == 0x0020) {
         uint8_t gate = *pValue;
+        uart2_printf(">>> MaxMotionGate write: %d\r\n", gate);
+
         if (gate < 2 || gate > 8) {
+            uart2_printf("ERROR: Value %d out of range (2-8)\r\n", gate);
+            uart2_printf("RETURN: ZCL_STATUS_INVALID_VALUE (0x%02X)\r\n", ZCL_STATUS_INVALID_VALUE);
             return ZCL_STATUS_INVALID_VALUE;
         }
 
-        // Send config to LD2410
-        LD2410_sendEnableConfig();
-        LD2410_sendMaxDistanceConfig(gate,
-                                     zclSampleLight_OccupancyMaxStaticGate,
-                                     zclSampleLight_OccupancyNoPeopleDuration);
-        LD2410_sendEndConfig();
+        uart2_printf("OK: MaxMotionGate accepted, posting event\r\n");
 
-        uart2_printf("LD2410: MaxMotionGate set to %d\r\n", gate);
+        // Post event to save to NVS and update sensor
+        appServiceTaskEvents |= SAMPLEAPP_LD2410_CONFIG_CHANGED_EVT;
+        Semaphore_post(appSemHandle);
+
+        uart2_printf("RETURN: ZCL_STATUS_SUCCESS (0x%02X)\r\n", ZCL_STATUS_SUCCESS);
         return ZCL_STATUS_SUCCESS;
     }
 
-    // Max static gate (0x8011)
-    if (attrId == 0x8011) {
+    // Max static gate (0x0021)
+    if (attrId == 0x0021) {
         uint8_t gate = *pValue;
+        uart2_printf(">>> MaxStaticGate write: %d\r\n", gate);
+
         if (gate < 2 || gate > 8) {
+            uart2_printf("ERROR: Value %d out of range (2-8)\r\n", gate);
+            uart2_printf("RETURN: ZCL_STATUS_INVALID_VALUE (0x%02X)\r\n", ZCL_STATUS_INVALID_VALUE);
             return ZCL_STATUS_INVALID_VALUE;
         }
 
-        LD2410_sendEnableConfig();
-        LD2410_sendMaxDistanceConfig(zclSampleLight_OccupancyMaxMotionGate,
-                                     gate,
-                                     zclSampleLight_OccupancyNoPeopleDuration);
-        LD2410_sendEndConfig();
+        uart2_printf("OK: MaxStaticGate accepted, posting event\r\n");
 
-        uart2_printf("LD2410: MaxStaticGate set to %d\r\n", gate);
+        // Post event to save to NVS and update sensor
+        appServiceTaskEvents |= SAMPLEAPP_LD2410_CONFIG_CHANGED_EVT;
+        Semaphore_post(appSemHandle);
+
+        uart2_printf("RETURN: ZCL_STATUS_SUCCESS (0x%02X)\r\n", ZCL_STATUS_SUCCESS);
         return ZCL_STATUS_SUCCESS;
     }
 
-    // No-people duration (0x8012)
-    if (attrId == 0x8012) {
+    // No-people duration (0x0022)
+    if (attrId == 0x0022) {
         if (len != 2) {
+            uart2_printf("ERROR: Expected len=2, got len=%d\r\n", len);
+            uart2_printf("RETURN: ZCL_STATUS_INVALID_VALUE (0x%02X)\r\n", ZCL_STATUS_INVALID_VALUE);
             return ZCL_STATUS_INVALID_VALUE;
         }
         uint16_t duration = BUILD_UINT16(pValue[0], pValue[1]);
+        uart2_printf(">>> NoPeopleDuration write: %d sec\r\n", duration);
+        uart2_printf("OK: NoPeopleDuration accepted, posting event\r\n");
 
-        LD2410_sendEnableConfig();
-        LD2410_sendMaxDistanceConfig(zclSampleLight_OccupancyMaxMotionGate,
-                                     zclSampleLight_OccupancyMaxStaticGate,
-                                     duration);
-        LD2410_sendEndConfig();
+        // Post event to save to NVS and update sensor
+        appServiceTaskEvents |= SAMPLEAPP_LD2410_CONFIG_CHANGED_EVT;
+        Semaphore_post(appSemHandle);
 
-        uart2_printf("LD2410: NoPeopleDuration set to %d sec\r\n", duration);
+        uart2_printf("RETURN: ZCL_STATUS_SUCCESS (0x%02X)\r\n", ZCL_STATUS_SUCCESS);
         return ZCL_STATUS_SUCCESS;
     }
 
-    // Sensitivity attributes (0x8020-0x8031)
-    if (attrId >= 0x8020 && attrId <= 0x8031) {
+    // Sensitivity attributes (0x0030-0x0041)
+    if (attrId >= 0x0030 && attrId <= 0x0041) {
         uint8_t sensitivity = *pValue;
+        uint8_t gate = (attrId - 0x0030) / 2;  // Gate 0-8
+        bool isMotion = ((attrId - 0x0030) % 2 == 0);  // Even = motion, odd = static
+
+        uart2_printf(">>> Gate %d %s sensitivity write: %d\r\n",
+                    gate, isMotion ? "MOTION" : "STATIC", sensitivity);
+
         if (sensitivity > 100) {
+            uart2_printf("ERROR: Sensitivity %d > 100\r\n", sensitivity);
+            uart2_printf("RETURN: ZCL_STATUS_INVALID_VALUE (0x%02X)\r\n", ZCL_STATUS_INVALID_VALUE);
             return ZCL_STATUS_INVALID_VALUE;
         }
 
-        uint8_t gate = (attrId - 0x8020) / 2;  // Gate 0-8
-        bool isMotion = ((attrId - 0x8020) % 2 == 0);  // Even = motion, odd = static
+        uart2_printf("OK: Sensitivity accepted, posting event\r\n");
 
-        uint8_t motionSens = isMotion ? sensitivity : zclSampleLight_OccupancyMotionSensitivity[gate];
-        uint8_t staticSens = isMotion ? zclSampleLight_OccupancyStaticSensitivity[gate] : sensitivity;
+        // Post event to save to NVS and update sensor
+        appServiceTaskEvents |= SAMPLEAPP_LD2410_CONFIG_CHANGED_EVT;
+        Semaphore_post(appSemHandle);
 
-        LD2410_sendEnableConfig();
-        LD2410_sendSensitivityConfig(gate, motionSens, staticSens);
-        LD2410_sendEndConfig();
-
-        uart2_printf("LD2410: Gate %d sensitivity set: %s=%d\r\n",
-                    gate, isMotion ? "motion" : "static", sensitivity);
+        uart2_printf("RETURN: ZCL_STATUS_SUCCESS (0x%02X)\r\n", ZCL_STATUS_SUCCESS);
         return ZCL_STATUS_SUCCESS;
     }
 
+    uart2_printf("ERROR: Unsupported attribute 0x%04X\r\n", attrId);
+    uart2_printf("RETURN: ZCL_STATUS_UNSUPPORTED_ATTRIBUTE (0x%02X)\r\n",
+                 ZCL_STATUS_UNSUPPORTED_ATTRIBUTE);
     return ZCL_STATUS_UNSUPPORTED_ATTRIBUTE;
 }
 
