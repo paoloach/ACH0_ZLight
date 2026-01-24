@@ -1858,15 +1858,8 @@ ZStatus_t zclSampleLight_OccupancySensingCmdCB(zclIncoming_t *pInMsg) {
   switch (cmdID) {
     case 0x00:  // Background noise calibration command
     {
-      // Extract duration from payload (2 bytes, little-endian)
-      uint16_t duration = 10; // Default 10 seconds
-      if (pInMsg->pDataLen >= 2) {
-        duration = pInMsg->pData[0] | (pInMsg->pData[1] << 8);
-      } else {
-        uart2_printf("[APP_CB] No duration in payload, using default: %d seconds\r\n", duration);
-      }
 
-      LD2410_startCalibrationSequence(duration);
+      LD2410_startCalibrationSequence();
 
       // Send default response (success)
       zclDefaultRspCmd_t defaultRspCmd;

@@ -37,7 +37,7 @@ static Task_Handle ld2410TaskHandle = NULL;
 static Semaphore_Handle ld2410SemHandle = NULL;
 static Task_Struct ld2410TaskStruct;
 
-#if defined(__TI_COMPILER_VERSION__) || defined(__clang__)
+#if defined(__TI_COMPILER_VERSION__) 
 #pragma DATA_ALIGN(ld2410TaskStack, 8)
 #endif
 static uint8_t ld2410TaskStack[LD2410_TASK_STACK_SIZE]
@@ -77,6 +77,7 @@ typedef enum {
   LD2410_CALIB_STATE_IDLE = 0,
   LD2410_CALIB_STATE_ENABLE_CONFIG,
   LD2410_CALIB_STATE_START_CALIBRATION,
+  LD2410_CALIB_STATE_CALIBRATING,
   LD2410_CALIB_STATE_WAIT_COMPLETION,
   LD2410_CALIB_STATE_READ_PARAMS,
   LD2410_CALIB_STATE_SAVE_PARAMS,
@@ -469,7 +470,7 @@ static void LD2410_handleEnableConfigAck(uint16_t result, uint8_t *pData, uint16
   if (calibrationState == LD2410_CALIB_STATE_ENABLE_CONFIG && result == 0x0000) {
     calibrationState = LD2410_CALIB_STATE_START_CALIBRATION;
     uart2_write_string("[LD2410] Step 2/6: Starting calibration...\r\n");
-    LD2410_sendStartCalibration(calibrationDuration);
+    LD2410_sendEnableEngineeringMode();
   }
 }
 
@@ -566,6 +567,10 @@ static void LD2410_handleEnableEngModeAck(uint16_t result, uint8_t *pData, uint1
 
   if (result == 0x0000) {
     uart2_write_string("  Engineering mode enabled - detailed data will be sent\r\n");
+    if (calibrationState == LD2410_CALIB_STATE_START_CALIBRATION ){
+      calibrationState = LD2410_CALIB_STATE_CALIBRATING;
+      LD2410_sendEndConfig();
+    }
   }
 }
 
@@ -642,6 +647,33 @@ static void LD2410_handleRestartAck(uint16_t result, uint8_t *pData, uint16_t da
 }
 
 LD2410_TargetData_t LD2410_getTargetData(void) { return currentTargetData; }
+
+
+
+void LD2410_sendEnableEngineeringMode(void) {
+  uart2_write_string("[LD2410] Sending Enable Engineering mode...\r\n");
+  if (ld2410Handle == NULL) {
+    uart2_write_string("[LD2410] ERR: HANDLE NULL\r\n");
+    return;
+  }
+  uint8_t cmd[] = {0xFD, 0xFC, 0xFB, 0xFA, 0x02, 0x00,
+                   0x62, 0x00, 0x04, 0x03, 0x02, 0x01};
+  size_t bw;
+  UART2_write(ld2410Handle, cmd, sizeof(cmd), &bw);
+}
+
+
+void LD2410_sendDisableEngineeringMode(void) {
+  uart2_write_string("[LD2410] Sending Enable Engineering mode...\r\n");
+  if (ld2410Handle == NULL) {
+    uart2_write_string("[LD2410] ERR: HANDLE NULL\r\n");
+    return;
+  }
+  uint8_t cmd[] = {0xFD, 0xFC, 0xFB, 0xFA, 0x02, 0x00,
+                   0x63, 0x00, 0x04, 0x03, 0x02, 0x01};
+  size_t bw;
+  UART2_write(ld2410Handle, cmd, sizeof(cmd), &bw);
+}
 
 void LD2410_sendReadParams(void) {
   uart2_write_string("[LD2410] Sending ReadParams request...\r\n");
@@ -795,12 +827,6 @@ static void LD2410_handleStartCalibrationAck(uint16_t result, uint8_t *pData, ui
   if (result == 0x0000) {
     uart2_write_string("  Calibration started - waiting for completion...\r\n");
     uart2_write_string("  IMPORTANT: Ensure no one is in detection range!\r\n");
-
-    // Move to wait completion state
-    if (calibrationState == LD2410_CALIB_STATE_START_CALIBRATION) {
-      calibrationState = LD2410_CALIB_STATE_WAIT_COMPLETION;
-      calibrationPollCount = 0;
-    }
   } else {
     uart2_write_string("  Calibration failed to start - resetting state\r\n");
     calibrationState = LD2410_CALIB_STATE_IDLE;
@@ -838,29 +864,20 @@ static void LD2410_handleQueryCalibrationAck(uint16_t result, uint8_t *pData, ui
   }
 }
 
-void LD2410_startCalibrationSequence(uint16_t durationSeconds) {
+void LD2410_startCalibrationSequence() {
   if (calibrationState != LD2410_CALIB_STATE_IDLE) {
     uart2_write_string("[LD2410] Calibration already in progress!\r\n");
     return;
   }
 
   uart2_write_string("[LD2410] STARTING CALIBRATION SEQUENCE\r\n");
-  uart2_printf("[LD2410] Duration: %d seconds\r\n", durationSeconds);
-
-  calibrationDuration = durationSeconds;
+  
   calibrationState = LD2410_CALIB_STATE_ENABLE_CONFIG;
   calibrationPollCount = 0;
 
   // Step 1: Enable configuration mode
   LD2410_sendEnableConfig();
-
-  // NOTE: State machine progression is handled by ACK handlers:
-  // - Enable Config ACK -> Start Calibration
-  // - Start Calibration ACK -> Wait for Completion (target state monitoring)
-  // - Target State = Success -> Query Calibration
-  // - Query Calibration ACK (completed) -> Read Parameters
-  // - Read Parameters ACK -> Save to NV -> End Config
-  // - End Config ACK -> Complete
+  
 
 }
 

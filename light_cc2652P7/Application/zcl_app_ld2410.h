@@ -259,6 +259,29 @@ extern void LD2410_sendSensitivityConfig(uint8_t gate,
                                          uint8_t staticSensitivity);
 
 /**
+ * @brief   Enable enginering mode to LD2410
+ *
+ * Command word: 0x0062
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+extern void LD2410_sendEnableEngineeringMode(void);
+
+
+/**
+ * @brief   Disable enginering mode to LD2410
+ *
+ * Command word: 0x0062
+ *
+ * @param   none
+ *
+ * @return  none
+ */
+extern void LD2410_sendDisableEngineeringMode(void);
+
+/**
  * @brief   Send read parameters command to LD2410
  *
  * Command word: 0x0061
@@ -341,11 +364,9 @@ extern void LD2410_sendQueryCalibration(void);
  * This is the main entry point for Zigbee cluster command handling.
  * The function is event-driven and non-blocking.
  *
- * @param   durationSeconds - calibration duration in seconds (10-60 recommended)
- *
  * @return  none
  */
-extern void LD2410_startCalibrationSequence(uint16_t durationSeconds);
+extern void LD2410_startCalibrationSequence();
 
 /**
  * @brief   Load LD2410 configuration parameters from NVS flash
