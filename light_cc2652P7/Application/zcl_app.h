@@ -126,6 +126,9 @@ extern bdbTLDeviceInfo_t tlSampleLight_DeviceInfo;
 extern afAddrType_t zclSampleLight_DstAddr;
 extern SimpleDescriptionFormat_t zclSampleLight_SimpleDesc;
 
+// LD2410 presence flag - set by LD2410_detect() before stack init
+extern bool zclSampleLight_LD2410_Present;
+
 extern CONST zclCommandRec_t zclSampleLight_Cmds[];
 
 extern CONST uint8_t zclCmdsArraySize;
@@ -213,6 +216,12 @@ extern void zclSampleLight_updateOccupancyConfig(uint8_t maxMotion,
                                                  uint8_t maxStatic,
                                                  uint16_t timeout);
 extern uint8_t zclSampleLight_getOccupancyAttribute(void);
+
+/*
+ * Configure SimpleDescriptor based on LD2410 presence
+ * Call this BEFORE registering the Zigbee endpoint
+ */
+extern void zclSampleLight_ConfigureSimpleDescriptor(bool ld2410Present);
 
 #ifndef CUI_DISABLE
 #if defined(ENABLE_GREENPOWER_COMBO_BASIC)

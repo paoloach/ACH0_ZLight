@@ -540,19 +540,33 @@ void zclSampleLight_initialization(void) {
   NVS_init();
   uart2_write_string("[INIT] NVS driver initialized\r\n");
 
-  // Initialize LD2410 radar sensor on UART2_1
-  LD2410_init();
-  uart2_printf("LD2410 radar sensor initialized on UART2_1\r\n");
+  // Detect LD2410 sensor presence BEFORE stack initialization
+  // This determines if Occupancy Sensing cluster should be included
+  volatile bool ld2410Detected = LD2410_detect();
 
-  // Load LD2410 configuration from NVS flash
-  if (LD2410_loadParamsFromNVS()) {
-    uart2_write_string("[INIT] LD2410 params loaded from flash\r\n");
-    // Post event to send parameters to sensor after task initialization
-    appServiceTaskEvents |= SAMPLEAPP_LD2410_SEND_PARAMS_EVT;
+  // Configure SimpleDescriptor based on LD2410 presence
+  // MUST be called before zclSampleLight_Init() which registers the endpoint
+  zclSampleLight_ConfigureSimpleDescriptor(ld2410Detected);
+
+  if (ld2410Detected) {
+    uart2_write_string("[INIT] LD2410 detected - Occupancy cluster ENABLED\r\n");
+
+    // Initialize LD2410 radar sensor on UART2_1
+    LD2410_init();
+    uart2_write_string("[INIT] LD2410 driver initialized\r\n");
+
+    // Load LD2410 configuration from NVS flash
+    if (LD2410_loadParamsFromNVS()) {
+      uart2_write_string("[INIT] LD2410 params loaded from flash\r\n");
+      // Post event to send parameters to sensor after task initialization
+      appServiceTaskEvents |= SAMPLEAPP_LD2410_SEND_PARAMS_EVT;
+    } else {
+      uart2_write_string("[INIT] Using default LD2410 params\r\n");
+      // Still send defaults to sensor
+      appServiceTaskEvents |= SAMPLEAPP_LD2410_SEND_PARAMS_EVT;
+    }
   } else {
-    uart2_write_string("[INIT] Using default LD2410 params\r\n");
-    // Still send defaults to sensor
-    appServiceTaskEvents |= SAMPLEAPP_LD2410_SEND_PARAMS_EVT;
+    uart2_write_string("[INIT] LD2410 NOT detected - Occupancy cluster DISABLED\r\n");
   }
 
   /* Initialize user clocks */
@@ -652,11 +666,13 @@ void zclSampleLight_Init(void) {
   zcl_registerAttrList(SAMPLELIGHT_ENDPOINT, zclSampleLight_NumAttributes,
                        zclSampleLight_Attrs);
 
-  // Register MS (Measurement & Sensing) cluster callbacks for Occupancy Sensing
-  zclMS_AppCallbacks_t zclSampleLight_MSCallbacks = {
-    zclSampleLight_OccupancySensingCmdCB  // pfnOccupancySensingCmd
-  };
-  zclMS_RegisterCmdCallbacks(SAMPLELIGHT_ENDPOINT, &zclSampleLight_MSCallbacks);
+  // Register MS (Measurement & Sensing) cluster callbacks only if LD2410 is present
+  if (zclSampleLight_LD2410_Present) {
+    zclMS_AppCallbacks_t zclSampleLight_MSCallbacks = {
+      zclSampleLight_OccupancySensingCmdCB  // pfnOccupancySensingCmd
+    };
+    zclMS_RegisterCmdCallbacks(SAMPLELIGHT_ENDPOINT, &zclSampleLight_MSCallbacks);
+  }
 
   // Register the Application to receive the unprocessed Foundation
   // command/response messages

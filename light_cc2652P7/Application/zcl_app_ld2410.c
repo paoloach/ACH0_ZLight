@@ -96,6 +96,97 @@ extern uint16_t zclSampleLight_OccupancyNoPeopleDuration;
 extern uint8_t zclSampleLight_OccupancyMotionSensitivity[9];
 extern uint8_t zclSampleLight_OccupancyStaticSensitivity[9];
 
+// Detection timeout in milliseconds
+#define LD2410_DETECT_TIMEOUT_MS 1000
+#define LD2410_DETECT_POLL_INTERVAL_US 1000
+
+bool LD2410_detect(void) {
+  UART2_Handle detectHandle = NULL;
+  UART2_Params uart2Params;
+  uint8_t rxBuffer[32];
+  size_t bytesRead = 0;
+  size_t bytesWritten = 0;
+  bool detected = false;
+
+  uart2_write_string("\r\n[LD2410] Detecting sensor presence...\r\n");
+
+  // Open UART in non-blocking mode for polling-based detection
+  UART2_Params_init(&uart2Params);
+  uart2Params.baudRate = 256000;
+  uart2Params.readMode = UART2_Mode_NONBLOCKING;
+  uart2Params.writeMode = UART2_Mode_BLOCKING;
+
+  detectHandle = UART2_open(CONFIG_UART2_1, &uart2Params);
+  if (detectHandle == NULL) {
+    uart2_write_string("[LD2410] ERROR: Failed to open UART for detection\r\n");
+    return false;
+  }
+
+  // Send "End Configuration" command
+  // Frame: FD FC FB FA | 02 00 | FE 00 | 04 03 02 01
+  uint8_t endConfigCmd[] = {0xFD, 0xFC, 0xFB, 0xFA, 0x02, 0x00,
+                            0xFE, 0x00, 0x04, 0x03, 0x02, 0x01};
+
+  UART2_write(detectHandle, endConfigCmd, sizeof(endConfigCmd), &bytesWritten);
+  uart2_printf("[LD2410] Sent End Config command (%d bytes)\r\n", bytesWritten);
+
+  // Wait for response with timeout using polling
+  // Expected ACK: FD FC FB FA | 04 00 | FE 01 | 00 00 | 04 03 02 01
+  // Or data frame: F4 F3 F2 F1 ... (LD2410 sends data periodically)
+  uint32_t startTime = ClockP_getSystemTicks();
+  uint32_t timeoutTicks = (LD2410_DETECT_TIMEOUT_MS * 1000) / ClockP_getSystemTickPeriod();
+  uint16_t totalRead = 0;
+
+  while ((ClockP_getSystemTicks() - startTime) < timeoutTicks) {
+    // Non-blocking read - returns immediately
+    int_fast16_t status = UART2_read(detectHandle, &rxBuffer[totalRead],
+                                     sizeof(rxBuffer) - totalRead, &bytesRead);
+
+    if (status == UART2_STATUS_SUCCESS && bytesRead > 0) {
+      totalRead += bytesRead;
+
+      // Look for valid frame headers if we have enough bytes
+      if (totalRead >= 4) {
+        for (uint16_t i = 0; i <= totalRead - 4; i++) {
+          // Check for command ACK header (FD FC FB FA)
+          if (rxBuffer[i] == 0xFD && rxBuffer[i+1] == 0xFC &&
+              rxBuffer[i+2] == 0xFB && rxBuffer[i+3] == 0xFA) {
+            uart2_printf("[LD2410] Received ACK frame (%d bytes) - SENSOR DETECTED!\r\n", totalRead);
+            detected = true;
+            break;
+          }
+          // Check for data frame header (F4 F3 F2 F1) - sensor sending periodic data
+          if (rxBuffer[i] == 0xF4 && rxBuffer[i+1] == 0xF3 &&
+              rxBuffer[i+2] == 0xF2 && rxBuffer[i+3] == 0xF1) {
+            uart2_printf("[LD2410] Received data frame (%d bytes) - SENSOR DETECTED!\r\n", totalRead);
+            detected = true;
+            break;
+          }
+        }
+      }
+
+      if (detected) break;
+
+      // Buffer overflow protection
+      if (totalRead >= sizeof(rxBuffer) - 4) {
+        totalRead = 0; // Reset buffer if full without finding valid frame
+      }
+    }
+
+    // Small delay before next read attempt (1ms)
+    Task_sleep(1000 / ClockP_getSystemTickPeriod());
+  }
+
+  if (!detected) {
+    uart2_write_string("[LD2410] No response - sensor NOT detected\r\n");
+  }
+
+  // Close UART - will be reopened by LD2410_init() if needed
+  UART2_close(detectHandle);
+
+  return detected;
+}
+
 void LD2410_init(void) {
   UART2_Params uart2Params;
   Semaphore_Params semParams;

@@ -157,6 +157,25 @@ typedef struct {
  */
 
 /**
+ * @brief   Detect if LD2410 sensor is connected
+ *
+ * This function performs a quick detection of LD2410 presence before
+ * full initialization. It sends an "End Configuration" command and
+ * waits for an ACK response with a timeout.
+ *
+ * Use this before configuring the Zigbee stack to determine if the
+ * Occupancy cluster should be included.
+ *
+ * Note: This function uses blocking UART operations and should only
+ * be called during early initialization, before LD2410_init().
+ *
+ * @param   none
+ *
+ * @return  true if LD2410 detected, false if not present or timeout
+ */
+extern bool LD2410_detect(void);
+
+/**
  * @brief   Initialize LD2410 UART driver and processing task
  *
  * This function initializes UART2_1 (CONFIG_UART2_1) for communication with

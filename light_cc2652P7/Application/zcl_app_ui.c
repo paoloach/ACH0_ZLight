@@ -93,8 +93,12 @@ void zclSampleLight_UpdateLedState(void) {
   }
 
   if (onOff == LIGHT_OFF) {
-    // Turn off the LED
-    LED_setOn(gLightLedHandle,100);
+    // Turn off the light LED
+    LED_setOn(gLightLedHandle, 100);
+    // Turn off the red indicator LED when light is OFF
+    if (gRedLedHandle_NwkSearch != NULL) {
+      LED_setOff(gRedLedHandle_NwkSearch);
+    }
   } else {
     // Light is ON - set brightness based on level control
 #ifdef ZCL_LEVEL_CTRL
@@ -118,6 +122,11 @@ void zclSampleLight_UpdateLedState(void) {
     // No level control - just turn LED fully on
     LED_setOn(gLightLedHandle, LED_BRIGHTNESS_MAX);
 #endif
+
+    // Turn on the red indicator LED when light is ON (any brightness)
+    if (gRedLedHandle_NwkSearch != NULL) {
+      LED_setOn(gRedLedHandle_NwkSearch, LED_BRIGHTNESS_MAX);
+    }
   }
 }
 

@@ -64,10 +64,11 @@ const zstack       = scripting.addModule("/ti/zstack/zstack");
  */
 CCFG.xoscCapArray             = true;
 CCFG.xoscCapArrayDelta        = 0xC1;
-CCFG.enableBootloader         = true;
 CCFG.enableBootloaderBackdoor = true;
 CCFG.dioBootloaderBackdoor    = 15;
 CCFG.levelBootloaderBackdoor  = "Active low";
+CCFG.forceVddr                = true;
+CCFG.PwrprofTap               = false;
 CCFG.ccfgTemplate.$name       = "ti_devices_CCFG_CCFGCC26XXTemplate0";
 
 rfdesign.rfDesign = "LP_CC1352P7-4";
@@ -104,6 +105,8 @@ NVS3.internalFlash.regionSize = 0x54000;
 NVS4.$name                    = "NVS_IMAGE_STATUS";
 NVS4.internalFlash.$name      = "ti_drivers_nvs_NVSCC26XX3";
 NVS4.internalFlash.regionBase = 0xA8000;
+
+Power.enablePolicy = false;
 
 RF.rfAntennaPinSymbol0    = "CONFIG_RF_24GHZ";
 RF.rfAntennaPinSymbol1    = "CONFIG_RF_HIGH_PA";

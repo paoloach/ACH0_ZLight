@@ -41,6 +41,7 @@
 /*********************************************************************
  * INCLUDES
  */
+#include <stdbool.h>
 #include "zcl.h"
 #include "zcl_appliance_control.h"
 #include "zcl_appliance_events_alerts.h"
@@ -470,9 +471,12 @@ uint8_t CONST zclSampleLight_NumAttributes =
 /*********************************************************************
  * SIMPLE DESCRIPTOR
  */
-// This is the Cluster ID List and should be filled with Application
-// specific cluster IDs.
-const cId_t zclSampleLight_InClusterList[] = {
+// Global flag to indicate if LD2410 sensor is present
+// Set by LD2410_detect() before Zigbee stack initialization
+bool zclSampleLight_LD2410_Present = false;
+
+// Cluster ID List WITH Occupancy Sensing (when LD2410 is present)
+static const cId_t zclSampleLight_InClusterList_WithOccupancy[] = {
     ZCL_CLUSTER_ID_GENERAL_BASIC,         ZCL_CLUSTER_ID_GENERAL_IDENTIFY,
     ZCL_CLUSTER_ID_GENERAL_GROUPS,        ZCL_CLUSTER_ID_GENERAL_SCENES,
     ZCL_CLUSTER_ID_GENERAL_ON_OFF,
@@ -482,10 +486,25 @@ const cId_t zclSampleLight_InClusterList[] = {
     ZCL_CLUSTER_ID_MS_OCCUPANCY_SENSING // LD2410 radar sensor
 };
 
-#define ZCLSAMPLELIGHT_MAX_INCLUSTERS                                          \
-  (sizeof(zclSampleLight_InClusterList) /                                      \
-   sizeof(zclSampleLight_InClusterList[0]))
+// Cluster ID List WITHOUT Occupancy Sensing (when LD2410 is not present)
+static const cId_t zclSampleLight_InClusterList_NoOccupancy[] = {
+    ZCL_CLUSTER_ID_GENERAL_BASIC,         ZCL_CLUSTER_ID_GENERAL_IDENTIFY,
+    ZCL_CLUSTER_ID_GENERAL_GROUPS,        ZCL_CLUSTER_ID_GENERAL_SCENES,
+    ZCL_CLUSTER_ID_GENERAL_ON_OFF,
+#ifdef ZCL_LEVEL_CTRL
+    ZCL_CLUSTER_ID_GENERAL_LEVEL_CONTROL,
+#endif
+};
 
+#define ZCLSAMPLELIGHT_CLUSTERS_WITH_OCCUPANCY                                 \
+  (sizeof(zclSampleLight_InClusterList_WithOccupancy) /                        \
+   sizeof(zclSampleLight_InClusterList_WithOccupancy[0]))
+
+#define ZCLSAMPLELIGHT_CLUSTERS_NO_OCCUPANCY                                   \
+  (sizeof(zclSampleLight_InClusterList_NoOccupancy) /                          \
+   sizeof(zclSampleLight_InClusterList_NoOccupancy[0]))
+
+// SimpleDescriptor - initialized with Occupancy, can be modified at runtime
 SimpleDescriptionFormat_t zclSampleLight_SimpleDesc = {
     SAMPLELIGHT_ENDPOINT, //  int Endpoint;
     ZCL_HA_PROFILE_ID,    //  uint16_t AppProfId;
@@ -496,11 +515,35 @@ SimpleDescriptionFormat_t zclSampleLight_SimpleDesc = {
 #endif
     SAMPLELIGHT_DEVICE_VERSION,            //  int   AppDevVer:4;
     SAMPLELIGHT_FLAGS,                     //  int   AppFlags:4;
-    ZCLSAMPLELIGHT_MAX_INCLUSTERS,         //  byte  AppNumInClusters;
-    (cId_t *)zclSampleLight_InClusterList, //  byte *pAppInClusterList;
+    ZCLSAMPLELIGHT_CLUSTERS_WITH_OCCUPANCY,         //  byte  AppNumInClusters;
+    (cId_t *)zclSampleLight_InClusterList_WithOccupancy, //  byte *pAppInClusterList;
     0,                                     //  byte  AppNumInClusters;
     NULL                                   //  byte *pAppInClusterList;
 };
+
+/*********************************************************************
+ * @fn      zclSampleLight_ConfigureSimpleDescriptor
+ *
+ * @brief   Configure SimpleDescriptor based on LD2410 presence.
+ *          Call this BEFORE registering the Zigbee endpoint.
+ *
+ * @param   ld2410Present - true if LD2410 sensor is connected
+ *
+ * @return  none
+ */
+void zclSampleLight_ConfigureSimpleDescriptor(bool ld2410Present) {
+  zclSampleLight_LD2410_Present = ld2410Present;
+
+  if (ld2410Present) {
+    // Use cluster list WITH Occupancy Sensing
+    zclSampleLight_SimpleDesc.AppNumInClusters = ZCLSAMPLELIGHT_CLUSTERS_WITH_OCCUPANCY;
+    zclSampleLight_SimpleDesc.pAppInClusterList = (cId_t *)zclSampleLight_InClusterList_WithOccupancy;
+  } else {
+    // Use cluster list WITHOUT Occupancy Sensing
+    zclSampleLight_SimpleDesc.AppNumInClusters = ZCLSAMPLELIGHT_CLUSTERS_NO_OCCUPANCY;
+    zclSampleLight_SimpleDesc.pAppInClusterList = (cId_t *)zclSampleLight_InClusterList_NoOccupancy;
+  }
+}
 
 // Added to include Touchlink Target functionality
 #if defined(BDB_TL_INITIATOR) || defined(BDB_TL_TARGET)
