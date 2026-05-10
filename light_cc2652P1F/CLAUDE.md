@@ -35,6 +35,9 @@ Configured via SysConfig (`zr_light.syscfg`):
 - **CONFIG_LED_LIGHT**: PWM dimmable output (GPTM0, boosterpack.29)
 - **Zigbee**: Channel 15 primary, 2 dBm TX power, Router mode
 
+## Debuging
+Se servono maggiori informazioni sul flusso, usa i log mediante UART con le funzioni in light_cc2652P1F/Application/zcl_app_uart.h
+
 ## Architecture
 
 ### Source Files

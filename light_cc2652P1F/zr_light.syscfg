@@ -32,6 +32,8 @@ const TRNG         = scripting.addModule("/ti/drivers/TRNG");
 const TRNG1        = TRNG.addInstance();
 const UART2        = scripting.addModule("/ti/drivers/UART2", {}, false);
 const UART21       = UART2.addInstance();
+const Watchdog     = scripting.addModule("/ti/drivers/Watchdog", {}, false);
+const Watchdog1    = Watchdog.addInstance();
 const Button       = scripting.addModule("/ti/drivers/apps/Button");
 const Button1      = Button.addInstance();
 const LED          = scripting.addModule("/ti/drivers/apps/LED");
@@ -62,7 +64,8 @@ CCFG.enableBootloaderBackdoor = true;
 CCFG.dioBootloaderBackdoor    = 15;
 CCFG.levelBootloaderBackdoor  = "Active low";
 CCFG.forceVddr                = true;
-CCFG.PwrprofTap               = false;
+CCFG.enableBootloader         = true;
+CCFG.AonTap                   = true;
 CCFG.ccfgTemplate.$name       = "ti_devices_CCFG_CCFGCC26XXTemplate0";
 
 AESCBC1.$name = "CONFIG_AESCBC_0";
@@ -93,11 +96,13 @@ UART21.txRingBufferSize   = 256;
 UART21.rxRingBufferSize   = 16;
 UART21.uart.txPin.$assign = "boosterpack.6";
 
+Watchdog1.$name = "CONFIG_WATCHDOG";
+
 Button1.$name          = "CONFIG_BTN_LEFT";
 Button1.autoHwConfig   = false;
+Button1.button.$assign = "boosterpack.15";
 Button1.gpioPin.$name  = "CONFIG_GPIO_BTN1";
 Button1.gpioPin.pull   = "Pull Up";
-Button1.button.$assign = "boosterpack.15";
 scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to LaunchPad SPI Bus on the CC2652PSIP LaunchPad\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", Button1, "button");
 
 LED1.$name          = "CONFIG_LED_RED";
@@ -158,11 +163,12 @@ zstack.pm.$name                              = "ti_zstack_pm_zstack_pm0";
 zstack.rf.$name                              = "ti_zstack_rf_zstack_rf0";
 zstack.rf.txPower                            = "2";
 zstack.rf.primaryChannels                    = [15];
-zstack.rf.secondaryChannels                  = [11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26];
+zstack.rf.secondaryChannels                  = [15];
 zstack.rf.radioConfig.$name                  = "ti_devices_radioconfig_settings_ieee_15_40";
 zstack.rf.radioConfig.codeExportConfig.$name = "ti_devices_radioconfig_code_export_param0";
 zstack.rf.coexSettings.$name                 = "ti_zstack_rf_zstack_coex_mod0";
 zstack.network.$name                         = "ti_zstack_network_zstack_network0";
+zstack.network.nwkMaxDeviceList              = 2;
 zstack.advanced.$name                        = "ti_zstack_advanced_zstack_advanced0";
 zstack.advanced.routing.$name                = "ti_zstack_advanced_zstack_routing0";
 zstack.advanced.packetSending.$name          = "ti_zstack_advanced_zstack_packet_sending0";
@@ -176,5 +182,6 @@ zstack.advanced.tableSize.$name              = "ti_zstack_advanced_zstack_table_
 RF.rfAntennaPin0.$suggestSolution              = "boosterpack.11";
 RF.rfAntennaPin1.$suggestSolution              = "boosterpack.17";
 UART21.uart.$suggestSolution                   = "UART0";
+Watchdog1.watchdog.$suggestSolution            = "WDT0";
 LED3.pwmPin.timerObject.timer.$suggestSolution = "GPTM0";
 Timer.rtc.$suggestSolution                     = "RTC0";

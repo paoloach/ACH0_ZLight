@@ -39,12 +39,13 @@
                                     <listOptionValue value="${PROJECT_ROOT}/${ConfigName}"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Application/StartUp"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Application/Services"/>
-                                    <listOptionValue value="${PROJECT_ROOT}/Application/ui"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Application"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Application/util"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Application/ZStackApi"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Common/gp"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Common/touchlink"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Stack/af"/>
+                                    <listOptionValue value="${PROJECT_ROOT}/Stack/bdb/touchlinkapp"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Stack/bdb"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Stack/Config"/>
                                     <listOptionValue value="${PROJECT_ROOT}/Stack/gp"/>
@@ -71,19 +72,14 @@
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/hal/platform"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/hal/rf"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/af"/>
-                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/bdb"/>
-                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/bdb/touchlinkapp"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/gp"/>
-                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/api"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/nwk"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/sec"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/sys"/>
-                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/zcl"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/zdo"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/zmac"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/zmac/f8w"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/zstack/stack/ui"/>
-                                    <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/common/cui"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/fh"/>
                                     <listOptionValue value="${COM_TI_SIMPLELINK_CC13XX_CC26XX_SDK_INSTALL_DIR}/source/ti/ti154stack/high_level"/>
@@ -206,7 +202,7 @@
                         </toolChain>
                     </folderInfo>
                     <sourceEntries>
-                        <entry excluding="Common/zcl/zcl_ss.h|Common/zcl/zcl_ss.c|Common/zcl/zcl_se.h|Common/zcl/zcl_se.c|Common/zcl/zcl_power_profile.h|Common/zcl/zcl_power_profile.c|Common/zcl/zcl_poll_control.h|Common/zcl/zcl_poll_control.c|Common/zcl/zcl_pi.h|Common/zcl/zcl_pi.c|Common/zcl/zcl_partition.h|Common/zcl/zcl_partition.c|Common/zcl/zcl_ota.h|Common/zcl/zcl_ota.c|Common/zcl/zcl_ms.h|Common/zcl/zcl_ms.c|Common/zcl/zcl_ll.h|Common/zcl/zcl_ll.c|Common/zcl/zcl_lighting.h|Common/zcl/zcl_lighting.c|Common/zcl/zcl_telecommunication.h|Common/zcl/zcl_telecommunication.c|Common/zcl/zcl_retail.h|Common/zcl/zcl_retail.c|Common/zcl/zcl_hvac.h|Common/zcl/zcl_hvac.c|Common/zcl/zcl_electrical_measurement.h|Common/zcl/zcl_electrical_measurement.c|Common/zcl/zcl_cert_data.c|Common/zcl/zcl_cc.h|Common/zcl/zcl_cc.c|Common/zcl/zcl_appliance_statistics.h|Common/zcl/zcl_appliance_statistics.c|Common/zcl/zcl_appliance_identification.h|Common/zcl/zcl_appliance_events_alerts.h|Common/zcl/zcl_appliance_events_alerts.c|Common/zcl/zcl_appliance_control.h|Common/zcl/zcl_appliance_control.c|Common/zcl/zcl_closures.h|Common/zcl/zcl_closures.c|Common/zcl/zcl_diagnostic.h|Common/zcl/zcl_diagnostic.c|README.html" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+                        <entry excluding="Stack/bdb/touchlinkapp/bdb_tl_commissioning.c|Stack/bdb/touchlinkapp/touchlink_initiator_app.c|Stack/bdb/touchlinkapp/touchlink_target_app.c|Common/zcl/zcl_lighting.c|Common/zcl/zcl_hvac.c|Common/zcl/zcl_diagnostic.c|Common/zcl/zcl_appliance_control.c|Common/zcl/zcl_appliance_events_alerts.c|Common/zcl/zcl_cc.c|Common/zcl/zcl_cert_data.c|Common/zcl/zcl_closures.c|Common/zcl/zcl_ss.h|Common/zcl/zcl_ss.c|Common/zcl/zcl_se.h|Common/zcl/zcl_se.c|Common/zcl/zcl_power_profile.h|Common/zcl/zcl_power_profile.c|Common/zcl/zcl_poll_control.h|Common/zcl/zcl_poll_control.c|Common/zcl/zcl_pi.h|Common/zcl/zcl_pi.c|Common/zcl/zcl_partition.h|Common/zcl/zcl_partition.c|Common/zcl/zcl_ota.h|Common/zcl/zcl_ota.c|Common/zcl/zcl_ms.h|Common/zcl/zcl_ll.h|Common/zcl/zcl_ll.c|Common/zcl/zcl_lighting.h|Common/zcl/zcl_telecommunication.h|Common/zcl/zcl_telecommunication.c|Common/zcl/zcl_retail.h|Common/zcl/zcl_retail.c|Common/zcl/zcl_electrical_measurement.h|Common/zcl/zcl_electrical_measurement.c|Common/zcl/zcl_appliance_statistics.h|Common/zcl/zcl_appliance_statistics.c|Common/zcl/zcl_appliance_control.h|Common/zcl/zcl_closures.h|Common/zcl/zcl_diagnostic.h|README.html" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
                     </sourceEntries>
                 </configuration>
             </storageModule>
