@@ -22,6 +22,9 @@ const ECDH         = scripting.addModule("/ti/drivers/ECDH");
 const ECDH1        = ECDH.addInstance();
 const ECDSA        = scripting.addModule("/ti/drivers/ECDSA");
 const ECDSA1       = ECDSA.addInstance();
+const GPIO         = scripting.addModule("/ti/drivers/GPIO", {}, false);
+const GPIO1        = GPIO.addInstance();
+const GPIO2        = GPIO.addInstance();
 const NVS          = scripting.addModule("/ti/drivers/NVS");
 const NVS1         = NVS.addInstance();
 const Power        = scripting.addModule("/ti/drivers/Power");
@@ -63,9 +66,9 @@ const zstack       = scripting.addModule("/ti/zstack/zstack");
 CCFG.enableBootloaderBackdoor = true;
 CCFG.dioBootloaderBackdoor    = 15;
 CCFG.levelBootloaderBackdoor  = "Active low";
-CCFG.forceVddr                = true;
 CCFG.enableBootloader         = true;
 CCFG.AonTap                   = true;
+CCFG.enableDCDC               = false;
 CCFG.ccfgTemplate.$name       = "ti_devices_CCFG_CCFGCC26XXTemplate0";
 
 AESCBC1.$name = "CONFIG_AESCBC_0";
@@ -79,6 +82,15 @@ AESECB1.interruptPriority = "1";
 ECDH1.$name = "CONFIG_ECDH_0";
 
 ECDSA1.$name = "CONFIG_ECDSA_0";
+
+GPIO1.$name           = "CONFIG_RF_TX";
+GPIO1.mode            = "Output";
+GPIO1.gpioPin.$assign = "boosterpack.10";
+
+GPIO2.$name           = "CONFIG_RF_RX";
+GPIO2.mode            = "Output";
+GPIO2.gpioPin.$assign = "boosterpack.39";
+scripting.suppress("Connected to hardware,@@@.+?@@@ is connected to LaunchPad LED Red on the CC2652PSIP LaunchPad\\. Consider selecting it in \'use hardware\' above\\. @@@.+?@@@", GPIO2, "gpioPin");
 
 NVS1.$name                    = "CONFIG_NVSINTERNAL";
 NVS1.internalFlash.$name      = "ti_drivers_nvs_NVSCC26XX0";
@@ -161,9 +173,9 @@ zstack.deviceTypeReadOnly                    = true;
 zstack.touchlink.$name                       = "ti_zstack_touchlink_zstack_touchlink0";
 zstack.pm.$name                              = "ti_zstack_pm_zstack_pm0";
 zstack.rf.$name                              = "ti_zstack_rf_zstack_rf0";
-zstack.rf.txPower                            = "2";
 zstack.rf.primaryChannels                    = [15];
 zstack.rf.secondaryChannels                  = [15];
+zstack.rf.txPower                            = "4";
 zstack.rf.radioConfig.$name                  = "ti_devices_radioconfig_settings_ieee_15_40";
 zstack.rf.radioConfig.codeExportConfig.$name = "ti_devices_radioconfig_code_export_param0";
 zstack.rf.coexSettings.$name                 = "ti_zstack_rf_zstack_coex_mod0";

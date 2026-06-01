@@ -1,0 +1,41 @@
+2026-05-31 14:27:26 === ENDURANCE TEST START pid=151023 entity=light.achdjian_electronics_zlightp1f max=18000s hold=5s ===
+2026-05-31 14:30:12 WARN cmd=off -> state='on' (mismatch)
+2026-05-31 14:30:44 WARN cmd=off -> state='on' (mismatch)
+2026-05-31 14:31:16 WARN cmd=off -> state='on' (mismatch)
+2026-05-31 14:31:16 !!! DEVICE UNRESPONSIVE: 3 consecutive failed commands at cycle=15 elapsed=203s !!!
+2026-05-31 14:31:16 === TEST ENDED ===
+2026-05-31 14:35:14 === ENDURANCE TEST START pid=153901 entity=light.achdjian_electronics_zlightp1f max=18000s hold=5s (no auto-stop on mismatch) ===
+2026-05-31 14:35:56 ANOMALY cycle=3 ON  -> state='off' (expected on)  elapsed=27s
+2026-05-31 14:36:26 ANOMALY cycle=4 OFF -> state='on' (expected off) elapsed=47s
+2026-05-31 14:46:35 progress: cycle=60 elapsed=670s fail_on=1 fail_off=1 max_streak=2
+2026-05-31 14:57:06 progress: cycle=120 elapsed=1301s fail_on=1 fail_off=1 max_streak=2
+2026-05-31 15:07:43 progress: cycle=180 elapsed=1938s fail_on=1 fail_off=1 max_streak=2
+2026-05-31 15:19:02 progress: cycle=240 elapsed=2617s fail_on=1 fail_off=1 max_streak=2
+2026-05-31 15:29:36 progress: cycle=300 elapsed=3252s fail_on=1 fail_off=1 max_streak=2
+2026-05-31 15:40:09 progress: cycle=360 elapsed=3885s fail_on=1 fail_off=1 max_streak=2
+2026-05-31 15:50:31 progress: cycle=420 elapsed=4506s fail_on=1 fail_off=1 max_streak=2
+2026-05-31 16:00:55 progress: cycle=480 elapsed=5131s fail_on=1 fail_off=1 max_streak=2
+2026-05-31 16:11:21 progress: cycle=540 elapsed=5757s fail_on=1 fail_off=1 max_streak=2
+2026-05-31 16:13:40 ANOMALY cycle=553 ON  -> state='off' (expected on)  elapsed=5891s
+2026-05-31 16:14:10 ANOMALY cycle=554 ON  -> state='off' (expected on)  elapsed=5921s
+2026-05-31 16:22:33 progress: cycle=600 elapsed=6428s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 16:33:02 progress: cycle=660 elapsed=7058s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 16:43:26 progress: cycle=720 elapsed=7682s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 16:53:53 progress: cycle=780 elapsed=8309s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 17:04:24 progress: cycle=840 elapsed=8940s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 17:14:42 progress: cycle=900 elapsed=9558s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 17:25:01 progress: cycle=960 elapsed=10176s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 17:35:19 progress: cycle=1020 elapsed=10795s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 17:45:41 progress: cycle=1080 elapsed=11417s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 17:56:01 progress: cycle=1140 elapsed=12036s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 18:06:23 progress: cycle=1200 elapsed=12659s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 18:17:27 progress: cycle=1260 elapsed=13313s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 18:27:53 progress: cycle=1320 elapsed=13948s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 18:38:18 progress: cycle=1380 elapsed=14574s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 18:48:43 progress: cycle=1440 elapsed=15199s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 18:59:00 progress: cycle=1500 elapsed=15816s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 19:09:17 progress: cycle=1560 elapsed=16433s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 19:19:35 progress: cycle=1620 elapsed=17050s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 19:30:07 progress: cycle=1680 elapsed=17683s fail_on=3 fail_off=1 max_streak=2
+2026-05-31 19:35:16 === DONE: reached 18000s. cycles=1710 fail_on=3 fail_off=1 max_streak=2 ===
+2026-05-31 19:35:16 === TEST ENDED ===

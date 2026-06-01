@@ -944,6 +944,10 @@ void bdb_StartCommissioning(uint8_t mode)
   //Application cannot request to set the device in initialization mode or parent lost
   mode &= ~(BDB_COMMISSIONING_MODE_INITIALIZATION | BDB_COMMISSIONING_MODE_PARENT_LOST);
 
+  // Cancel any pending TCLK leave-retry to prevent it from interfering with
+  // this new commissioning attempt.
+  OsalPortTimers_stopTimer(bdb_TaskID, BDB_TC_LINK_KEY_EXCHANGE_FAIL);
+
 #ifdef PER_TEST_DISABLE_FINDING_BINDING
   //Disable F&B to perform PER_TEST
   mode &= ~BDB_COMMISSIONING_MODE_FINDING_BINDING;
@@ -1363,6 +1367,11 @@ void bdb_reportCommissioningState(uint8_t bdbCommissioningState,bool didSuccess)
             {
               bdb_nwkDescFree(pBDBListNwk);
             }
+
+            // Start accepting TC Transport-Key immediately after join so that
+            // coordinators (e.g., ZHA) that push the key proactively before
+            // the BDB reaches step 1 (APSME_RequestKeyReq) are handled correctly.
+            bdb_acceptNewTrustCenterLinkKey = TRUE;
 
             //No notification in this step
             return;
@@ -2420,6 +2429,12 @@ void bdb_requestTCStackVersion(void)
         destAddr.addrMode = Addr16Bit;
         destAddr.addr.shortAddr = 0x0000;
 
+        // Enable reception of a proactive Transport-Key from the coordinator
+        // (e.g., ZHA pushes the TC link key automatically right after join).
+        // The flag must be TRUE before NodeDescReq is sent so the key is
+        // accepted if it arrives during the 5-second wait for NodeDescRsp.
+        bdb_acceptNewTrustCenterLinkKey = TRUE;
+
         ZDP_NodeDescReq( &destAddr, destAddr.addr.shortAddr, 0);
 
         OsalPortTimers_stopTimer(bdb_TaskID,BDB_PROCESS_TIMEOUT);
@@ -2842,9 +2857,13 @@ uint32_t bdb_event_loop(byte task_id, uint32_t events)
       // Set every field to 0
       memset( &leaveReq, 0, sizeof( NLME_LeaveReq_t ) );
 
-      if ( NLME_LeaveReq( &leaveReq ) != ZSuccess )
+      ZStatus_t leaveStatus = NLME_LeaveReq( &leaveReq );
+      uart2_printf("TCLK_FAIL: NLME_LeaveReq status=0x%02X devState=%d\r\n",
+                   (unsigned)leaveStatus, (int)devState);
+      if ( leaveStatus != ZSuccess )
       {
-        OsalPort_setEvent( bdb_TaskID,BDB_TC_LINK_KEY_EXCHANGE_FAIL);
+        // Use a timer to avoid starving other tasks if LeaveReq fails repeatedly
+        OsalPortTimers_startTimer(bdb_TaskID, BDB_TC_LINK_KEY_EXCHANGE_FAIL, 500);
       }
     }
     // Return unprocessed events
@@ -3043,7 +3062,37 @@ static void bdb_ProcessNodeDescRsp(zdoIncomingMsg_t *pMsg)
         if( StackComplianceRev >= STACK_COMPL_REV_21 )
 #endif
         {
-          bdb_tcLinkKeyExchangeAttempt(TRUE,BDB_REQ_TC_LINK_KEY);
+          // Check if the TC link key was already proactively accepted from the
+          // coordinator (ZHA pushes it automatically right after join):
+          // - bdbTCExchangeState is already BDB_REQ_VERIFY_TC_LINK_KEY when the
+          //   key was accepted and bdb_tcLinkKeyExchangeAttempt(VERIFY) was called
+          //   from ZDSecMgr (zd_sec_mgr.c).
+          // - Alternatively the TCLK table entry has a non-default attribute.
+          // In either case, skip RequestKeyReq and let the pending verify proceed.
+          if(bdbCommissioningProcedureState.bdbTCExchangeState == BDB_REQ_VERIFY_TC_LINK_KEY)
+          {
+            uart2_write_string("TCLK: proactive key accepted, already in Verify state\r\n");
+            // bdb_tcLinkKeyExchangeAttempt(VERIFY) already queued from ZDSecMgr
+          }
+          else
+          {
+            APSME_TCLinkKeyNVEntry_t TCLKDevEntry;
+            uint8_t entryFound;
+            uint16_t entryIndex;
+            entryIndex = APSME_SearchTCLinkKeyEntry(AIB_apsTrustCenterAddress, &entryFound, &TCLKDevEntry);
+
+            if(entryFound && entryIndex < gZDSECMGR_TC_DEVICE_MAX
+               && TCLKDevEntry.keyAttributes != ZG_DEFAULT_KEY)
+            {
+              uart2_printf("TCLK: key in table (attr=0x%02X), skip RequestKey -> Verify\r\n",
+                           (unsigned)TCLKDevEntry.keyAttributes);
+              bdb_tcLinkKeyExchangeAttempt(TRUE, BDB_REQ_VERIFY_TC_LINK_KEY);
+            }
+            else
+            {
+              bdb_tcLinkKeyExchangeAttempt(TRUE, BDB_REQ_TC_LINK_KEY);
+            }
+          }
         }
         else
         {
@@ -3331,6 +3380,11 @@ void bdb_ProcessOSALMsg( bdbInMsg_t *msgPtr )
         if(msgPtr->hdr.status != BDB_MSG_EVENT_SUCCESS)
         {
           bdbAttributes.bdbTCLinkKeyExchangeAttempts++;
+          uart2_printf("TCLK exchange step failed: attempt=%d/%d state=%d devState=%d\r\n",
+                       (int)bdbAttributes.bdbTCLinkKeyExchangeAttempts,
+                       (int)bdbAttributes.bdbTCLinkKeyExchangeAttemptsMax,
+                       (int)bdbCommissioningProcedureState.bdbTCExchangeState,
+                       (int)devState);
           if(bdbAttributes.bdbTCLinkKeyExchangeAttempts > bdbAttributes.bdbTCLinkKeyExchangeAttemptsMax)
           {
             //TCLK process fail due to many attempts fails
@@ -3338,6 +3392,8 @@ void bdb_ProcessOSALMsg( bdbInMsg_t *msgPtr )
             return;
           }
         }
+        uart2_printf("TCLK exchange: next step=%d\r\n",
+                     (int)bdbCommissioningProcedureState.bdbTCExchangeState);
         switch(bdbCommissioningProcedureState.bdbTCExchangeState)
         {
           case BDB_REQ_TC_STACK_VERSION:

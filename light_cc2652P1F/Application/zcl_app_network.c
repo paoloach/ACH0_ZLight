@@ -174,12 +174,18 @@ void processCommissioningStatus(
       UtilTimer_setTimeout(ReportDelayClkHandle, 3000);
       UtilTimer_start(&ReportDelayClkStruct);
     } else {
-      // Scan completed with failure (NO_NETWORK or other error)
       uart2_printf("Network join FAILED, status: 0x%02X\r\n",
                    bdbCommissioningModeMsg->bdbCommissioningStatus);
 
-      // Retry in 5 seconds
-      UtilTimer_setTimeout(RetrySteeringClkHandle, 5000);
+      // After TCLK failure the BDB starts a 5s leave timer; wait longer so the
+      // leave completes before we attempt another join (avoids a race condition
+      // that stalls the NWK layer and starves the WDT task).
+      uint32_t retryDelay = (bdbCommissioningModeMsg->bdbCommissioningStatus ==
+                             BDB_COMMISSIONING_TCLK_EX_FAILURE)
+                            ? 15000   // 15 s: let BDB leave sequence finish
+                            : 5000;   // 5 s: BDB already reset state (NO_NETWORK path)
+
+      UtilTimer_setTimeout(RetrySteeringClkHandle, retryDelay);
       UtilTimer_start(&RetrySteeringClkStruct);
     }
     break;
@@ -278,4 +284,57 @@ void zclSampleLight_processKey(uint8_t key,
       Semaphore_post(appSemHandle);
     }
   }
+}
+
+/*
+ * ======== Antenna switching ========
+ */
+/*
+ * ======== rfDriverCallbackAntennaSwitching ========
+ * Sets up the antenna switch according to the TX power table PA type.
+ *
+ * Truth table:
+ *
+ * Path       DIO0  DIO3 
+ * ========== ===== ===== 
+ * Off        0     0
+ * STANDARD PA 1     0
+ * HIGH PA    0     1
+ */
+void rfDriverCallbackAntennaSwitching(RF_Handle client, RF_GlobalEvent events, void *arg)
+{
+
+    if (events & RF_GlobalEventRadioSetup) {
+
+        /* Switch off all paths. */
+        GPIO_write(CONFIG_RF_TX, 0);
+        GPIO_write(CONFIG_RF_RX, 0);
+
+        /* Decode the current PA configuration. */
+        RF_TxPowerTable_PAType paType = (RF_TxPowerTable_PAType)RF_getTxPower(client).paType;
+
+        if (paType == RF_TxPowerTable_HighPA) {
+            /*
+            * Mux GPIOs to RF Core signals:
+            * - High PA    --> HIGH_PA
+            * - LNA enable --> STANDARD_PA
+            */
+            GPIO_setConfigAndMux(CONFIG_RF_RX, GPIO_CFG_OUTPUT, IOC_PORT_RFC_GPO0);
+            GPIO_setConfigAndMux(CONFIG_RF_TX, GPIO_CFG_OUTPUT, IOC_PORT_RFC_GPO3);
+        } else {
+            GPIO_setConfigAndMux(CONFIG_RF_TX, GPIO_CFG_OUTPUT, IOC_PORT_GPIO);
+            GPIO_setConfigAndMux(CONFIG_RF_RX, GPIO_CFG_OUTPUT, IOC_PORT_GPIO);
+            /* RF Core active --> 5_DBM */
+            GPIO_write(CONFIG_RF_RX, 1);
+        }
+    }
+    else if (events & RF_GlobalEventRadioPowerDown) {
+        /* Switch off all paths. */
+        GPIO_write(CONFIG_RF_TX, 0);
+        GPIO_write(CONFIG_RF_RX, 0);
+
+        /* Reset the IO multiplexer to GPIO functionality */
+        GPIO_setConfigAndMux(CONFIG_RF_TX, GPIO_CFG_OUTPUT, IOC_PORT_GPIO);
+        GPIO_setConfigAndMux(CONFIG_RF_RX, GPIO_CFG_OUTPUT, IOC_PORT_GPIO);
+    }
 }

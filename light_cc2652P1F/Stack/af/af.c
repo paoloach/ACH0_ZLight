@@ -76,6 +76,7 @@
 #include "zd_profile.h"
 #include "aps_frag.h"
 #include "rtg.h"
+#include "zcl_app_uart.h"
 
 #if defined ( MT_AF_CB_FUNC )
   #include "mt_af.h"
@@ -427,7 +428,11 @@ void afIncomingData( aps_FrameFormat_t *aff, zAddrType_t *SrcAddress, uint16_t S
 #if !defined ( APS_NO_GROUPS )
   uint8_t grpEp = APS_GROUPS_EP_NOT_FOUND;
 #endif
-
+ 
+  if (SrcAddress != NULL)
+    uart2_printf("afIncomingData from %04X: %d, %d\r\n",SrcAddress->addr.shortAddr,  nwkSeqNum, radius);
+  else
+    uart2_printf("afIncomingData from NULL: %d, %d\r\n",  nwkSeqNum, radius);
   if ( ((aff->FrmCtrl & APS_DELIVERYMODE_MASK) == APS_FC_DM_GROUP) )
   {
 #if !defined ( APS_NO_GROUPS )
@@ -866,6 +871,8 @@ afStatus_t AF_DataRequestSrcRtg( afAddrType_t *dstAddr, endPointDesc_t *srcEP,
                            uint8_t options, uint8_t radius, uint8_t relayCnt, uint16_t* pRelayList )
 {
   uint8_t status;
+
+  uart2_write_string("AF_DataRequestSrcRtg\n\r");
 
   /* Add the source route to the source routing table */
   status = RTG_AddSrcRtgEntry_Guaranteed( dstAddr->addr.shortAddr, relayCnt,

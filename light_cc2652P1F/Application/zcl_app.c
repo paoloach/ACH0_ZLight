@@ -1,91 +1,3 @@
-/**************************************************************************************************
-  Filename:       zcl_sampleLight.c
-  Revised:        $Date: 2014-10-24 16:04:46 -0700 (Fri, 24 Oct 2014) $
-  Revision:       $Revision: 40796 $
-
-
-  Description:    Zigbee Cluster Library - sample light application.
-
-
-  Copyright 2006-2014 Texas Instruments Incorporated. All rights reserved.
-
-  IMPORTANT: Your use of this Software is limited to those specific rights
-  granted under the terms of a software license agreement between the user
-  who downloaded the software, his/her employer (which must be your employer)
-  and Texas Instruments Incorporated (the "License").  You may not use this
-  Software unless you agree to abide by the terms of the License. The License
-  limits your use, and you acknowledge, that the Software may not be modified,
-  copied or distributed unless embedded on a Texas Instruments microcontroller
-  or used solely and exclusively in conjunction with a Texas Instruments radio
-  frequency transceiver, which is integrated into your product.  Other than for
-  the foregoing purpose, you may not use, reproduce, copy, prepare derivative
-  works of, modify, distribute, perform, display or sell this Software and/or
-  its documentation for any purpose.
-
-  YOU FURTHER ACKNOWLEDGE AND AGREE THAT THE SOFTWARE AND DOCUMENTATION ARE
-  PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESS OR IMPLIED,
-  INCLUDING WITHOUT LIMITATION, ANY WARRANTY OF MERCHANTABILITY, TITLE,
-  NON-INFRINGEMENT AND FITNESS FOR A PARTICULAR PURPOSE. IN NO EVENT SHALL
-  TEXAS INSTRUMENTS OR ITS LICENSORS BE LIABLE OR OBLIGATED UNDER CONTRACT,
-  NEGLIGENCE, STRICT LIABILITY, CONTRIBUTION, BREACH OF WARRANTY, OR OTHER
-  LEGAL EQUITABLE THEORY ANY DIRECT OR INDIRECT DAMAGES OR EXPENSES
-  INCLUDING BUT NOT LIMITED TO ANY INCIDENTAL, SPECIAL, INDIRECT, PUNITIVE
-  OR CONSEQUENTIAL DAMAGES, LOST PROFITS OR LOST DATA, COST OF PROCUREMENT
-  OF SUBSTITUTE GOODS, TECHNOLOGY, SERVICES, OR ANY CLAIMS BY THIRD PARTIES
-  (INCLUDING BUT NOT LIMITED TO ANY DEFENSE THEREOF), OR OTHER SIMILAR COSTS.
-
-  Should you have any questions regarding your right to use this Software,
-  contact Texas Instruments Incorporated at www.TI.com.
-**************************************************************************************************/
-
-/*********************************************************************
-  This application implements a ZigBee Light, based on Z-Stack 3.0. It can be
-configured as an On/Off light or as a dimmable light, by undefining or defining
-ZCL_LEVEL_CTRL, respectively.
-
-  This application is based on the common sample-application user interface.
-Please see the main comment in zcl_sampleapp_ui.c. The rest of this comment
-describes only the content specific for this sample application.
-
-  Application-specific UI peripherals being used:
-
-  - LEDs:
-    LED1 reflect the current light state (On / Off accordingly).
-
-  Application-specific menu system:
-
-    <TOGGLE LIGHT> Toggle the local light and display its status and level
-      Press ENTER to toggle the local light on and off.
-      Note when ZCL_LEVEL_CTRL is enabled:
-        - If the light state is ON and the light level is X, and then the light
-receives the OFF or TOGGLE commands: The level will decrease gradually until it
-reaches 1, and only then the light state will be changed to OFF. The level then
-will be restored to X, with the state staying OFF. At this stage the light is
-not lighting, and the level represent the target level for the next ON or TOGGLE
-          commands.
-        - If the light state is OFF and the light level is X, and then the light
-receives the ON or TOGGLE commands; The level will be set to 1, the light state
-will be set to ON, and then the level will increase gradually until it reaches
-level X.
-        - Any level-setting command will affect the level directly, and may also
-affect the on/off state, depending on the command's arguments.
-
-    <DISCOVER> Sends Identify Query to start discovery mechanism for creating
-bind to a Switch Press ENTER to make the Light send an Identify Query request.
-      When Switch devices respond to the query, the Light shall discover any
-missing information from the responding device to form the bind, and afterwards
-will begin sending reports  every 3-10 seconds
-(by default). This is modifiable by setting the minReportInt and maxReportInt.
-
-    The APP Info line will display the following information:
-      [Light State]
-        On/Off - current state of the local light
-      [Level] - Only populated if ZCL_LEVEL_CTRL is defined. Shows current level
-of light if light state is ON, or the target level to be set to when switched
-from off to on using the on or toggle command.
-
-*********************************************************************/
-
 /*********************************************************************
  * INCLUDES
  */
@@ -294,6 +206,7 @@ static UART2_Handle uart2Handle = NULL;
 
 // Watchdog handle
 static Watchdog_Handle watchdogHandle = NULL;
+static volatile uint32_t wdtFeedCount = 0;
 
 #if defined(BDB_TL_TARGET) || defined(BDB_TL_INITIATOR)
 // Touchlink BDB Finding and Binding callback function
@@ -567,6 +480,8 @@ void zclSampleLight_initialization(void) {
 
   // Initialize stack
   zclSampleLight_Init();
+
+  OsalPortTimers_startReloadTimer(appServiceTaskId, SAMPLEAPP_WDT_LOG_EVT, 5000);
 
 #if defined(Z_POWER_TEST)
   zstack_sysSetTxPowerReq_t txPowerReq;
@@ -1129,6 +1044,12 @@ void zclSampleLight_process_loop(void) {
       }
 #endif
 #endif // Z_POWER_TEST
+      if (appServiceTaskEvents & SAMPLEAPP_WDT_LOG_EVT) {
+        uint32_t count = wdtFeedCount;
+        wdtFeedCount = 0;
+        uart2_printf("[WDT] feeds last 5s: %lu\r\n", count);
+        appServiceTaskEvents &= ~SAMPLEAPP_WDT_LOG_EVT;
+      }
     }
     else {
       extern volatile uint8_t bdb_dbg_joining_started;
@@ -1149,8 +1070,8 @@ void zclSampleLight_process_loop(void) {
 
 /*******************************************************************************
  * @fn      zclSampleLight_processWatchdogFeedCallback
- *
- * @brief   Periodic timer callback (SWI context) to feed the watchdog.
+ *te
+   uart2_write_string("clear watchdog\r\n");xt) to feed the watchdog.
  *          Called every 500ms, well within the 1000ms hardware timeout.
  *
  * @param   a0 - ignored
@@ -1158,7 +1079,8 @@ void zclSampleLight_process_loop(void) {
 void zclSampleLight_processWatchdogFeedCallback(UArg a0) {
   if (watchdogHandle != NULL) {
     Watchdog_clear(watchdogHandle);
-   }
+    wdtFeedCount++;
+  }
 }
 
 #if defined(BDB_TL_TARGET) || defined(BDB_TL_INITIATOR)

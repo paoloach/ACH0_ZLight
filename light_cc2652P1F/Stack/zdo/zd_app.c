@@ -518,6 +518,7 @@ uint32_t ZDApp_event_loop( uint8_t task_id, uint32_t events )
       // Set the NV startup option to force a "new" join.
       zgWriteStartupOptions( ZG_STARTUP_SET, ZCD_STARTOPT_DEFAULT_NETWORK_STATE  | ZCD_STARTOPT_DEFAULT_CONFIG_STATE);
 
+      uart2_write_string("ZDO_DEVICE_RESET: SysCtrlSystemReset\r\n");
       // The device has been in the UNAUTH state, so reset
       // Note: there will be no return from this call
       SysCtrlSystemReset();
@@ -2092,6 +2093,9 @@ void ZDApp_ResumeNwk()
  */
 void ZDApp_LeaveReset( uint8_t ra )
 {
+  uart2_printf("ZDApp_LeaveReset: ra=%d devState=%d -> will %s\r\n",
+               (int)ra, (int)devState,
+               ra ? "rejoin" : "HARD RESET in 5s");
   ZDApp_LeaveCtrlSet( ra );
 
   APSME_HoldDataRequests( LEAVE_RESET_DELAY );

@@ -1828,6 +1828,11 @@ void ZDSecMgrTransportKeyInd( ZDO_TransportKeyInd_t* ind )
     APSME_TCLinkKeyNVEntry_t TCLKDevEntry;
 
     // check to see if we are expecting a new Trust Center Link Key
+    {
+      extern void uart2_printf(const char *fmt, ...);
+      uart2_printf("TC Transport-Key received: acceptFlag=%d\r\n",
+                   (int)bdb_acceptNewTrustCenterLinkKey);
+    }
     if ( bdb_acceptNewTrustCenterLinkKey == TRUE )
     {
       //Search the entry, which should exist at this point
