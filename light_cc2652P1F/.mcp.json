@@ -1,0 +1,8 @@
+  {
+    "mcpServers": {
+      "serial-log": {
+        "command": "serial-log-mcp",
+        "transport": "stdio"
+      }
+    }
+  }
