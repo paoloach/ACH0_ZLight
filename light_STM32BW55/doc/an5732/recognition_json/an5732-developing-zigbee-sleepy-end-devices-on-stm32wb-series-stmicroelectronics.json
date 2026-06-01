@@ -1,0 +1,1798 @@
+{
+  "source_file": "../../Documents/STM32WB/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics.pdf",
+  "total_pages": 16,
+  "pages": [
+    {
+      "page_number": 1,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_001_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_001_figure_000.png",
+          "bbox": [
+            45,
+            59,
+            164,
+            93
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            495,
+            99,
+            590,
+            116
+          ],
+          "text": "Application note",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_0",
+          "bbox": [
+            178,
+            130,
+            591,
+            152
+          ],
+          "text": "Developing Zigbee$^{\\circledR}$ sleepy end devices on STM32WB Series",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            207,
+            122,
+            224
+          ],
+          "text": "Introduction",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            228,
+            578,
+            254
+          ],
+          "text": "This application note describes the necessary considerations when developing Zigbee® sleepy end devices (SED) on STM32\nSeries microcontrollers.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            258,
+            582,
+            296
+          ],
+          "text": "Zigbee® sleepy end devices are a special class of nodes capable of operating in very-low power modes, and are often battery\npowered. In order to conserve power, they manage their power consumption in a low-power state with the radio networking off\nmost of the time. These devices have their RxOnWhenIdle property set to false.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            298,
+            569,
+            325
+          ],
+          "text": "In terms of the IEEE 802.15.4 MAC standard, these devices are RFD (reduced functionality devices). In low-power wireless\ntechnology, Zigbee sensors are called sleepy end devices.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            44,
+            328,
+            577,
+            342
+          ],
+          "text": "Note: Parts of this document are under Copyright © 2021 Exegin Technologies Limited. Reproduced with permission.",
+          "reading_order": 7
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            286,
+            892
+          ],
+          "text": "AN5732 - Rev 1 - January 2022\n\nFor further information contact your local STMicroelectronics sales office.",
+          "reading_order": 8
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            546,
+            873,
+            590,
+            884
+          ],
+          "text": "www.sl.com",
+          "reading_order": 9
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_002_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_002_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            505,
+            73,
+            590,
+            87
+          ],
+          "text": "General information",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            114,
+            249,
+            134
+          ],
+          "text": "1 General information",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            160,
+            437,
+            175
+          ],
+          "text": "This document applies to the STM32WB Series ArmR-based microcontrollers.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            543,
+            172,
+            588,
+            192
+          ],
+          "text": "arm",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            196,
+            507,
+            212
+          ],
+          "text": "Note: ArmR is a registered trademark of Arm Limited (or its subsidiaries) in the US and/or elsewhere.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            222,
+            149,
+            236
+          ],
+          "text": "Glossary",
+          "reading_order": 6
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            306,
+            256,
+            388,
+            270
+          ],
+          "text": "Table 1. Glossary",
+          "reading_order": 7
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            274,
+            589,
+            446
+          ],
+          "text": "<table><tr><td>Term</td><td>Definition</td></tr><tr><td>APS</td><td>Application support sublayer</td></tr><tr><td>PAN</td><td>Personal area network</td></tr><tr><td>TCSO</td><td>Trust center swap out</td></tr><tr><td>ZCL</td><td>Zigbee® cluster library</td></tr><tr><td>OTA</td><td>Over the air</td></tr><tr><td>FFD</td><td>Full function device</td></tr><tr><td>RFD</td><td>Reduced functionality device</td></tr><tr><td>FP</td><td>Frame pending</td></tr><tr><td>BO</td><td>Beacon order</td></tr></table>",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            456,
+            207,
+            470
+          ],
+          "text": "Reference documents",
+          "reading_order": 9
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            275,
+            490,
+            418,
+            504
+          ],
+          "text": "Table 2. Reference documents",
+          "reading_order": 10
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            508,
+            589,
+            572
+          ],
+          "text": "<table><tr><td>Reference</td><td>Document</td></tr><tr><td>[1]</td><td>05-3474-22 Zigbee Specification R22 (1)</td></tr><tr><td>[2]</td><td>AN5500: ZSDK API implementation for Zigbee® on STM32WB Series</td></tr></table>",
+          "reading_order": 11
+        },
+        {
+          "label": "anno",
+          "bbox": [
+            104,
+            575,
+            590,
+            598
+          ],
+          "text": "1. This URL belongs to a third party. It is active at document publication, however STMicroelectronics shall not be liable for any\nchange, move or inactivation of the URL or the referenced material.",
+          "reading_order": 12
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "p390 2/16",
+          "reading_order": 14
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_003_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_003_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            509,
+            73,
+            590,
+            87
+          ],
+          "text": "Application design",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            114,
+            242,
+            135
+          ],
+          "text": "2 Application design",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            159,
+            588,
+            195
+          ],
+          "text": "Sleepy end devices conserve power when set in an off-state mode most of the time. This means that sleepy end\ndevices are mostly inaccessible to other devices in the network. This limits the applications of sleepy end devices\ncompared to devices that collect and push data on the network.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            197,
+            583,
+            244
+          ],
+          "text": "Sensors are an interesting example. A sensor device periodically wakes up, takes a reading, and pushes the\nresults to an always-on concentrator or gateway device. Sleepy end devices work correctly in this context as the\nsensor data is small and fits into small waking transactions. Moreover, sleepy end devices enable the transfer of\nlarge amounts of data.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            246,
+            581,
+            281
+          ],
+          "text": "Sleepy end devices can use the over-the-air (OTA) firmware cluster to download an entire firmware image. The\nOTA cluster is designed to be flexible to ensure that the device is in control of the download. This has no impact\nfrom the server's side if the client takes several days to download a complete image.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            283,
+            588,
+            331
+          ],
+          "text": "There are low-power devices that slowly charge a capacitor. These low-power devices are designed to wake up\nwhen the capacitor is charged. They only stay on when the charge of the capacitor permits this. When the charge\nis exhausted the device sleeps. Therefore, it is important that applications are designed to be flexible and driven\nby the sleepy end device.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            332,
+            587,
+            367
+          ],
+          "text": "If other devices on the network need to communicate with sleepy devices, smart energy is used through a\ntwo-way mirror and notification flags. In smart energy, an always-on-device maintains a copy of the attributes that\nreside on the sleepy device. This copy is called a mirror.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            369,
+            575,
+            417
+          ],
+          "text": "When remote devices need to read the data from the sleepy device, they can read it from the mirror. The\nsleepy device's role is to maintain the data on the mirror during the brief intervals in its awake state. Two-way\ncommunication is achieved with a two-way mirror. The data sent to the sleepy device allows remote devices to\nwrite to the mirror.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            418,
+            584,
+            443
+          ],
+          "text": "Additionally when the mirror is changed, a notification flag is set. When the sleepy device wakes up it checks the\nnotification flags to fetch an update if necessary and, to reset the notification flag when completed.",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            444,
+            581,
+            469
+          ],
+          "text": "The following sections are examples of how sleepy end devices are supported by specific design aspects in the\napplication.",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            590,
+            884
+          ],
+          "text": "page 3/16",
+          "reading_order": 12
+        }
+      ]
+    },
+    {
+      "page_number": 4,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_004_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_004_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            469,
+            73,
+            590,
+            87
+          ],
+          "text": "Creating a sleepy end device",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            115,
+            312,
+            135
+          ],
+          "text": "3 Creating a sleepy end device",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            159,
+            496,
+            173
+          ],
+          "text": "The configuration of a device is done through the config structure passed to ZbStartup().",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            175,
+            578,
+            212
+          ],
+          "text": "ZbStartupT is a rich structure with many options. Conventionally an application starts by initializing the\n\n\nstructure using ZbStartupConfigGetProDefaults() or ZbStartupConfigGetProSeDefaults() for a\nsmart energy network.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            213,
+            561,
+            252
+          ],
+          "text": "As an end device it cannot form a network, it can only join. The ZbStartupT config.startupControl\ncannot be a ZbStartType of ZbStartTypeForm, instead it must be either ZbStartTypeJoin, or\nZbStartTypeRejoin when rejoining.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            254,
+            573,
+            279
+          ],
+          "text": "ZbStartupConfigGetProDefaults() configures the capabilities as an IEEE 802.15.4 full function device,\nwhich is a router, RxOnWhenIdle (non-sleepy), mains-powered device.",
+          "reading_order": 6
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            280,
+            317,
+            294
+          ],
+          "text": "• Listing 1: example of a device configuration:",
+          "reading_order": 7
+        },
+        {
+          "label": "code",
+          "bbox": [
+            127,
+            305,
+            588,
+            393
+          ],
+          "text": "/* Reduced Capability Device */\nconfig.capability &= ~MCP_ASSOC_CAP_DEV_TYPE;\n/* disable RxOnWhenIdle */\nconfig.capability &= ~MCP_ASSOC_CAP_RXONIDLE;\n/* battery powered (i.e. not mains powered) */\nconfig.capability &= ~MCP_ASSOC_CAP_PMR_SRC;",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            399,
+            585,
+            447
+          ],
+          "text": "End devices are intended to be sleepy: RxOnWhenIdle=false. This means that the commissioning process is\nsimilar for a sleepy end device and a non-sleepy end device. Non-sleepy end devices are rare, if a device's radio\nis always on, it is more practical to make the device a router instead. Generally non-sleepy end devices are only\nused in testing situations.",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            872,
+            590,
+            884
+          ],
+          "text": "page 4/16",
+          "reading_order": 11
+        }
+      ]
+    },
+    {
+      "page_number": 5,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_005_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_005_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            396,
+            73,
+            590,
+            86
+          ],
+          "text": "Zigbee network behavior in sleepy end devices",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            114,
+            440,
+            135
+          ],
+          "text": "4 Zigbee network behavior in sleepy end devices",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            159,
+            574,
+            195
+          ],
+          "text": "A sleepy end device must always be paired with another node. It must be IEEE 802.15.4 FFD (full function\ndevice). It can be a router or the coordinator, which is known as the sleepy end device\n'\ns parent and the sleepy\nend device\n'\ns child.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            197,
+            588,
+            256
+          ],
+          "text": "The sleepy end device does not communicate directly to arbitrary nodes on the network. All communication takes\nplace through the parent. The parent maintains what is known as an indirect message queue for each child.\nDuring its wake-up cycle, the child performs a MAC data poll to its parent. When there is no data in the indirect\nmessage queue, the parent responds with a MAC Ack with the FP (frame pending) bit clear. To conserve battery\nthe child may choose to return immediately to sleep.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            257,
+            392,
+            271
+          ],
+          "text": "The figure below shows the requesting data without frame pending.",
+          "reading_order": 5
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            232,
+            283,
+            460,
+            297
+          ],
+          "text": "Figure 1. Requesting data without frame pending",
+          "reading_order": 6
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_005_figure_007.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_005_figure_007.png",
+          "bbox": [
+            114,
+            303,
+            581,
+            589
+          ],
+          "reading_order": 7
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 8
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            590,
+            884
+          ],
+          "text": "page 5/16",
+          "reading_order": 9
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "elements": [
+        {
+          "label": "header",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "text": "Σ",
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            396,
+            73,
+            590,
+            87
+          ],
+          "text": "Zigbee network behavior in sleepy end devices",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            115,
+            373,
+            129
+          ],
+          "text": "The figure below show the requesting data with frame pending.",
+          "reading_order": 2
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            241,
+            141,
+            453,
+            156
+          ],
+          "text": "Figure 2. Requesting data with frame pending",
+          "reading_order": 3
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_006_figure_004.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_006_figure_004.png",
+          "bbox": [
+            114,
+            160,
+            578,
+            445
+          ],
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            464,
+            498,
+            493
+          ],
+          "text": "The amount of time that parents retain messages for sleepy children is denoted by the\n\nnwkTransactionPersistenceTime, which for a 2.4 GHz O-QPSK PHY is 7.68 seconds.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            495,
+            588,
+            531
+          ],
+          "text": "The indirect message queue mechanism is not designed to be a general-purpose mechanism for arbitrary\nnetwork nodes to communicate with sleepy end nodes. Its purpose is to allow sleepy end nodes to associate with\ntheir parent during the joining process.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            531,
+            587,
+            580
+          ],
+          "text": "In general, sleepy end devices need to use various applications with specific pull mechanisms, to determine\nif there is data waiting for them so that they can choose when to retrieve this data and to balance this, with\nenergy management considerations. The MAC data poll mechanism is a pull mechanism that is used when using\nassociation.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            581,
+            585,
+            640
+          ],
+          "text": "Smart energy uses a different application-level mechanism, that allows sleepy end devices to pull data. A smart\nenergy two-way mirror allows arbitrary nodes to retrieve arbitrary data from the mirror at any time, especially\nwhen the sleepy node is asleep. It also provides event flags. The sleepy node reads during its powered-on cycle,\nwhich tells the sleepy node there is data waiting for on the mirror. The sleepy end node pulls the event flags and\ndecides when it is best to pull the mirrored data, while at the same time it manages its power consumption.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            641,
+            581,
+            677
+          ],
+          "text": "The two-way mirror is specific to smart energy. There is no general-purpose pull mechanism. It is left to the\napplications to determine how to advertise about the availability of data to the sleepy end device. It is then up to\nthe sleepy end device to handle this.",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            872,
+            590,
+            884
+          ],
+          "text": "page 6/16",
+          "reading_order": 11
+        }
+      ]
+    },
+    {
+      "page_number": 7,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_007_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_007_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            478,
+            73,
+            590,
+            86
+          ],
+          "text": "Polling slow and fast rates",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            115,
+            296,
+            134
+          ],
+          "text": "5 Polling slow and fast rates",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            159,
+            578,
+            219
+          ],
+          "text": "There are two rates of MAC data poll, slow and fast. The slow rate is determined entirely by the device. It can\nbe as slow as once every 30 minutes or even once per day, depending on the application. It is important to\nunderstand the slow poll rate from the child aging perspective as the parent determines that a child is no longer\npresent and can be aged out. This relates to the keepalive mechanism described in Section 7 End device\nkeepalive. Sleepy end devices go to sleep between slow polls.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            220,
+            589,
+            291
+          ],
+          "text": "While in fast poll mode the end device stays awake and polls at the fast poll rate which is a value less than\nnwkTransactionPersistenceTime (7.68 seconds). Commonly a fast poll value of 7.5 seconds is used.\nWhile polling at a fast poll rate the end device is able to receive messages. In general, fast polling is enabled and\ndisabled internally as needed by the stack, without the involvement of the application. The main use of fast polling\nis to ensure that the end device can receive messages from the trust center during joining. Allowance is made for\nthe trust center to be several hops away.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            292,
+            589,
+            341
+          ],
+          "text": "When the end device needs to receive data from a remote device such as pull data, it enables fast polling by\ncalling ZbNwkFastPollRequest(). It is up to the device to determine when and how long to enable the fast\npolling This is determined based on energy management considerations. For each fast poll request there must be\na matching fast poll release when the application calls ZbNwkFastPollRelease().",
+          "reading_order": 5
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 6
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            590,
+            884
+          ],
+          "text": "page 7/16",
+          "reading_order": 7
+        }
+      ]
+    },
+    {
+      "page_number": 8,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_008_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_008_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            509,
+            73,
+            590,
+            86
+          ],
+          "text": "Poll control cluster",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            114,
+            243,
+            133
+          ],
+          "text": "6 Poll control cluster",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            159,
+            581,
+            207
+          ],
+          "text": "End devices support the poll control cluster. The poll control cluster enables or disables fast polling by another\ndevice. To use the poll control cluster, the remote application must verify if the device to communicate with is an\nend device. The application must support the poll control client cluster and the end device must support the poll\ncontrol server.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            209,
+            578,
+            256
+          ],
+          "text": "This mechanism must not be supported on sleepy end devices that require tight control over their power usage.\nThe remote application has no acknowledgment of this requirement and can rapidly exhaust the end device\nbattery by forcing it into fast-poll mode for a too long interval or too often. This is particularly important when\nbattery replacement is difficult or impossible.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            258,
+            581,
+            295
+          ],
+          "text": "In order to support the poll control cluster before startup, the end device must add an instance of the poll control\ncluster to an endpoint by calling zcl_poll_server_alloc(). The end device must set the long poll interval\nusing zcl_poll_server_write_long_poll_intv1().",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            297,
+            578,
+            370
+          ],
+          "text": "The finding and binding mechanism is used to establish a binding between the server and all poll control clients\non the network. Finding and binding must be enabled by setting the BDB_COMMISSION_MODE_FIND_BIND\nbit of ZB_BDB_CommissioningMode BDB attribute (set using ZbBdbSet()). When set in the BDB\ncommissioning mode, ZbStartup() automatically initiates finding and binding after joining the network.\nFinding and binding can also be initiated at a later time by calling ZbStartupFindBindStart() or\nZbStartupFindBindStartEndpoint() to create bindings to clients that have joined after this end device.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            372,
+            587,
+            397
+          ],
+          "text": "During the operation, a sleepy end device must call zcl_poll_server_send_checkin() every time it wakes-\nup to send a check-in request, which may initiate a fast poll mode.",
+          "reading_order": 7
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            274,
+            410,
+            419,
+            423
+          ],
+          "text": "Figure 3. Poll control flowchart",
+          "reading_order": 8
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_008_figure_009.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_008_figure_009.png",
+          "bbox": [
+            133,
+            428,
+            537,
+            810
+          ],
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            42,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            590,
+            884
+          ],
+          "text": "page 3/16",
+          "reading_order": 11
+        }
+      ]
+    },
+    {
+      "page_number": 9,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_009_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_009_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            500,
+            73,
+            589,
+            86
+          ],
+          "text": "End device keepalive",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            114,
+            257,
+            134
+          ],
+          "text": "7 End device keepalive",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            159,
+            581,
+            207
+          ],
+          "text": "Networks are dynamic and routers must be able to remove entries for devices that have aged out, meaning that\nthey have no neighbor, routing or other association. However, an end device relies on its parent to access the\nnetwork. In order to prevent sleepy end devices with long-sleep intervals from being aged out, they support the\nend device keepalive method.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            209,
+            573,
+            341
+          ],
+          "text": "The support for the end device keepalive method is built into the stack. End devices automatically\nsend end device timeout request messages to their parent at an interval determined by the\nnwkEndDeviceTimeoutDefault IB parameter. By default, this is set to eight minutes. The end device\ntimeout request messages are sent every nwkEndDeviceTimeoutDefault/4 to ensure that at least\nthree end device timeout request messages are sent within the nwkEndDeviceTimeoutDefault period.\nnwkEndDeviceTimeoutDefault is set on startup by configuring the ZbStartupT configuration parameter\nendDeviceTimeout to n which give a timeout of 2^n minutes n=1...14 (2,4,8,...16384 minutes). With\nspecial values 0 (10 seconds) and 0xFF (disabled) used primarily for testing. After startup, the end\ndevice timeout is also available to the application as a NIB parameter, via ZbNlmeGetReq() using id\nZB_NWK_NIB_ID_EndDeviceTimeoutDefault. It is uncommon but it is also possible to reset this value, in\nsuch case, the next end device timeout request to the parent requests the new value.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            342,
+            561,
+            367
+          ],
+          "text": "The zigbee stack also supports the router parent side of the end device keepalive. There are no application\nconsiderations on routers.",
+          "reading_order": 5
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            42,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 6
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            590,
+            884
+          ],
+          "text": "page 9/16",
+          "reading_order": 7
+        }
+      ]
+    },
+    {
+      "page_number": 10,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_010_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_010_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            490,
+            73,
+            590,
+            87
+          ],
+          "text": "ZCL response handling",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            115,
+            273,
+            135
+          ],
+          "text": "8 ZCL response handling",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            159,
+            590,
+            219
+          ],
+          "text": "Most ZCL commands have a response for each request. However, when there is no result from the request, some\ncommands do not define a response. In this case, a generic default response is defined. The primary purpose\nof a default response is to convey an error status. In order to cut down on unnecessary over-the-air traffic, ZCL\ncommands have a flag that suppresses the default response when the command is successful. When no default\nresponse is received, the command is considered successful.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            220,
+            581,
+            280
+          ],
+          "text": "Most sleepy end devices must request a ZCL default response to be sent when the ZCL request does not have\na default response defined. In the worst case, on a multi-hop path with APS retries, an error can be received up\nto 10 seconds after the request is sent if an APS Ack is requested, or three seconds when an APS Ack is not\nrequested. On successful requests, devices may need to wait up to 10 seconds (or three seconds without APS\nAck) to know that the request was successful.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            280,
+            582,
+            353
+          ],
+          "text": "When a ZCL response is not specified and expected, requesting that a default response is always sent, even\non success, eliminates this timeout delay. To implement this, when no standard ZCL response is defined,\nthe applications should set noDefaultResp, field of the ZCL ZbZclClusterCommandReqT to a value of\nZCL_NO_DEFAULT_RESPONSE_FALSE. This results in a default response to always be sent in most cases. This\nalso means that the ZCL transaction ends in much less than 10 seconds or three seconds timeout which is\nespecially important for sleepy devices that want to return to sleep as soon as possible.",
+          "reading_order": 5
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 6
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            884
+          ],
+          "text": "page 10/16",
+          "reading_order": 7
+        }
+      ]
+    },
+    {
+      "page_number": 11,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_011_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_011_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            434,
+            73,
+            589,
+            86
+          ],
+          "text": "Persistence and the sleep wake cycle",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            114,
+            372,
+            134
+          ],
+          "text": "9 Persistence and the sleep wake cycle",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            159,
+            589,
+            195
+          ],
+          "text": "For some application designs it is not always possible for the device to stay awake during the full interval. The\napplication may choose to power down. This results in missed communication and lost data, however it can be an\nacceptable compromise in some situations. In general, applications are designed to avoid such circumstances.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            197,
+            535,
+            235
+          ],
+          "text": "When the device wakes up, it must call ZbStartupPersist() instead of\n\n\nZbStartup().ZbStartupPersist() restores the stack state before sleep. However, before using\n\nZbStartupPersist(), the application must add support for persistence.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            237,
+            587,
+            262
+          ],
+          "text": "In order to enable persistence, the application must call ZbPersistNotifyRegister() both at original startup\nand when waking up from sleep mode. It can provide a callback function, for example:",
+          "reading_order": 5
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            272,
+            589,
+            300
+          ],
+          "text": "MyPersistenceCallback(structZigBeeT *zb, void\n     *cbarg)",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            305,
+            585,
+            341
+          ],
+          "text": "The application is responsible in this callback to save the persistence data to the Flash memory. The current\nsnapshot of the data to persist is obtained from Zigbee stack by calling ZbPersistGet(). The application must\nnot alter the block of persistence data, it must be persisted and later restored.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            342,
+            587,
+            392
+          ],
+          "text": "Some Flash memory systems have limitations such as the number of writes persisted. The application can adjust\nthe rate at which the callback is called through the BDB parameter ZB_BDB_PersistTimeoutMs, which is\nthe minimum delay between persistence updates. The application can also temporarily disable or re-enable the\npersistence callback using ZbPersistNotifyControl().",
+          "reading_order": 8
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            884
+          ],
+          "text": "page 11/16",
+          "reading_order": 10
+        }
+      ]
+    },
+    {
+      "page_number": 12,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_012_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_012_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            114,
+            147,
+            132
+          ],
+          "text": "Revision history",
+          "reading_order": 1
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            265,
+            152,
+            428,
+            167
+          ],
+          "text": "Table 3. Document revision history",
+          "reading_order": 2
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            104,
+            170,
+            589,
+            206
+          ],
+          "text": "<table><tr><td>Date</td><td>Version</td><td></td><td>Changes</td></tr><tr><td>14-Jan-2022</td><td>1</td><td>Initial release.</td><td></td></tr></table>",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            884
+          ],
+          "text": "page 12/16",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 13,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_013_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_013_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            549,
+            73,
+            590,
+            86
+          ],
+          "text": "Contents",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            114,
+            112,
+            134
+          ],
+          "text": "Contents",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            40,
+            142,
+            595,
+            459
+          ],
+          "text": "1 General information......2\n2 Application design......3\n3 Creating a sleepy end device......4\n4 Zigbee network behavior in sleepy end devices......5\n5 Polling slow and fast rates......7\n6 Poll control cluster......8\n7 End device keepalive......9\n8 ZCL response handling......10\n9 Persistence and the sleep wake cycle......11\nRevision history......12\nContents ................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            42,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            591,
+            885
+          ],
+          "text": "page 13/16",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 14,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_014_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_014_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            533,
+            73,
+            590,
+            87
+          ],
+          "text": "List of tables",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            114,
+            140,
+            134
+          ],
+          "text": "List of tables",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            42,
+            144,
+            593,
+            186
+          ],
+          "text": "Table 1. Glossary......2\nTable 2. Reference documents ............................................................2\nTable 3. Document revision history ..............................................................12",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            884
+          ],
+          "text": "page 14/16",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 15,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_015_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_015_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            530,
+            73,
+            590,
+            87
+          ],
+          "text": "List of figures",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            114,
+            146,
+            135
+          ],
+          "text": "List of figures",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            42,
+            144,
+            593,
+            186
+          ],
+          "text": "Figure 1. Requesting data without frame pending ...... 5\n\nFigure 2. Requesting data with frame pending ...................................................... 6\n\nFigure 3. Poll control flowchart . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            884
+          ],
+          "text": "page 15/16",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 16,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_016_figure_000.png)",
+          "figure_path": "figures/an5732-developing-zigbee-sleepy-end-devices-on-stm32wb-series-stmicroelectronics_page_016_figure_000.png",
+          "bbox": [
+            44,
+            58,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            221,
+            180,
+            413,
+            191
+          ],
+          "text": "IMPORTANT NOTICE - PLEASE READ CAREFULLY",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            195,
+            587,
+            225
+          ],
+          "text": "STMicroelectronics NV and its subsidiaries (\"ST\") reserve the right to make changes, corrections, enhancements, modifications, and improvements to ST\nproducts and/or to this document at any time without notice. Purchasers should obtain the latest relevant information on ST products before placing orders. ST\nproducts are sold pursuant to ST's terms and conditions of sale in place at the time of order acknowledgement.",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            229,
+            571,
+            250
+          ],
+          "text": "Purchasers are solely responsible for the choice, selection, and use of ST products and ST assumes no liability for application assistance or the design of\nPurchasers' products.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            254,
+            346,
+            265
+          ],
+          "text": "No license, express or implied, to any intellectual property right is granted by ST herein.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            269,
+            521,
+            281
+          ],
+          "text": "Resale of ST products with provisions different from the information set forth herein shall void any warranty granted by ST for such product.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            284,
+            587,
+            305
+          ],
+          "text": "ST and the ST logo are trademarks of ST. For additional information about ST trademarks, please refer to www.st.com/trademarks. All other product or service\nnames are the property of their respective owners.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            47,
+            309,
+            472,
+            320
+          ],
+          "text": "Information in this document supersedes and replaces information previously supplied in any prior versions of this document.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            234,
+            323,
+            399,
+            335
+          ],
+          "text": "c 2022 STMicroelectronics - All rights reserved",
+          "reading_order": 8
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5732·Rev1",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 16/16",
+          "reading_order": 10
+        }
+      ]
+    }
+  ]
+}

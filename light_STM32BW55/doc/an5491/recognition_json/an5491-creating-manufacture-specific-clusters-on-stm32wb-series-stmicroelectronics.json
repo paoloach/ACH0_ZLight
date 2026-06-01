@@ -1,0 +1,1866 @@
+{
+  "source_file": "../../Documents/STM32WB/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics.pdf",
+  "total_pages": 15,
+  "pages": [
+    {
+      "page_number": 1,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_001_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_001_figure_000.png",
+          "bbox": [
+            45,
+            59,
+            164,
+            93
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            496,
+            56,
+            590,
+            116
+          ],
+          "text": "AN5491\n\nApplication note",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_0",
+          "bbox": [
+            189,
+            131,
+            592,
+            152
+          ],
+          "text": "Creating manufacture specific clusters on STM32WB Series",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            207,
+            122,
+            224
+          ],
+          "text": "Introduction",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            228,
+            572,
+            254
+          ],
+          "text": "The purpose of this application note is to guide the end-user in the implementation of specific ZCL (Zigbee® clusters library)\nmanufacture on STM32WB Series.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            257,
+            585,
+            306
+          ],
+          "text": "The Exegin ZSDK (Zigbee software design kit) includes templates for most existing clusters and provides a wide range of\nfunctionalities. However, some applications require the development of custom-cluster templates. This document describes the\nprocess of developing these custom-cluster templates. It describes building new ZCL clusters in the same way the Exegin\nZSDK clusters are built.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            310,
+            573,
+            335
+          ],
+          "text": "It is assumed that the end-user is familiar with general Zigbee® networking [R1], the Exegin ZSDK stack reference [R3], and\nUsing Exegin ZCL Cluster Templates [R5] (see Table 1. Reference documents).",
+          "reading_order": 6
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            45,
+            813,
+            489,
+            826
+          ],
+          "text": "Parts of this document are under Copyright © 2019-2020 Exegin Technologies Limited. Reproduced with permission.",
+          "reading_order": 7
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            287,
+            892
+          ],
+          "text": "AN5491 - Rev 1 - July 2020\n\nFor further information contact your local STMicroelectronics sales office.",
+          "reading_order": 8
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            546,
+            873,
+            590,
+            884
+          ],
+          "text": "www.sl.com",
+          "reading_order": 9
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_002_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_002_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            505,
+            59,
+            590,
+            86
+          ],
+          "text": "AN5491\nGeneral information",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            122,
+            249,
+            141
+          ],
+          "text": "1 General information",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            102,
+            168,
+            386,
+            182
+          ],
+          "text": "This document applies to STM32WB Series ArmR-based devices.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            186,
+            501,
+            200
+          ],
+          "text": "Note: Arm is a registered trademark of Arm Limited (or its subsidiaries) in the US and/or elsewhere.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            543,
+            197,
+            588,
+            218
+          ],
+          "text": "arm",
+          "reading_order": 5
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 6
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            591,
+            884
+          ],
+          "text": "page 2/15",
+          "reading_order": 7
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_003_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_003_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            497,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5491\nReference documents",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            122,
+            264,
+            141
+          ],
+          "text": "2 Reference documents",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            167,
+            525,
+            181
+          ],
+          "text": "Below resources are public and available either on STMicroelectronics or on third parties websites.",
+          "reading_order": 3
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            275,
+            201,
+            418,
+            214
+          ],
+          "text": "Table 1. Reference documents",
+          "reading_order": 4
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            219,
+            589,
+            326
+          ],
+          "text": "<table><tr><td>Reference number</td><td>Document title</td><td>Document number</td></tr><tr><td>[R1]</td><td>Zigbee PRO Specification Revision 22: www.zigbeealliance.org/ (1)</td><td>05-2374-22</td></tr><tr><td>[R2]</td><td>Zigbee Cluster Library Revision 7: www.zigbeealliance.org/ (1)</td><td>07-5123-07</td></tr><tr><td>[R3]</td><td>ZSDK API implementation for ZigBee® on STM32WB Series  $^{(2)}$ </td><td>AN5500</td></tr><tr><td>[R4]</td><td>Zigbee Smart Energy Standard Version 1.4: www.zigbeealliance.org/ (1)</td><td>07-5356-21</td></tr><tr><td>[R5]</td><td>How to use ZigBee® clusters templates on STM32WB Series  $^{(2)}$ </td><td>AN5498</td></tr></table>",
+          "reading_order": 5
+        },
+        {
+          "label": "anno",
+          "bbox": [
+            103,
+            329,
+            590,
+            366
+          ],
+          "text": "1. This URL belongs to a third party. It is active at document publication, however STMicroelectronics shall not be liable for any\nchange, move or inactivation of the URL or the referenced material.\n\n2. Available at www.st.com. Contact STMicroelectronics when more information is needed.",
+          "reading_order": 6
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 7
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            590,
+            884
+          ],
+          "text": "page 3/15",
+          "reading_order": 8
+        }
+      ]
+    },
+    {
+      "page_number": 4,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_004_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_004_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            487,
+            59,
+            590,
+            86
+          ],
+          "text": "AN5491\n\nZCL cluster architecture",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            123,
+            279,
+            141
+          ],
+          "text": "3 ZCL cluster architecture",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            167,
+            562,
+            192
+          ],
+          "text": "Before covering the mechanics to implement new ZCL clusters, it is useful to review ZCL fundamentals and\nprovide an example that can be referenced throughout this document.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            194,
+            588,
+            240
+          ],
+          "text": "The Zigbee cluster library (ZCL) defines mechanisms for applications to interact across the network and over-the-\nair between nodes. The functionality for a specific purpose is organized into a set called a \"cluster\" which defines\na set of related attributes and commands. For instance, the On/Off cluster defines the functionality of devices that\ncan be turned On or Off.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            241,
+            590,
+            290
+          ],
+          "text": "The figure below shows two nodes of a network. Nodes N and M both support cluster OO (for example: On/Off)\non endpoints 1 and 9 respectively. The functionality is split between a client and server side. In the On/Off\nexample the client can be a switch and the server can be a light. With the switch on endpoint 1 Node N controlling\nthe light on endpoint 9 of Node M.",
+          "reading_order": 5
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            258,
+            302,
+            435,
+            315
+          ],
+          "text": "Figure 1. Two nodes network example",
+          "reading_order": 6
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_004_figure_007.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_004_figure_007.png",
+          "bbox": [
+            102,
+            322,
+            590,
+            462
+          ],
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            490,
+            585,
+            538
+          ],
+          "text": "ZCL is built on APS messaging which in turn uses NWK layer functionality. For more information refer to [R3].\nZSDK includes common services on which ZCL clusters can be built. The ZCL cluster templates [R5] are built on\nthese common services. The figure below shows the ZCL structure in relation to the application and the ZSDK\nstack.",
+          "reading_order": 8
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            265,
+            551,
+            429,
+            565
+          ],
+          "text": "Figure 2. ZCL application structure",
+          "reading_order": 9
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_004_figure_010.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_004_figure_010.png",
+          "bbox": [
+            113,
+            569,
+            577,
+            734
+          ],
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            750,
+            584,
+            825
+          ],
+          "text": "The ZCL cluster specific functionality, for instance as defined in the cluster definition in ZCL [R2] or ZSE [R4]\nspecifications, is implemented in the cluster template as shown in yellow in Figure 2. ZCL application structure.\nThese templates are completed by adding the device specific details in the client or server cluster application, as\nshown in green in Figure 2. ZCL application structure. For example, the details of accessing the physical\nhardware switch on endpoint 1 of node N or the physical light on endpoint 9 in node M of Figure 1. Two nodes\nnetwork example.",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 12
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            872,
+            590,
+            884
+          ],
+          "text": "page 4/15",
+          "reading_order": 13
+        }
+      ]
+    },
+    {
+      "page_number": 5,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_005_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_005_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            406,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5491\n\nAttribute end-to-end sequence of operations",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            122,
+            421,
+            142
+          ],
+          "text": "4 Attribute end-to-end sequence of operations",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            168,
+            579,
+            204
+          ],
+          "text": "An example of client application as shown below reads an attribute from the remote server by calling the ZCL\ncluster base function ZbZclReadReq(). This provides the client cluster, read request structure, and a callback\nfunction to be invoked with the result shown as follows.",
+          "reading_order": 3
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            215,
+            589,
+            508
+          ],
+          "text": "static void\nread_onoff_callback(const ZbZclReadRspT *rsp, void *arg)\n{\n    struct application *app = (application *)arg;\n    if(rsp->status == ZCL_STATUS_SUCCESS) {\n        if(rsp->attr[0].status == ZCL_STATUS_SUCCESS) {\n            app->remote_onoff_state = pletoh16(rsp->attr[0].value[0]);\n        }\n        else { /* handle error */\n        ...\n        }\n        else { /* handle error */\n        ...\n        }\n.\n.\n.\n.\n    enum ZclStatusCodeT status;\n    ZbZclReadReqT req;\n    memset(&req, 0, sizeof(req));\n    req.dst = ZbApsAddrBinding;\n    req.attr[0] = ZCL_ONOFF_ATTR_ON_TIME;\n    req.count = 1;\n    status = ZbZclReadReq(app->client_cluster, &req, read_onoff_callback,    &application)",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            513,
+            587,
+            596
+          ],
+          "text": "Calling ZbZclReadReq() sends the ZCL attribute request over-the-air to the server. This example uses binding\nand assumes that node N contains a binding on the OnOff cluster from its local endpoint 1 to Node M endpoint 9.\nIf the server cluster supports the requested attribute, the value for the attribute is returned in a ZCL attribute read\nresponse command. If the attribute does not exist, a ZCL default response is returned\nwithUNSUPPORTED_ATTRIBUTE status (0x86). Attributes are added to a cluster either during initialization\n(mandatory attributes), or using ZbZclAttrAppendList(). On reception of the ZCL read attributes response,\nthe callback is called.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            599,
+            582,
+            636
+          ],
+          "text": "The structure to define an attribute is with struct ZbZclAttrT. Attributes are initialized as a list of these\nstructures and provided to ZbZclAttrAppendList() to be attached to a cluster. An example of server cluster\napplication or server template is shown below.",
+          "reading_order": 6
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            647,
+            588,
+            725
+          ],
+          "text": "static const struct ZbZclAttrT attr_list[] = {\n    ...\n    {\n        ZCL_ONOFF_ATTR_ON_TIME, ZCL_DATATYPE_UNSIGNED_16BIT,\n        ZCL_ATTR_FLAG_NONE, 0, NULL, {0, 0}, {0, 0}\n},\n...",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            729,
+            249,
+            743
+          ],
+          "text": "This is added to the cluster using:",
+          "reading_order": 8
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            754,
+            588,
+            771
+          ],
+          "text": "#bzclAttrAppendList(cluster, attr_list, LCL_ATTR_LIST_LEN(attr_list))",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            44,
+            775,
+            568,
+            800
+          ],
+          "text": "Note:\nIn some cases, client clusters have their own separate attributes. The foregoing discussion stands, unaltered\nwith the names client and server reversed.",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "page 5/15",
+          "reading_order": 12
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "elements": [
+        {
+          "label": "header",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "text": "Σ",
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            406,
+            59,
+            589,
+            87
+          ],
+          "text": "AN5491\n\nAttribute end-to-end sequence of operations",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            122,
+            590,
+            194
+          ],
+          "text": "The above example of server cluster application or server template shows the attribute callback being set to\nNULL. In this case the ZCL cluster base responds to the read request with whatever value that attribute has at the\nmoment the request is received. The server application updates the local value through a ZCL cluster base call\nsuch as ZbZclAttrIntegerWrite(). The value that the server application has previously set is the value that\nis used in the response to the read request. The server application is decoupled from the client access by the\ncluster base.",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            195,
+            542,
+            220
+          ],
+          "text": "Another approach is for the server to provide an attribute callback as shown below in the server cluster\napplication example.",
+          "reading_order": 3
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            231,
+            588,
+            626
+          ],
+          "text": "/* hardware register, little endian, two bytes*/\nextern volatile uint8_t *on_time;\nenum ZclStatusCodeT on_time_cb(struct ZbZclClusterT *clusterPtr, struct ZbZclAttrCbInfoT\n*info)\n{\n    uint8_t *data = info->attr_data;\n    switch(info->type) {\n        case ZCL_ATTR_CB_TYPE_READ:\n                /* read from hardware */\n            data[0] = on_time[0];\n            data[1] = on_time[1]\n            break;\n        case ZCL_ATTR_CB_TYPE_WRITE:\n                /* write to hardware */\n            on_time[0] = data[0];\n            on_time[1] = data[1];\n            break;\n        case ZCL_ATTR_CB_TYPE_NOTIFY:\n            on_time[0] = data[0];\n            on_time[1] = data[1];\n            break;\n    }\n    return ZCL_STATUS_SUCCESS;\n}\nstatic const struct ZbZclAttrT attr_list[] = {\n    ...\n    [\n        ZCL_ONOFF_ATTR_ON_TIME, ZCL_DATATYPE_UNSIGNED_16BIT,\n        ZCL_ATTR_FLAG_NONE, 0, on_time_cb, [0, 0], [0, 0]\n    ],\n    ...",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            631,
+            587,
+            702
+          ],
+          "text": "When providing a callback, the server application is called every time the attribute is read or written. This is\nenabled by setting the flags ZCL_ATTR_FLAG_CB_READ and ZCL_ATTR_FLAG_CB_WRITE in the attribute\ndefinition above. It is recommended that either the application set both the read and write flags and provide a\ncallback to handle both read and write as shown, or that the callback is set to NULL and these flags not to be set.\nWith no callback the value is managed completely in the stack. With a callback and both flags set the value is\nmanaged completely in the application.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            703,
+            560,
+            728
+          ],
+          "text": "Although possible, it not recommended to handle just read or just write requests in the application because\nwithout careful attention it is possible read and written values are different.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            728,
+            577,
+            779
+          ],
+          "text": "Once the server call completes, the cluster base prepares and sends a response message over-the-air back to\nthe client. The status and value in the case of a read and the status for a write. The client stack receives the\nresponse message. The cluster base on the client processes it and if there is a callback provided (such as\nread_onoff_callback in the previous example) it is invoked with the status, and for a \"read the value\".",
+          "reading_order": 7
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 8
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "page 6/15",
+          "reading_order": 9
+        }
+      ]
+    },
+    {
+      "page_number": 7,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_007_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_007_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            445,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5491\nCommand end-to-end walkthrough",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            122,
+            354,
+            142
+          ],
+          "text": "5 Command end-to-end walkthrough",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            168,
+            581,
+            214
+          ],
+          "text": "When a client sends a command request to the server, the process is similar to the detailed one in\nSection 4 Attribute end-to-end sequence of operations. However, rather than sending a command using a ZCL\nbase function, the client template provides a command specific request function capable of ZCL payload for the\ncommand.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            217,
+            588,
+            253
+          ],
+          "text": "An example of this walkthrough of the client sending a GetCalendar command request to the server is shown in\nTable 2, Table 3 and Table 4 . If this is successful it produces a PublishCalendar response back to the client.\nRefer to [R4] for details on these Calendar cluster commands.",
+          "reading_order": 4
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            260,
+            306,
+            276
+          ],
+          "text": "5.1 Client-side command generation",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            285,
+            491,
+            298
+          ],
+          "text": "Section D.9.2.4.1.1 [R4] defines the GetCalendar command as shown in the table below.",
+          "reading_order": 6
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            272,
+            320,
+            420,
+            333
+          ],
+          "text": "Table 2. GetCalendar command",
+          "reading_order": 7
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            338,
+            589,
+            442
+          ],
+          "text": "<table><tr><td>Octets</td><td>Data type</td><td>Field name</td></tr><tr><td>4</td><td>UTC time</td><td>Earliest start time (M)</td></tr><tr><td>4</td><td>Unsigned 32-bit integer</td><td>Min. issuer event ID (M)</td></tr><tr><td>1</td><td>Unsigned 8-bit integer</td><td>Number of calendars (M)</td></tr><tr><td>1</td><td>8-bit enumeration</td><td>Calendar type (M)</td></tr><tr><td>4</td><td>Unsigned 32-bit integer</td><td>Provider ID (M)</td></tr></table>",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            470,
+            492,
+            484
+          ],
+          "text": "The PublishCalendar response from the server defined in D.9.2.3.1.1 [R4] is as follows.",
+          "reading_order": 9
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            242,
+            504,
+            451,
+            518
+          ],
+          "text": "Table 3. PublishCalendar response - part one",
+          "reading_order": 10
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            522,
+            589,
+            626
+          ],
+          "text": "<table><tr><td>Octets</td><td>Data type</td><td>Field name</td></tr><tr><td>4</td><td>Unsigned 32-bit integer</td><td>Provider ID (M)</td></tr><tr><td>4</td><td>Unsigned 32-bit integer</td><td>Issuer event ID (M)</td></tr><tr><td>4</td><td>Unsigned 32-bit integer</td><td>Issuer calendar ID (M)</td></tr><tr><td>4</td><td>UTC time</td><td>Start time (M)</td></tr><tr><td>1</td><td>8-bit enumeration</td><td>Calendar type (M)</td></tr></table>",
+          "reading_order": 11
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            242,
+            654,
+            451,
+            668
+          ],
+          "text": "Table 4. PublishCalendar response - part two",
+          "reading_order": 12
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            672,
+            589,
+            775
+          ],
+          "text": "<table><tr><td>Octets</td><td>Data type</td><td>Field name</td></tr><tr><td>1</td><td>Unsigned 8-bit integer</td><td>Calendar time reference (M)</td></tr><tr><td>1..13</td><td>Octet string</td><td>Calendar name (M)</td></tr><tr><td>1</td><td>Unsigned 8-bit integer</td><td>Number of seasons (M)</td></tr><tr><td>1</td><td>Unsigned 8-bit integer</td><td>Number of week profiles (M)</td></tr><tr><td>1</td><td>Unsigned 8-bit integer</td><td>Number of day profiles (M)</td></tr></table>",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 14
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            590,
+            884
+          ],
+          "text": "page 7/15",
+          "reading_order": 15
+        }
+      ]
+    },
+    {
+      "page_number": 8,
+      "elements": [
+        {
+          "label": "header",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "text": "Σ",
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            454,
+            59,
+            589,
+            87
+          ],
+          "text": "AN5491\nClient-side command generation",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            122,
+            585,
+            148
+          ],
+          "text": "When the client application decides to request a calendar, it sends a Get Calendar. This is shown below in the\ncluster client application example.",
+          "reading_order": 2
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            159,
+            588,
+            370
+          ],
+          "text": "static void get_cal_cb (struct ZbZclCommandRspT *rsp, void *arg)\n {\n    struct application app = (struct application *)arg;\n}\n...\n    enum ZclStatusCodeT status;\n    struct ZbZclCalClientGetCalendarT req;\n    memset(&req, 0, sizeof(req));\n    req.earliestStartTime = app->calendar_start;\n    req.minIssuerEventId = ZCL_INVALID_UNSIGNED_32BIT; /* all ids */\n    req.numCalendars = 1;\n    req.calendarType = 0x02; /* delivered and received */\n    req.providerId = app->provider_id;\nstatus = ZbZclCalClientCommandGetCalReq(cluster, ZbApsAddrBinding, &req, get_cal_cb, app);",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            375,
+            522,
+            412
+          ],
+          "text": "If the parameters to ZbZclCalClientCommandGetCalReq() are valid, the status returned is\n\n\nZB_STATUS_SUCCESS and an attempt is made to send the GetCalendar request as shown in\n\n\nTable 2. GetCalendar command. Otherwise an error status is returned and the request is not sent.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            413,
+            585,
+            438
+          ],
+          "text": "When the return is ZB_STATUS_SUCCESS the callback (get_cal_cb in the example above) is called to indicate\nthe result of the client's attempt, and if successful, the server's response in the callback.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            441,
+            588,
+            500
+          ],
+          "text": "The callback required to take into account the behavior of the server as defined in the specification. For some\nZCL request commands the required response is a detailed response, such as the PublishCalendar response\nto the GetCalendar request above. In other cases, the ZCL response is primarily a status, sometimes with\nadditional information. When no ZCL message response is defined, the ZCL specification requires the server to\nreturn the generic default response message.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            502,
+            453,
+            514
+          ],
+          "text": "Moreover, because the response is over-the-air, it is possible the client request is:",
+          "reading_order": 7
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            517,
+            360,
+            557
+          ],
+          "text": "• not received by the server,\n• the server can reject or unable to process the request,\n• or the response does not reach the client",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            562,
+            577,
+            588
+          ],
+          "text": "The callback can detect each of these conditions and take the appropriate action as required. The action of the\napplication is dependent on each of these possibilities and on the specific requirement of the application.",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            589,
+            171,
+            601
+          ],
+          "text": "The client can:",
+          "reading_order": 10
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            603,
+            564,
+            645
+          ],
+          "text": "• fire-and-forget\n• retry\n• or take more drastic actions such as rejoining or initiating a frequency agility procedure as appropriate.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            650,
+            392,
+            663
+          ],
+          "text": "The choice depends entirely on the requirements of the application.",
+          "reading_order": 12
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            872,
+            590,
+            884
+          ],
+          "text": "page 8/15",
+          "reading_order": 14
+        }
+      ]
+    },
+    {
+      "page_number": 9,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_009_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_009_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            453,
+            59,
+            590,
+            86
+          ],
+          "text": "AN5491\nClient-side command generation",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            122,
+            520,
+            148
+          ],
+          "text": "Using the previous example, the following shows the possible client side outcomes of sending the\n\nZbZc1CalClientCommandGetCalReq() in the callback.",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            149,
+            568,
+            174
+          ],
+          "text": "1. When the request was successful and responded to with a ZCL message over-the-air by the server, the\nvalue of rsp.status isZCL_STATUS_SUCCESS . Additionally:",
+          "reading_order": 3
+        },
+        {
+          "label": "list",
+          "bbox": [
+            125,
+            176,
+            587,
+            276
+          ],
+          "text": "a.\nThe frame type is \"cluster\" that is (rsp.hdr.frameCtrl.frameType & ZCL_FRAMECTRL_TYPE)\n== ZCL_FRAMETYPE_CLUSTER\nb.\nThe ZCL command ID is the expected command ID of the response. In this case a Publish Calendar is\nexpected:rsp.hdr.cmdId == ZCL_CAL_SVR_PUBLISH_CALENDAR\nc.\nAfter performing these checks, the application can parse the response using the helper function\nprovided. In this case to parse the Publish Calendar response the application can call\nZbZclCalClientParsePublishCalendar() with the payload rsp->payload and rsp-\n>length",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            281,
+            508,
+            295
+          ],
+          "text": "Note: Some ZCL command responses contain embedded status codes which must also be checked.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            296,
+            585,
+            333
+          ],
+          "text": "2. When the request was successful, and there is no defined ZCL message response from the server, or there\nwas an error with the command, the server then responds with a Default Response message. As with the\nprevious case the value of rsp.status is ZCL_STATUS_SUCCESS. Additionally:",
+          "reading_order": 6
+        },
+        {
+          "label": "list",
+          "bbox": [
+            125,
+            333,
+            556,
+            405
+          ],
+          "text": "a.\nThe frame type instead isZCL_FRAMETYPE_PROFILE\n\nb.\nAnd the command ID is be ZCL_COMMAND_DEFAULT_RESPONSE\n\nc.\nZbZclParseDefaultResponse() can be used to parse the default response\n\nd.\nA default response with a status other than ZCL_STATUS_SUCCESS denotes a failed command\nresponse from the server.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            409,
+            584,
+            445
+          ],
+          "text": "Note: The Disable Default Response flag of frame control of a ZCL message is often set to 1 causing a \"success\"\nDefault Response only when there is no other ZCL Response. However, if set to 0 a Default Response is always\nsent even when the response is a ZCL message.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            446,
+            581,
+            483
+          ],
+          "text": "3.\nIf there is an error in the transmission of the request or if the server does not respond, the value\nof rsp.status is 2CL_STATUS_FAILURE. In this case the value of rsp.aps_status must be checked\nand contains the APS or NWK layer status code. Some examples include:",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            125,
+            485,
+            588,
+            532
+          ],
+          "text": "a. The aps_status is ZB_APS_STATUS_NO_ACK. This means that the client successfully sent the\nrequest and it was received at the network level, but the server did not acknowledge receipt at the APS\nlayer. When the server can interpret but rejects the request it normally sends a Default Response with\nan error status as above. When the server cannot interpret the message, for example:",
+          "reading_order": 10
+        },
+        {
+          "label": "list",
+          "bbox": [
+            149,
+            533,
+            503,
+            590
+          ],
+          "text": "the destination endpoint does not exist on the server\nor the message does not meet the minimum security/encryption requirements\nthe server does not or cannot acknowledge receipt\nan APS layer acknowledgement is not sent.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            149,
+            594,
+            542,
+            619
+          ],
+          "text": "Then a timeout occurs and an aps_status of ZB_APS_STATUS_NO_ACK is returned to the\napplication.",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            125,
+            620,
+            583,
+            670
+          ],
+          "text": "b.\nIf when sending the request, the client is unable to even reach the next hop in the route, the\n\naps_status becomes ZB_WPAN_STATUS_NO_ACK. There are several layers of automatic retry built-\nin. In the unlikely event that this is the aps_status, the cause is most likely that the client has lost\nconnectivity with the network completely.",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            882
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 14
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            590,
+            884
+          ],
+          "text": "page 9/15",
+          "reading_order": 15
+        }
+      ]
+    },
+    {
+      "page_number": 10,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_010_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_010_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            391,
+            59,
+            589,
+            87
+          ],
+          "text": "AN5491\nServer-side command reception and processing",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            122,
+            400,
+            140
+          ],
+          "text": "5.2 Server-side command reception and processing",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            149,
+            583,
+            196
+          ],
+          "text": "When the client sends the GetCalendar request over-the-air and it is received by the server, the stack receives\nthe message see Node M in Section 3 , passing through the NWK and APS layers to the ZCL cluster base.\nWhen the application created this instance of the cluster, code in the cluster template registered a template level\ncommand handler and a set of cluster server application callbacks, one for each command.",
+          "reading_order": 3
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            207,
+            588,
+            398
+          ],
+          "text": "static enum ZclStatusCodeT\nget_calendar(struct ZbZclClusterT *clusterPtr, void *arg,\n    struct ZbZclCalClientGetCalendarT *req,\n    struct ZbZclAddrInfoT *srcInfo)\n{\n    struct ZbZclCalServerPublishCalendarT rsp;\n    memset(&rsp, 0, sizeof(rsp));\n    /* fill in response */\n    ZbZclCalServerSendPublishCalendar(clusterPtr, srcInfo, &rsp);\n    return ZCL_STATUS_SUCCESS_NO_DEFAULT_RESPONSE;\n}\n--\ncallbacks.get_calendar = get_calendar;\n--\ncluster = ZbZclCalServerAlloc(zb, endpoint, &callbacks, arg)\n--",
+          "reading_order": 4
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            409,
+            588,
+            518
+          ],
+          "text": "struct ZbZclClusterT *\nZbZclCalServerAlloc(struct ZigBeeT *zb, uint8_t endpoint, struct ZbZclCalServerCallbacksT\n*callbacks, void *arg)\n{\n    ...\n    clusterPtr->cluster.command = zcl_calendar_server_command;\n    ...\n    ZbZclCalServerConfigCallbacks(&clusterPtr->cluster, callbacks);",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            522,
+            582,
+            583
+          ],
+          "text": "In the above cluster template example the ZCL cluster base invokes the zcl_calendar_server_command()\ncallback, which contains code to unpack every supported command. For unsupported commands the callback\nmust return ZCL_STATUS_UNSUPP_MFR_CLUSTER_COMMAND (or ZCL_STATUS_UNSUPP_CLUSTER_COMMAND\nfor clusters defined in the ZCL specification [R2] ). These return codes trigger the ZCL cluster base to send the\ncorresponding default response back to the client.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            584,
+            583,
+            622
+          ],
+          "text": "Otherwise, when the command is supported, the cluster template command handler unpacks the ZCL command\npayload into a struct ZbZc1CalClientGetCalendarT data structure and calls the provided cluster server\napplicationget_calendar()callback.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            624,
+            589,
+            673
+          ],
+          "text": "For the GetCalendar command, theget_calendar() callback is responsible for determining which calendars\nmatch the criteria in the request, ZbZclCalClientGetCalendarT *req, and returning the matching calendars\nby calling ZbZclCalServerSendPublishCalendar(). Implementing this forms the ZCL PublishCalendar\nmessage and returns it to the client. This server callback then exits with",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            673,
+            573,
+            709
+          ],
+          "text": "ZCL_STATUS_SUCCESS_NO_DEFAULT_RESPONSE ending the server-side transaction and informing the ZCL\n\n\ncluster base that it has already sent a response (ZCL PublishCalendar) and \"success\" Default Response must\nonly be sent if required.",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            710,
+            588,
+            771
+          ],
+          "text": "If the cluster server application callback is successful, but a ZCL Message response is not sent then the callback\nshould end with ZCL_STATUS_SUCCESS, generating a \"success\" Default Response. Otherwise, a non-success\nZCL_STATUS must be returned, which always generates a Default Response with the corresponding status code.\nHowever, when implementing the ZCL specification, only the status codes detailed in the specification must be\nreturned.",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            549,
+            873,
+            590,
+            884
+          ],
+          "text": "page 10/15",
+          "reading_order": 12
+        }
+      ]
+    },
+    {
+      "page_number": 11,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_011_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_011_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            539,
+            58,
+            590,
+            74
+          ],
+          "text": "AN5491",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            122,
+            147,
+            140
+          ],
+          "text": "Revision history",
+          "reading_order": 2
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            265,
+            160,
+            428,
+            174
+          ],
+          "text": "Table 5. Document revision history",
+          "reading_order": 3
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            178,
+            589,
+            214
+          ],
+          "text": "<table><tr><td>Date</td><td>Version</td><td>Changes</td></tr><tr><td>17-Jul-2020</td><td>1</td><td>Initial release</td></tr></table>",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 5
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 11/15",
+          "reading_order": 6
+        }
+      ]
+    },
+    {
+      "page_number": 12,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_012_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_012_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            538,
+            57,
+            590,
+            86
+          ],
+          "text": "AN5491\n\nContents",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            122,
+            112,
+            142
+          ],
+          "text": "Contents",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            42,
+            151,
+            593,
+            411
+          ],
+          "text": "1 General information......2\n2 Reference documents......3\n3 ZCL cluster architecture......4\n4 Attribute end-to-end sequence of operations......5\n5 Command end-to-end walkthrough......7\n5.1 Client-side command generation.......7\n5.2 Server-side command reception and processing......10\nRevision history......11\nContents ......................................................................12\nList of tables ......................................................................13\nList of figures......................................................................14",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            42,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            591,
+            885
+          ],
+          "text": "page 12/15",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 13,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_013_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_013_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            533,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5491\nList of tables",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            122,
+            139,
+            141
+          ],
+          "text": "List of tables",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            42,
+            151,
+            593,
+            221
+          ],
+          "text": "Table 1. Reference documents ................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            884
+          ],
+          "text": "page 13/15",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 14,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_014_figure_000.png)",
+          "figure_path": "figures/an5491-creating-manufacture-specific-clusters-on-stm32wb-series-stmicroelectronics_page_014_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            529,
+            58,
+            590,
+            87
+          ],
+          "text": "AN5491\nList of figures",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            122,
+            146,
+            143
+          ],
+          "text": "List of figures",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            42,
+            151,
+            593,
+            180
+          ],
+          "text": "Figure 1. Two nodes network example ...... 4\nFigure 2. ZCL application structure ...... 4",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            884
+          ],
+          "text": "page 14/15",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 15,
+      "elements": [
+        {
+          "label": "header",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "text": "Σ",
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            539,
+            58,
+            590,
+            74
+          ],
+          "text": "AN5491",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            221,
+            207,
+            413,
+            220
+          ],
+          "text": "IMPORTANT NOTICE - PLEASE READ CAREFULLY",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            223,
+            587,
+            253
+          ],
+          "text": "STMicroelectronics NV and its subsidiaries (\"ST\") reserve the right to make changes, corrections, enhancements, modifications, and improvements to ST\nproducts and/or to this document at any time without notice. Purchasers should obtain the latest relevant information on ST products before placing orders. ST\nproducts are sold pursuant to ST's terms and conditions of sale in place at the time of order acknowledgement.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            256,
+            571,
+            277
+          ],
+          "text": "Purchasers are solely responsible for the choice, selection, and use of ST products and ST assumes no liability for application assistance or the design of\nPurchasers' products.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            281,
+            346,
+            293
+          ],
+          "text": "No license, express or implied, to any intellectual property right is granted by ST herein.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            297,
+            521,
+            308
+          ],
+          "text": "Resale of ST products with provisions different from the information set forth herein shall void any warranty granted by ST for such product.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            311,
+            587,
+            333
+          ],
+          "text": "ST and the ST logo are trademarks of ST. For additional information about ST trademarks, please refer to www.st.com/trademarks. All other product or service\nnames are the property of their respective owners.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            47,
+            336,
+            473,
+            348
+          ],
+          "text": "Information in this document supersedes and replaces information previously supplied in any prior versions of this document.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            234,
+            350,
+            400,
+            362
+          ],
+          "text": "c 2020 STMicroelectronics - All rights reserved",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5491-Rev1",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            884
+          ],
+          "text": "page 15/15",
+          "reading_order": 11
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3779 @@
+{
+  "source_file": "../../Documents/STM32WB/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics.pdf",
+  "total_pages": 24,
+  "pages": [
+    {
+      "page_number": 1,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_001_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_001_figure_000.png",
+          "bbox": [
+            45,
+            59,
+            164,
+            93
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            496,
+            56,
+            590,
+            116
+          ],
+          "text": "AN5498\nApplication note",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_0",
+          "bbox": [
+            185,
+            130,
+            592,
+            152
+          ],
+          "text": "How to use Zigbee$^{\\circledR}$ clusters templates on STM32WB Series",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            207,
+            122,
+            224
+          ],
+          "text": "Introduction",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            42,
+            228,
+            397,
+            276
+          ],
+          "text": "This document describes how to use Zigbee® clusters on STM32WB Series.\n\n\nZigbee applications are usually built on top of the Zigbee cluster library.\n\n\nThis application note indicates how to use these clusters, and how to control them.",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            45,
+            769,
+            490,
+            782
+          ],
+          "text": "Parts of this document are under Copyright © 2019-2020 Exegin Technologies Limited. Reproduced with permission.",
+          "reading_order": 5
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            42,
+            871,
+            287,
+            892
+          ],
+          "text": "AN5498 - Rev 2 - August 2020\n\nFor further information contact your local STMicroelectronics sales office.",
+          "reading_order": 6
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            546,
+            873,
+            590,
+            884
+          ],
+          "text": "www.sl.com",
+          "reading_order": 7
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_002_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_002_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            505,
+            59,
+            590,
+            86
+          ],
+          "text": "AN5498\nGeneral information",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            122,
+            249,
+            141
+          ],
+          "text": "1 General information",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            168,
+            479,
+            182
+          ],
+          "text": "This document applies to the STM32WB Series dual-core Arm$^{\\circledR}$-based microcontrollers.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            186,
+            501,
+            200
+          ],
+          "text": "Note: Arm is a registered trademark of Arm Limited (or its subsidiaries) in the US and/or elsewhere.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            543,
+            197,
+            588,
+            218
+          ],
+          "text": "arm",
+          "reading_order": 5
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            224,
+            242,
+            241
+          ],
+          "text": "1.1 Reference documents",
+          "reading_order": 6
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            250,
+            443,
+            308
+          ],
+          "text": "• [R1] 05-2374-22 ZigBee PRO Specification Revision 22\n• [R2] 07-5123-07 Zigbee Cluster Library Revision 7\n• [R3] AN5500 ZSDK API implementation for Zigbee® on STM32WB Series\n• [R4] 07-5356-21 Zigbee Smart Energy Standard Version 1.4",
+          "reading_order": 7
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            314,
+            175,
+            332
+          ],
+          "text": "1.2 Quick start",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            340,
+            584,
+            389
+          ],
+          "text": "This document guides the developer through the essentials of building applications using the Exegin ZCL cluster\ntemplates. Each Exegin ZCL cluster template provides the starting source code for a complete cluster\nimplementation. The template provides the mandatory ZCL commands and attributes as defined in the Exegin\nspecification [R2], [R4].",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            391,
+            581,
+            439
+          ],
+          "text": "Many commands and attributes have already successfully completed Zigbee® certification testing. Building an\napplication consists of adding interfaces to specific hardware or similar application specific details. This is\nparticularly true of application centric clusters whose main purpose is to provide application specific functionality\nsuch as the OnOff cluster, which in the case of a light turns that light on and off.",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            439,
+            588,
+            510
+          ],
+          "text": "In addition to application specific clusters, templates are provided for other types of clusters such as support\nclusters and speciality clusters. Support clusters have minimal application interaction and either support general\noperation and/or support other clusters. The basic cluster supports general operation by providing information like\nthe make and model of the device. The groups supports other clusters by enabling them to be group addressed.\nThe third type of cluster, Specialty, are largely standalone and have minimal application involvement. These\nclusters provide some special function such as Touchlink, CBKE (Smart Energy security), and Green Power.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            512,
+            585,
+            537
+          ],
+          "text": "This document is intended to be used in conjunction with [R2], the ZCL 7 Specification which defines the clusters\nand [R3], for the Exegin ZSDK API.",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            538,
+            584,
+            563
+          ],
+          "text": "This document builds on [R2] and [R3], provides to the user the knowledge to build applications using the cluster\ntemplates.",
+          "reading_order": 13
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            564,
+            542,
+            588
+          ],
+          "text": "Section 2 Working with cluster templates contains the basic information about how the API works and\nSection 3 Application centric clusters the specific information on the cluster template.",
+          "reading_order": 14
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            590,
+            527,
+            603
+          ],
+          "text": "Section 4 Support clusters contains the essential information on which to rely to build applications.",
+          "reading_order": 15
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            604,
+            534,
+            617
+          ],
+          "text": "Section 5 Special dedicated endpoint clusters contains information about more specialized clusters.",
+          "reading_order": 16
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            620,
+            558,
+            645
+          ],
+          "text": "Note:\nTo build the applications is recommended to start with the checklist below and then review the subsequent\nsections.",
+          "reading_order": 17
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            652,
+            164,
+            669
+          ],
+          "text": "1.3 Checklist",
+          "reading_order": 18
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            677,
+            532,
+            778
+          ],
+          "text": "• Ensure the documents in the references section are available\n\n• Assess which ZCL clusters the application requires\n\n• See Section 3.1 Application centric client clusters to implement the client side of clusters\n\n• See Section 3.2 Application centric server clusters to implement the server side of clusters\n\n• See Section 4 Support clusters for basic, alarms, groups, scenes, alarms and identify clusters\n\n• See Section 5 Special dedicated endpoint clusters for CBKE, touchlink and green power\n\n• Applications requiring multiple cluster instances require multiple endpoints",
+          "reading_order": 19
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 20
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "p390 2/24",
+          "reading_order": 21
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_003_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_003_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            442,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\n\nCallbacks and application structure",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            122,
+            239,
+            135
+          ],
+          "text": "The application is responsible :",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            138,
+            296,
+            150
+          ],
+          "text": "• For instantiating endpoints and clusters",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            151,
+            206,
+            164
+          ],
+          "text": "• For client clusters:",
+          "reading_order": 4
+        },
+        {
+          "label": "list",
+          "bbox": [
+            125,
+            166,
+            587,
+            204
+          ],
+          "text": "- Sending command and attribute requests from local clusters to remote server cluster as needed by the\napplication\n- In some rare cases, client clusters may support their own attributes",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            205,
+            211,
+            218
+          ],
+          "text": "• For server clusters:",
+          "reading_order": 6
+        },
+        {
+          "label": "list",
+          "bbox": [
+            125,
+            220,
+            589,
+            274
+          ],
+          "text": "– Either writing the local attribute when the value changes, or providing a callback that provides the value\non demand\n– Providing callback functions to handle remote command requests and provide command responses\n– Interfacing with hardware",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            279,
+            577,
+            303
+          ],
+          "text": "Most applications have other responsibilities such as supporting a user interface, controlling hardware, or other\nnon-Zigbee related interfacing or services. All of these responsibilities are outside the scope of this document.",
+          "reading_order": 8
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            44,
+            310,
+            323,
+            326
+          ],
+          "text": "1.4 Callbacks and application structure",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            335,
+            508,
+            349
+          ],
+          "text": "The cluster template functions utilize application-provided callbacks, which have a prototype d:",
+          "reading_order": 10
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            360,
+            588,
+            397
+          ],
+          "text": "enum ZclStatusCodeT ZbFunction(...,\n void {*callback)[...,\nvoid * arg}, void *arg);",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            401,
+            585,
+            438
+          ],
+          "text": "When the application calls this function it provides a callback function and an argument. The function returns\nquickly, and when the operation completes the callback is called. When the callback is invoked, it is passed back\n(to callback) the same argument that was provided when the original function (ZbFunction) was called.",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            440,
+            581,
+            476
+          ],
+          "text": "Callbacks often need access to the ZSDK stack pointer and other application data. The application also needs\nsomewhere to store pointers to clusters. A common convention defines an application storage structure to store\nthis information.",
+          "reading_order": 13
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            486,
+            588,
+            656
+          ],
+          "text": "struct application;\n {\nstruct ZigbeeT * zb;\nstruct ZbZclClusterT * a_cluster;\n/* other application data */\n )\nstruct application app;\n--\nstatus = ZbFunction(..., callback, &app)\n--\nvoid callback(..., void *arg)\n {\nstruct application *app = (struct application *)arg;\napp ->zb ...\napp->a_cluster ...\n )",
+          "reading_order": 14
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            661,
+            589,
+            697
+          ],
+          "text": "However, it is a good practice to only expose what is really needed in the callback. In some cases it is preferable\nto pass the cluster pointer. This also makes the callback more generic as the same callback, which can potentially\nbe used with different cluster instances.",
+          "reading_order": 15
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            44,
+            705,
+            249,
+            721
+          ],
+          "text": "1.5 Clusters and endpoints",
+          "reading_order": 16
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            730,
+            579,
+            767
+          ],
+          "text": "The stack is responsible for establishing and maintaining communication between a node and other nodes on a\nZigbee network (see [R1] and [R3]). Application components build on these lower layers and exchange Zigbee\ncluster library (ZCL) messages.",
+          "reading_order": 17
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            768,
+            544,
+            781
+          ],
+          "text": "This document describes how to build applications using the cluster templates provided with the ZSDK.",
+          "reading_order": 18
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            781,
+            581,
+            818
+          ],
+          "text": "The ZCL is composed of organized sets of related functionality called clusters. Often this functionality is\nassociated with a specific hardware element such as an individual light, or a switch that controls the light. All the\nfunctionality associated with a given device resides on a single endpoint.",
+          "reading_order": 19
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 20
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "page 3/24",
+          "reading_order": 21
+        }
+      ]
+    },
+    {
+      "page_number": 4,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_004_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_004_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            484,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\nClient server relationship",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            122,
+            582,
+            148
+          ],
+          "text": "Each endpoint on a node has a unique endpoint id (usually referred to as just \"endpoint\"), ranging from 1 to 239.\nEndpoints 0 and 240 to 255 are reserved for special uses.",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            44,
+            155,
+            260,
+            171
+          ],
+          "text": "1.6 Client server relationship",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            180,
+            589,
+            204
+          ],
+          "text": "The cluster functionality is organized into a server side, which provides a service on an endpoint of one node, and\na client side, which accesses that service via another endpoint on another node.",
+          "reading_order": 4
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            265,
+            218,
+            428,
+            231
+          ],
+          "text": "Figure 1. Client server architecture",
+          "reading_order": 5
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_004_figure_006.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_004_figure_006.png",
+          "bbox": [
+            110,
+            246,
+            585,
+            428
+          ],
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            453,
+            578,
+            502
+          ],
+          "text": "A node may have multiple physical devices (for instance, it supports multiple lights or multiple switches) by\nsupporting multiple instances of the same cluster (for instance OnOff cluster). Since that, each instance resides\non a unique endpoint, a specific light (OnOff server) on one node is associated with a specific switch (OnOff\nclient) on another node by the use of the respective node endpoints.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            502,
+            585,
+            528
+          ],
+          "text": "For example: A switch 3 may reside on endpoint 3 on a switch node and be configured to communicate with light\n2 on endpoint 2 of a light node.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            529,
+            589,
+            554
+          ],
+          "text": "Only a single instance of a cluster is allowed on a given endpoint, but each endpoint typically has multiple clusters\n(for instance OnOff, Basic, Alarms, Scenes, etc.).",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            555,
+            589,
+            580
+          ],
+          "text": "An application creates one or more endpoints using the ZbZc1AddEndpoint() function, which is declared in the\nZigbee cluster library header file, zc1.h.",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            44,
+            584,
+            372,
+            598
+          ],
+          "text": "Note: It is also possible to create an endpoint using an APS function.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            599,
+            312,
+            612
+          ],
+          "text": "For ZCL applications the above API is preferred.",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            612,
+            568,
+            637
+          ],
+          "text": "When creating a new endpoint, the application should select a new unique endpoint between 1 and 239, and\nprovide the ProfileId and DeviceID.",
+          "reading_order": 13
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            638,
+            520,
+            663
+          ],
+          "text": "In the following example we are choosing endpoint 1. Values for ProfileId and DeviceId begin with\nZCL_PROFILE_ and ZCL_DEVICE_ and are defined in the header zcl.h.",
+          "reading_order": 14
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            674,
+            588,
+            763
+          ],
+          "text": "ZbApsmeAddEndpointRaqT add_ep_req;\nZbApsmeAddEndpointConfT add_ep_conf;\nnemset(&add_ep_req, 0, sizeof(add_ep_req));\nnemset(&add_ep_conf, 0, sizeof(add_ep_conf));\nadd_ep_req.endpoint = 1;\nadd_ep_req.profileId = ZCL_PROFILE_HOME_AUTOMATION;\nadd_ep_req.deviceId = ZCL_DEVICE_ONOFF_SWITCH;\nZbZclAddEndpoint(app->zb, &add_ep_req, &add_ep_conf);",
+          "reading_order": 15
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            767,
+            568,
+            792
+          ],
+          "text": "After an endpoint is created, there are ZCL helper functions such as ZbZclClusterSetProfileId() that help with\nchanging endpoint settings.",
+          "reading_order": 16
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 17
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "page 4/24",
+          "reading_order": 18
+        }
+      ]
+    },
+    {
+      "page_number": 5,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_005_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_005_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            449,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\n\nEndpoints and simple descriptors",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            122,
+            583,
+            148
+          ],
+          "text": "Note:\nIt is always recommended to zero data structures using memset before to use to prevent unpredictable behavior\ncaused by uninitialized memory.",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            149,
+            571,
+            173
+          ],
+          "text": "Most stack functions take the stack pointer (struct ZigbeeT pointer as their first argument. Most ZCL functions\ntake ZbZclClusterT as their first argument (some take ZigbeeT instead).",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            175,
+            381,
+            188
+          ],
+          "text": "The prototype of ZbZclAddEndpoint() is common, after the stack.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            188,
+            474,
+            202
+          ],
+          "text": "The add endpoint request and confirmation are defined in the header file Zigbee.aps.h.",
+          "reading_order": 5
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            208,
+            314,
+            226
+          ],
+          "text": "1.7 Endpoints and simple descriptors",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            234,
+            590,
+            271
+          ],
+          "text": "When the user creates an endpoint, the stack internally creates a simple descriptor (see [R1] section 2.3.2.5) for\neach endpoint created. The simple descriptor has two cluster lists: \"input\" and \"output\"\n. ZCL server clusters reside\non the input list, and the client clusters reside on the output list.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            271,
+            585,
+            320
+          ],
+          "text": "The ZDO Simple_Desc_req can be used to query the simple descriptor of a remote device. However, in practice\nthe Match_Desc_req ZDO command is more commonly used to locate clusters on the remote node. When using\nMatch_Desc_req and Simple_Desc_req, it may be useful to use Active_EP_req to discover a remote node's\nendpoints first.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            320,
+            387,
+            334
+          ],
+          "text": "See [R1] and [R3] for more information on these ZDO commands.",
+          "reading_order": 9
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            340,
+            212,
+            358
+          ],
+          "text": "1.8 Types of clusters",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            366,
+            575,
+            392
+          ],
+          "text": "After creating an endpoint, the application can create application clusters and add them to that endpoint. By\ndefault, every endpoint includes the basic cluster, which will be discussed in more detail later in this document.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            392,
+            561,
+            417
+          ],
+          "text": "In addition to the basic cluster, there are several other special clusters including: groups, scenes, touchlink,\nCBKE, alarms, and green power.",
+          "reading_order": 12
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            424,
+            406,
+            441
+          ],
+          "text": "1.9 Application centric, support, and special clusters",
+          "reading_order": 13
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            449,
+            579,
+            486
+          ],
+          "text": "Zigbee applications are built using clusters. Most clusters provide application functionality such as: OnOff, color\ncontrol, temperature measurement, smart energy metering, etc. A Zigbee node provides endpoints, which each\ncontain an instance of one or more application centric clusters.",
+          "reading_order": 14
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            487,
+            564,
+            534
+          ],
+          "text": "There are also support clusters such as groups, scenes and alarms, which do not provide such application\nfunctionality. Rather these support clusters expose functionality that supports other clusters, enabling group\naddressing of other cluster, activation of settings for other clusters and logging of alarms generated by other\nclusters, respectively.",
+          "reading_order": 15
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            536,
+            569,
+            573
+          ],
+          "text": "Additionally, there are some special clusters, which are automatically created by the stack, to provide special\nfunctionality not directly related to the application. These clusters, such as CBKE, touchlink, and green power\nproxy basic, also often reside on their own endpoint.",
+          "reading_order": 16
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            573,
+            590,
+            598
+          ],
+          "text": "The following sections cover the application centric clusters first, followed by the support clusters and then special\nclusters.",
+          "reading_order": 17
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            604,
+            397,
+            622
+          ],
+          "text": "1.10 Commands: cluster specific versus profile wide",
+          "reading_order": 18
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            630,
+            590,
+            725
+          ],
+          "text": "ZCL clusters provide a set of attributes and commands (some clusters provide only attributes). Commands are\ndivided into two types: cluster specific (specific to that cluster such as basic or OnOff) and profile wide (available\non every cluster). The main purpose of profile-wide commands is accessing a cluster's attributes. Each cluster\nhas its own unique cluster specific commands. Attributes are primarily accessed through profile-wide commands\n(read attributes, write attribute), but the profile-wide commands also include other general functions such as the\ndefault response, configure reporting, discover attributes and commands, etc. The profile-wide commands are the\nsame for all clusters. Profile Wide commands are described in Section 2.5 General Command Frames of the ZCL\n7 [R2].",
+          "reading_order": 19
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            44,
+            731,
+            261,
+            749
+          ],
+          "text": "1.11 Addressing and bindings",
+          "reading_order": 20
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            757,
+            590,
+            828
+          ],
+          "text": "There are several mechanisms available for an application to address an attribute or command request from the\nsource (normally client) cluster to the destination (normally server) cluster. Network short addresses are used\nexpensively in Zigbee networks so unicast addressing using short address is a natural method. The extended\naddress can also be used, but this is uncommon. Group addressing can be used to multicast several devices with\na single request when groups are used (see Section 4.2 Groups cluster). However, for practical applications\nmost Zigbee applications use bindings.",
+          "reading_order": 21
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 22
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "page 5/24",
+          "reading_order": 23
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_006_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_006_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            530,
+            59,
+            590,
+            86
+          ],
+          "text": "AN5498\nFind and bind",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            122,
+            583,
+            204
+          ],
+          "text": "Bindings are pre-configured source-to-destination addresses. They can be configured locally on a node by the\napplication or remotely, for example by a separate commissioning tool, using over the air ZDO messages. For a\nspecific cluster (Cluster ID), a binding associates a local endpoint with a remote network short address and\nendpoint. Applications use bindings by selecting the source cluster and\nusing ZB_APSDE_ADDRMODE_NOTPRESENT as the destination. The APS layer then automatically scans the\nbinding table for bindings with a matching source endpoint and Cluster ID. The request is then sent to all bindings\nthat match. Only a single response is returned to the application, regardless of the number of bindings.",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            205,
+            575,
+            290
+          ],
+          "text": "The use of bindings makes the application simpler by removing the burden of determining the appropriate\naddresses to send a message at every location where a message is to be sent and places it in a single central\ncommissioning step. For some applications, the Find-and-Bind mechanism can be good technique to establish\nthese bindings. The application can also discover clusters on remote endpoints using standard ZDO services\n(such as ZbZdoMatchDescReq() and ZbZdoSimpleDescReq() ) and create its own local bindings using\nZbApsameBindReq() or in some cases send bindings to the remote devices (usually back to the local node)\nusing ZbZdoBindReq().",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            291,
+            588,
+            353
+          ],
+          "text": "The struct ZbApsAddrT is widely used in addressing. Rather than having to declare a ZbApsAddrT every time\nthe addressing is to binding, the helper ZbApsAddrBinding can be specified in order to use the available bindings.\n\n\nFor client applications bindings are commonly used to address command and attribute requests. On a server it is\npossible to configure reporting of changes in attribute values. On server clusters bindings determine the\ndestination of reports.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            355,
+            588,
+            405
+          ],
+          "text": "A client that needs to receive reports, used ZbZdoBindReq() to create a binding on the server back to itself,\nthen creates a Report Configuration using ZbZc1AttrReportConfigReq() to configure the report. Then when\nthe server needs to send a report it uses the local server-side binding created by the client to know where to send\nthe report.",
+          "reading_order": 5
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            411,
+            191,
+            428
+          ],
+          "text": "1.12 Find and bind",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            437,
+            587,
+            499
+          ],
+          "text": "The BDB provides a semi-automated method to create bindings, built upon the Identify cluster's Identify mode.\nThe finding and binding process can be initiated automatically after joining (for instance when ZbStartup()is\ncalled with ZbStartTypeJoin). Automatic find and bind occurs when BDB_COMMISSION_MODE_FIND_BIND is\nenabled in ZbStartupTbdbComissioningMode. The application can also initiate finding and binding manually\nat any time by calling ZbStartupFindBindStart().",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            500,
+            588,
+            548
+          ],
+          "text": "The find and bind relies upon target supporting the identify server cluster. Prior to the initiator performing find and\nbind, the target or targets must enter identify mode. They enter Identify mode, either by some local action such as\na button press or by an Identify command from the initiator or some other device on the network such as a\ncommissioning tool.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            549,
+            585,
+            609
+          ],
+          "text": "The find and bind initiator sends a broadcast IdentifyQuery command (zcl_identify_query_request() ).\nTargets in identify mode respond with a nonzero Identify time. The initiator then requests the Simple Descriptor\n(using ZbZdoSimpleDescReq() ) from each node in identify mode. The initiator then creates a local binding for\neach local client cluster with a matching remote server cluster. An important note is that this process relies on the\nclient clusters being instantiated on the initiator prior to find and bind.",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            610,
+            578,
+            647
+          ],
+          "text": "The find and bind process has several limitations. It can only bind local client clusters to remote server clusters.\nUsually this is the desired behavior; however, there are cases (such as the smart energy messaging cluster)\nwhere the opposite server to client bindings are needed.",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            649,
+            587,
+            685
+          ],
+          "text": "Also finding and binding indiscriminately binds initiator client endpoints with target endpoints. This is fine when\nthere is one client endpoint and one server endpoint. In applications where there is more than one client endpoint\nand/or more than one server endpoint this is not the desirable approach.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            685,
+            585,
+            722
+          ],
+          "text": "Finding and binding does not solve all application commissioning needs. The application can always establish its\nown bindings by reusing the same mechanisms (for instance ZDO commands) as find and binding using them in\ndifferent application specific ways to create the needed bindings.",
+          "reading_order": 12
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            873,
+            590,
+            884
+          ],
+          "text": "page 6/24",
+          "reading_order": 14
+        }
+      ]
+    },
+    {
+      "page_number": 7,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_007_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_007_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            460,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\nWorking with cluster templates",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            122,
+            327,
+            142
+          ],
+          "text": "2 Working with cluster templates",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            42,
+            176,
+            319,
+            192
+          ],
+          "text": "2.1 The cluster pointer - ZbZcICIusterT",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            201,
+            583,
+            286
+          ],
+          "text": "All clusters are represented by the same Zb2c1ClusterT datatype, which represent an instance of a specific\ncluster. In general, the internal structure of this datatype is of no use to the application; however, it is very\nimportant because it is used throughout the cluster APIs as the generic representation of any cluster, regardless\nof the type of cluster. Because of this many APIs are generic and works with any cluster. For example\nZb2c1ReadReq() allows you to read the attribute in any cluster, whereas Zb2c1DoorLockClientLockReq()\nonly works with a Door Lock client cluster handle, but both use the same Zb2c1ClusterT datatype. In general,\nthe distinction is by the context.",
+          "reading_order": 4
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            42,
+            293,
+            279,
+            309
+          ],
+          "text": "2.2 Cluster naming conventions",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            318,
+            590,
+            393
+          ],
+          "text": "There is also a naming convention requiring that cluster specific APIs include the name of the cluster (no cluster\nin the case of ZbZclReadReq() and ZbZclDoorLockClientLockReq() for the Door Lock client cluster). The\ndefining header file is also an indication, ZbZclReadReq() is defined in the general \"zcl.h\" whereas\nZbZclDoorLockClientLockReq() is defined in the cluster specific header \"zcl.doorlock.h\". Finally, the cluster\nspecific APIs return ZCL_STATUS_FAILURE if a cluster handle of the wrong type is provided. It is important to\nalways check the status code to prevent unexpected behavior.",
+          "reading_order": 6
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            42,
+            400,
+            326,
+            416
+          ],
+          "text": "2.3 Creating a new instance of a cluster",
+          "reading_order": 7
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            427,
+            588,
+            496
+          ],
+          "text": "#include \"zcl.x.h\"\napp->x_client_cluster = ZbZclXClientAlloc(zb, endpoint, ...)\nor\napp->x_server_cluster = ZbZclXServerAlloc(zb, endpoint, ...)\nif (app->x_server_cluster == NULL) {\n/* handle error */",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            500,
+            579,
+            524
+          ],
+          "text": "The allocation functions return NULL on error, otherwise a cluster handle is returned. In general, the application\nnever examines the contents of this struct. Instead this handle is used in most cluster library applications.",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            525,
+            576,
+            574
+          ],
+          "text": "Like most ZSDK API functions the allocation functions take the structZigbeeT * stack pointer as their first\nargument. This binds the new cluster instance to the stack instance. From this point on ZCL API functions take\nthe structZbZclClusterT * returned by the allocation function, the reference to the newly created cluster\ninstance.",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            576,
+            574,
+            613
+          ],
+          "text": "The second argument to allocation functions is the endpoint id. This binds the newly created cluster to that\nendpoint. Multiple cluster instances can be bound to the same endpoint, provided there is only one instance of\nany given cluster.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            614,
+            433,
+            626
+          ],
+          "text": "After the endpoint, the remainder of the arguments are specific to the cluster.",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            627,
+            578,
+            687
+          ],
+          "text": "Server clusters with multiple commands usually take a structure with multiple callbacks, one for each command\nthat the application supports. The application provides a callback for each command that it supports. If the\napplication provides NULL for the entire structure pointer or a specific command callback, the cluster responds\nwith a Default Response of ZCL_STATUS_UNSUPP_CLUSTER_COMMAND for the specific command (or every\ncommand if the entire structure pointer is NULL).",
+          "reading_order": 13
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            689,
+            554,
+            727
+          ],
+          "text": "Here is an example of how the application would implement such a callback, providing function\n\n\napp_get_profile_info() which is called whenever the ZCL_ELEC_MEAS_CLI_GET_PROFILE_INFO\ncommand is received.",
+          "reading_order": 14
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 15
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            590,
+            884
+          ],
+          "text": "page 7/24",
+          "reading_order": 16
+        }
+      ]
+    },
+    {
+      "page_number": 8,
+      "elements": [
+        {
+          "label": "header",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "text": "Σ",
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            468,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\n\nRemote versus local clusters",
+          "reading_order": 1
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            123,
+            589,
+            273
+          ],
+          "text": "enum ZclStatusCodeT app_get_profile_info (struct ZbZclClusterT *cluster,\nstructZbZclAddrInfoT *src_info, void *arg)\n{\n/* TODO handle get profile info command */\nreturn ZCL_STATUS_SUCCESS;\n}\n_\nstruct zcl_elec_meas_callbacks_t callbacks = {\napp_get_profile_info,\nNULL,\n);\n_\ncluster = ZbZclElecMeasServerAlloc (zb, endpoint, callbacks, app);\n_",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            277,
+            71,
+            290
+          ],
+          "text": "Note:",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            277,
+            577,
+            303
+          ],
+          "text": "In this example, the Get Measurement Profile callback is declared NULL. When this command is received, with\na Default Response of ZCL_STATUS_UNSUPP_CLUSTER_COMMAND is automatically sent.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            305,
+            370,
+            317
+          ],
+          "text": "The enum ZclStatusCodeT defines the available status codes.",
+          "reading_order": 5
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            324,
+            284,
+            341
+          ],
+          "text": "2.4 Remote versus local clusters",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            350,
+            581,
+            410
+          ],
+          "text": "One aspect that is sometimes confusing when working with clusters is the distinction whether the cluster is local\nor remote. Part of this confusion comes from the distinction between client and server clusters. Server clusters\nreside on the network node that provides functionality and this server functionality is accessed from a remote\nnetwork node through its local client cluster. Consider an attribute which resides on the server cluster. The\nfollowing example demonstrates how a remote client node sends a write attributes request.",
+          "reading_order": 7
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            417,
+            242,
+            433
+          ],
+          "text": "2.5 Remote write attribute",
+          "reading_order": 8
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            444,
+            589,
+            584
+          ],
+          "text": "#include *zcl.h\"\nZbZclWriteReqT *req;\n/* populate req */\nmemset(&req, 0, sizeof(req));\nreq.dst.mode = ZB_APSDE_ADDRMODE_NOTFRESENT; /* send to binding */\nreq.count = 1;\nreq.attr[0].attrId = ZCL_BASIC_ATTR_ENVIRONMENT;\nreq.attr[0].type = ZCL_DATATYPE_ENUMERATION_SBIT;\nreq.attr[0].value = ZCL_BASIC_ENVIRONMENT_MIRROR_SUPPORT;\nreq.attr[0].length = 1;\nstatus = ZbZclWriteReq (app->cluster, req, read_rsp_callback, &arg);\nif (status != ZCL_STATUS_SUCCESS) {\n/* handle error */",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            588,
+            71,
+            601
+          ],
+          "text": "Note:",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            588,
+            582,
+            614
+          ],
+          "text": "the client accesses the remote attribute using ZbZclWriteReq() . In general, over-the-air messages have request\n(or Req) in their name.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            615,
+            569,
+            639
+          ],
+          "text": "However, the attribute is local to the server and the server must also be able to write to it to update the value,\nwhich will be read by remote nodes.",
+          "reading_order": 12
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            645,
+            229,
+            662
+          ],
+          "text": "2.6 Local write attribute",
+          "reading_order": 13
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            673,
+            589,
+            712
+          ],
+          "text": "#include “zcl.h”\nstatus = ZbZclAttrIntegerWrite(app->server_cluster, ZCL_BASIC_ATTR_ENVIRONMENT, 0x03);\n/* ... */",
+          "reading_order": 14
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            716,
+            581,
+            763
+          ],
+          "text": "As defined in the Zigbee spec, some attributes are read-write and others are read-only. Read-only means that\nthey cannot be written over-the-air, for instance remotely. They must be writable locally by the application. It is\nimportant to note that on the server the local application can always write to an attribute, even attributes that are\nread-only over-the-air.",
+          "reading_order": 15
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            771,
+            236,
+            788
+          ],
+          "text": "2.7 Default PICS settings",
+          "reading_order": 16
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            797,
+            549,
+            821
+          ],
+          "text": "When clusters are certified by a Zigbee Alliance authorized test house, a PICS (Protocol implementation\nconformance statement) is required for each cluster certified.",
+          "reading_order": 17
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 18
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "págù 8/24",
+          "reading_order": 19
+        }
+      ]
+    },
+    {
+      "page_number": 9,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_009_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_009_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            444,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\n\nEntering PICS Information Into ZTT",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            122,
+            583,
+            148
+          ],
+          "text": "The PICS includes a checklist of implemented features including attributes and commands. The provided cluster\ntemplates include the PICS settings for the cluster as delivered.",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            149,
+            353,
+            161
+          ],
+          "text": "The following code is an example from the scenes cluster:",
+          "reading_order": 3
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            173,
+            588,
+            312
+          ],
+          "text": "/* PICS.ZCL.Scenes\n *                                                                           *\n * S.S | True\n * S.C | True\n *                                                                           *\n * Server Attributes\n * S.S.A0000 | True\n * S.S.A0001 | True\n * S.S.A0002 | True\n _\n * Commands Received\n * S.S.C00.Rsp | True\n _",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            316,
+            585,
+            364
+          ],
+          "text": "The PICS comments are provided only for clusters for which there is a published PICS document such as of ZCL\n7, and can be used as a starting point to certify the functionality. However, as a specific implementation may\nchoose to add optional commands and attributes to the cluster, this needs to be updated by changing the status\nof individual items.",
+          "reading_order": 5
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            372,
+            320,
+            388
+          ],
+          "text": "2.8 Entering PICS Information Into ZTT",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            398,
+            576,
+            421
+          ],
+          "text": "When running test cases using the ZTT (Zigbee Test Tool), the information contained in the PICS comments in\nthe cluster's header file must be entered manually into the ZTT.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            423,
+            236,
+            436
+          ],
+          "text": "This entry is accomplished by:",
+          "reading_order": 8
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            437,
+            473,
+            494
+          ],
+          "text": "1. Opening the ZTT\n2. Navigating to the PICS tab\n3. Scrolling down to find the appropriate cluster\n4. Selecting implemented features (features listed as TRUE in the PICS comments)",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            495,
+            411,
+            508
+          ],
+          "text": "The ZTT displays the supported test cases and allow users to run them.",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "págé 9/24",
+          "reading_order": 12
+        }
+      ]
+    },
+    {
+      "page_number": 10,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_010_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_010_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            473,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\nApplication centric clusters",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            123,
+            303,
+            142
+          ],
+          "text": "3 Application centric clusters",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            168,
+            576,
+            249
+          ],
+          "text": "The ZCL includes many application specific clusters reflecting the diversity of possible supported devices. The\napplication specific clusters define the device and its capabilities. Examples include a thermostat cluster on a\nthermostat, window covering cluster on a blind, or meter cluster on a smart energy meter. Other application\nspecific clusters are related to specific functionality that may or may not be present on particular device.\nAdvanced thermostats may support the thermostat user interface configuration cluster whereas simple\nthermostats may not. As another example, a HVAC controller may support the pump configuration and control,\nlevel control and OnOff clusters in order to support its functionality.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            250,
+            591,
+            310
+          ],
+          "text": "The common element in application specific clusters is that they support a device specific use case, for instance\noperation as a thermostat, HVAC controller, smart energy controller or blind. In most cases the application specific\nclusters provide an interface to hardware. This compares to support clusters such as the basic cluster, groups,\nscenes, alarms and identify which provide general functionality in support of the other clusters or Special clusters\nsuch as Touchlink, CBKE and green power, providing capabilities unrelated to the device's main purpose.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            310,
+            588,
+            347
+          ],
+          "text": "The application specific clusters are delivered as templates that must be completed by the application. The OnOff\ncluster template handles the details of attribute and command message handling, but the application must\ncomplete the details of now an On command translates to setting a GPIO, for example.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            349,
+            587,
+            373
+          ],
+          "text": "All application specific clusters follow a common pattern. This section shows this pattern and how it is used in the\napplication code.",
+          "reading_order": 6
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            265,
+            392,
+            428,
+            407
+          ],
+          "text": "Table 1. STM32WB Zigbee clusters",
+          "reading_order": 7
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            411,
+            589,
+            717
+          ],
+          "text": "<table><tr><td>Cluster</td><td>Header file</td><td>Cluster</td><td>Header file</td></tr><tr><td>Power configuration</td><td>zcl.power.config.h</td><td>Device temperature configuration</td><td>zcl.device.temp.h</td></tr><tr><td>OnOff</td><td>zcl.onoff.h</td><td>On/Off switch configuration</td><td>zcl.onoff.swconfig.h</td></tr><tr><td>Level control</td><td>zcl.level.h</td><td>Time</td><td>zcl.time.h</td></tr><tr><td>RSSI location</td><td>zcl.rssi.loc.h</td><td>Commissioning cluster</td><td>Zcl.commission.h</td></tr><tr><td>OTA update cluster</td><td>zcl.ota.h</td><td>Power profile</td><td>Zcl.power.profile.h</td></tr><tr><td>Poll Control</td><td>zcl.poll.control.h</td><td>Nearest gateway</td><td>zcl.nearest.gw.h</td></tr><tr><td>Door lock</td><td>zcl.doorlock.h</td><td>Window Covering</td><td>zcl.window.h</td></tr><tr><td>Pump configuration and control</td><td>zcl.pump.h</td><td>Thermostat</td><td>zcl.therm.h</td></tr><tr><td>Fan control</td><td>zcl.fan.h</td><td>Dehumidification control</td><td>zcl.dehum.ctrl.h</td></tr><tr><td>Thermostat UI configuration</td><td>zcl.therm.ui.h</td><td>Color control</td><td>zcl.color.h</td></tr><tr><td>Ballast configuration</td><td>zcl.ballast.config.h</td><td>Illuminance measurement</td><td>zcl.illum.meas.h</td></tr><tr><td>Illuminance level sensing</td><td>zcl.illum.level.h</td><td>Temperature measurement</td><td>zcl.temp.meas.h</td></tr><tr><td>Pressure measurement</td><td>zcl.press.meas.h</td><td>Diagnostics</td><td>zcl.diagnostics.h</td></tr><tr><td>Occupancy sensing</td><td>zcl.occupancy.h</td><td>IAS zone</td><td>zcl.ias_zone.h</td></tr><tr><td>IAS ancillary control equipment</td><td>zcl.ias_ace.h</td><td>IAS warning device</td><td>zcl.ias_wd.h</td></tr><tr><td>Voice over Zigbee</td><td>zcl.voice.h</td><td>Meter identification</td><td>zcl.meter.id.h</td></tr><tr><td>Electrical measurement</td><td>zcl.elec.meas.h</td><td>-</td><td>-</td></tr></table>",
+          "reading_order": 8
+        },
+        {
+          "label": "anno",
+          "bbox": [
+            43,
+            745,
+            399,
+            759
+          ],
+          "text": "Note: Additional clusters may have been added after this list was compiled.",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 10/24",
+          "reading_order": 11
+        }
+      ]
+    },
+    {
+      "page_number": 11,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_011_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_011_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            449,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\nApplication centric client clusters",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            122,
+            312,
+            140
+          ],
+          "text": "3.1 Application centric client clusters",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            149,
+            588,
+            255
+          ],
+          "text": "Section 2.3 Creating a new instance of a cluster covers the creating client cluster instances. It is the\nresponsibility of the application to save the cluster pointer (a recommended approach is to use an application\nstorage structure that can be passed as the “arg” in callback functions). The pointer to the cluster instance is then\nused whenever the application wants to use the local client cluster to access the server on the remote node.\nEvery application centric client cluster provides a common API. This section describes that common API. For the\ncluster specific details, such as the attribute names or command function, please refer to the header file of the\nspecific cluster (for example refer to zcl.onoff.h for the OnOff cluster). The ZCL cluster headers include both the\nclient and server APIs. The attributes and commands are defined in ZCL 7 [R2] except for smart energy clusters\nthat are defined the ZSE Specification [R4].",
+          "reading_order": 3
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            260,
+            387,
+            275
+          ],
+          "text": "3.1.1 Accessing remote server attributes from client clusters",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            276,
+            425,
+            290
+          ],
+          "text": "The attributes on the remote server are accessed via a local client clusters.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            44,
+            293,
+            579,
+            364
+          ],
+          "text": "Note:\nIn some cases, there are attributes on client clusters that are accessed from server clusters. For most clusters\nthe only client attribute is the cluster revision, ZCL_GLOBAL_ATTR_CLUSTER_REV which must be present on\nevery client and server cluster. Some client clusters have attributes, for instance, all cluster specific OTA and\nDRLC cluster attributes reside on the client. The metering cluster has mostly server attributes an a few client\nattributes (in addition to cluster revision) and the device management had attributes on both server and client\nsides.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            364,
+            582,
+            411
+          ],
+          "text": "The attributes may be R (read-only), W (write-only), or RW (read-write) and additionally some are P (reportable).\nEach cluster header file includes an anonymous enum that defines the attribute IDs for that cluster, of the form\nZCL_<cluster>_ATTR_<name> for example ZCL_OCC_ATTR_SENSORTYPE for the sensortype attribute in\noccupancy cluster. The following example reads the remote value of the SensorType attribute:",
+          "reading_order": 7
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            421,
+            589,
+            624
+          ],
+          "text": "#include *zcl.occupancy.h\"\nvoid handle_read_rsp(const ZbZclReadRspT *rsp, void *arg)\n{\nstruct application *app = (struct application *)arg;\nif (rsp->status == ZCL STATUS SUCCESS) {\napp->remote_occupancy = {uint8_t)*rsp.attr[0].value;\n}\n}\n_\nenum ZclStatusCodeT status;\nZbZclReadReqT req;\nmemset(&req, 0, sizeof(req));\nreq.dst = &ZbApsAddrBinding;\nreq.count = 1;\nreq.attr[0] = ZCL_OCC_ATTR_SENSORTYPE;\nstatus = ZbZclReadReq(app->occ_client, req, handle_read_rsp, app);\nif (status != ZCL_STATUS_SUCCESS) {\n/* handle error */\n_",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            627,
+            566,
+            652
+          ],
+          "text": "Note: The destination is \"to binding\", which assumes that there is already a binding established from the client to a\nremote server.",
+          "reading_order": 9
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            659,
+            294,
+            674
+          ],
+          "text": "3.1.2 Sending commands to remote nodes",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            675,
+            588,
+            711
+          ],
+          "text": "In general clients send command requests to servers, however as with attributes there are occasional exceptions.\nClient cluster templates provide functions that allow applications to send command requests to servers. The\nsyntax of these commands is:",
+          "reading_order": 11
+        },
+        {
+          "label": "code",
+          "bbox": [
+            104,
+            712,
+            326,
+            726
+          ],
+          "text": "ZbZcl[Cluster][Client/Server]Command[Name]Req()",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            727,
+            576,
+            763
+          ],
+          "text": "For instance ZbZclMeterClientCommandGetProfileReq() sends a Get Profile command request from the Meter\ncluster client. Many commands have a payload as defined in the ZCL or ZSE specification. The following table\nshows the meter cluster Get Profile command (See [R2] document):",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 14
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 11/24",
+          "reading_order": 15
+        }
+      ]
+    },
+    {
+      "page_number": 12,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_012_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_012_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            449,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\nApplication centric client clusters",
+          "reading_order": 1
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            258,
+            122,
+            435,
+            136
+          ],
+          "text": "Table 2. Get profile command payload",
+          "reading_order": 2
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            141,
+            589,
+            194
+          ],
+          "text": "<table><tr><td>Octers</td><td>1</td><td>4</td><td>1</td></tr><tr><td>Data type</td><td>8-bit enumeration  $^{(1)}$ </td><td>UTCTime</td><td>Unsigned 8-bit integer</td></tr><tr><td>Field name</td><td>Interval channel</td><td>End time</td><td>NumberOfPeriods</td></tr></table>",
+          "reading_order": 3
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            105,
+            196,
+            162,
+            208
+          ],
+          "text": "1. CCB 1077",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            220,
+            547,
+            255
+          ],
+          "text": "The cluster template provides a C struct for every command payload. In this case\nZbZclMeterClientGetProfileReqT struct is defined in \"zcl.meter.h\". The application declares one of these\nstructures and passes it to the command request.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            256,
+            556,
+            281
+          ],
+          "text": "The following code snippet illustrates the general process of sending a command from client to server and\nreceiving a response.",
+          "reading_order": 6
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            292,
+            589,
+            585
+          ],
+          "text": "struct application app;\n...\nvoid get_profile_callback(struct ZbZclCommandRspT * rsp, void *arg)\n{\nstruct application *app = (struct application *\\arg;\nif (rsp.status == ZCL_STATUS_TIMEOUT) {\n/* server did not respond within timeout */\n}\nelse if((rsp.hdr.frameCtrl.frameType & ZCL_FRAMETYPE_CLUSTER)==0)&&\n(hdr.cmdId == ZCL_COMMAND_DEFAULT_RESPONSE)) {\n/* server returned a default response, indicating error */\n  ]\nelse if(rsp.status == ZCL_STATUS_SUCCESS) {\n  /* a valid response was returned */\n}\nelse {\n/* an error occurred */\n)\n}\n...\nenum ZclStatusCodeT status;\nstruct ZbZclMeterClientGetProfileReqT req;\nmemset(&req, 0, sizeof(req));\ninterval_channel = ZCL_METER_SAMPLE_TYPE_CONSUMP_DELIV;\nend_time = 0; /* zero gets the most recent */\nnumber_of_periods = 1;\nstatus = ZbZclMeterClientCommandGetProfileReq(app.cal_cluster, & ZbApsAddrBinding, & req,\nget_profile_callback, &app);",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            590,
+            368,
+            603
+          ],
+          "text": "The application callback must handle four possible scenarios:",
+          "reading_order": 8
+        },
+        {
+          "label": "list",
+          "bbox": [
+            104,
+            604,
+            578,
+            682
+          ],
+          "text": "1.\nThe ZCL response is received as expected\n2.\nThe server did not respond within the required amount of time. This could be caused when neither a NWK\nnor APS ack has occurred or a valid ZCL response (Default Response or Cluster Command specific\nresponse)\n\n3.\nA Default Response was received indicating an error condition\n4.\nA ZCL error status was returned",
+          "reading_order": 9
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            689,
+            389,
+            703
+          ],
+          "text": "3.1.3 How clients receive reports from remote server clusters",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            705,
+            588,
+            754
+          ],
+          "text": "As described in Section 1.11 Addressing and bindings, a client configures a remote server to send it reports by\nsending it a Binding to create a binding back to itself using ZbZdoBindReq() and creating a report configuration in\nthe server cluster using ZbZclAttrReportConfigReq(). However, prior to performing this configuration on the\nserver, the client should configure a local application callback to receive the reports. For instance:",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 12
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 12/24",
+          "reading_order": 13
+        }
+      ]
+    },
+    {
+      "page_number": 13,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_013_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_013_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            446,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\n\nApplication centric server clusters",
+          "reading_order": 1
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            123,
+            589,
+            212
+          ],
+          "text": "void receive_report (struct ZbZclClusterT *cluster, ZbApsdeDataIndT *data,\nuint16_t id, enum ZclDataTypeT type, const uint8_t *payload, uint16_t len)\n{\n  /* handle report */\n}\n...\nstruct ZbZclClusterT * client_cluster;\nZbZclClusterReportCallbackAttach(client_cluster, receive_report);",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            217,
+            577,
+            264
+          ],
+          "text": "Whenever the server determines that it is time to send a report based on the report configuration, it uses the\nbinding that the client has created in the server's binding table to send the report back to the client. When the\nclient cluster receives the report, with the callback configured as shown above, this callback is invoked with the\nreceived report. The application can then process the report as needed.",
+          "reading_order": 3
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            271,
+            317,
+            288
+          ],
+          "text": "3.2 Application centric server clusters",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            297,
+            561,
+            322
+          ],
+          "text": "The previous Section 3.1 Application centric client clusters covers information pertaining to the application\nrequirements for client clusters. Moreover, this section covers the server side.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            323,
+            588,
+            393
+          ],
+          "text": "The server clusters provide services for the use of other nodes on the network, exposing them via their local\nserver cluster. The server cluster templates are shipped incomplete, for this reason, the functionality must be\ncompleted by the application. For instance, the OnOff server cluster template handles the mechanics of the ZCL\nmessaging but the details of how the hardware is physically turned on or off must be implemented in the\napplication. This section describes how the application completes the implementation of application centric server\nclusters.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            394,
+            573,
+            431
+          ],
+          "text": "Similar to client clusters, applications must create server clusters as described in Section 2.3 Creating a new\ninstance of a cluster and maintain server cluster pointers. However, server cluster pointers are needed by the\napplication less frequently than client cluster pointers.",
+          "reading_order": 7
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            437,
+            300,
+            452
+          ],
+          "text": "3.2.1 Adding optional attributes to a cluster",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            453,
+            572,
+            490
+          ],
+          "text": "The server cluster templates only create the mandatory attributes by default. If the application needs to define\nadditional optional attributes, it can easily do so after creating the server cluster instance by calling\n\n\nZbZclAttrAppendList() with the new optional attributes.",
+          "reading_order": 9
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            500,
+            589,
+            712
+          ],
+          "text": "static const struct ZbZclAttrT optional_attr_list[] = {\n {\n ZCL_METER_SVR_ATTR_CURSUM_RECV, ZCL_DATATYPE_UNSIGNED_48BIT,\n ZCL_ATTR_FLAG_NONE, 0, NULL,\n {0, 0}, {0, 0}\n },\n {\n ZCL_METER_SVR_ATTR_MAX_DMND_RECV, ZCL_DATATYPE_UNSIGNED_48BIT,\n ZCL_ATTR_FLAG_NONE, 0, NULL,\n {0, 0}, {0, 0}\n },\n _\n };\n _\n  app->meter_server = ZbZclMeterServerAlloc(zb, endpoint, NULL, &app);\n if (ZbZclAttrAppendList(&app->meter_server, optional_attr_list,\n ZCL_ATTR_LIST_LEN(optional_attr_list)) != ZCL_STATUS_SUCCESS) {\n /* handle error */\n }\n _",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            717,
+            564,
+            729
+          ],
+          "text": "In addition to adding new attributes, you can also override the built-in definitions of the mandatory attributes.",
+          "reading_order": 11
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            737,
+            312,
+            751
+          ],
+          "text": "3.2.2 Updating attribute values via direct write",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            753,
+            583,
+            812
+          ],
+          "text": "There are two approaches to updating the value of attributes. By default, the value of an attribute is maintained\nwithin the cluster itself. The server application can update this local value using a set of helper functions such as\nZbZclIntegerWrite() for numeric attributes and ZbclAttrStringWriteShort() / ZbclAttrStringWriteLong() for string\nattributes. For example when the application decides it is time to update the value of the attribute in the previous\nexample it can call:",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 14
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 13/24",
+          "reading_order": 15
+        }
+      ]
+    },
+    {
+      "page_number": 14,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_014_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_014_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            403,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\n\nImplementing server-side command handlers",
+          "reading_order": 1
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            123,
+            589,
+            160
+          ],
+          "text": "long long max_demand_received;\nZbZclAttrIntegerWrite(&app->meter_server, ZCL_METER_SVR_ATTR_MAX_IMND_RECV,\nmax_demand_received);",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            166,
+            588,
+            262
+          ],
+          "text": "Since the value is stored in the cluster, there may cases where the application needs the attribute, especially if it\nmay be written by a remote client. The local attribute value can be read at any time using the helper\nZbZclAttrIntegerRead(). These datatype specific helpers are for the most common data types. The general\nAPIs to access any local cluster server attribute are ZbZclAttrRead() and ZbZclAttrWrite(). These\ngeneral APIs are less convenient to use because attribute values are stored in over-the-air form which is\ngenerally little endian. For ZCL datatypes with an endianness, the putle() functions (from pletoh.h) should\nbe used to convert from host to little endian form before use with ZbZclAttrWrite(); and pletoh() functions\nto convert read values using ZbZclAttrRead() to host endianness prior to use in the application.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            263,
+            587,
+            289
+          ],
+          "text": "This push method is one way that a server can maintain its attribute values. It is also possible to use callbacks as\ndescribed in the next section.",
+          "reading_order": 4
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            296,
+            271,
+            309
+          ],
+          "text": "3.2.3 Using cluster attribute callbacks",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            311,
+            588,
+            359
+          ],
+          "text": "Instead of the application being control of the attribute value, the application can provide a callback function to\nperform the read (or write) when the attribute is accessed. This is particularly useful when the attribute value is\ndetermined by physical entity in hardware (such as a GPIO). Here is an example of providing a read callback that\naccesses an external memory mapped value represented in hardware:",
+          "reading_order": 6
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            369,
+            589,
+            551
+          ],
+          "text": "static const struct ZbZclAttrT optional_attr_list[] =\n{\n{\nZCL_METER_SVR_ATTR_CURSUM_RECV, ZCL_DATATYPE_UNSIGNED_48BIT,\nZCL_ATTR_FLAG_CB_READ, 0, receive_callback,\n(0, 0), (0, 0)\n},\n#include \"pletoh.h\"volatile extern uint64_t current_sum_rcv;\nenum ZclStatusCodeT receive_callback(struct ZbZclClusterT *cluster, struct ZbZclAttrCbInfoT\n*info)\n(switch(info->type)\n(case ZCL_ATTR_CB_TYPE_READ:pute48(info->zcl_data, current_sum_rcv),\nreturn ZCL_STATUS_SUCCESS;\ndefault : return ZCL_STATUS_FAILURE;\n}\nreturn ZCL_STATUS_SUCCESS;\n}",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            555,
+            451,
+            568
+          ],
+          "text": "The callback attribute flag values for the callback areZCL_ATTR_FLAG_CB_READ",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            569,
+            583,
+            595
+          ],
+          "text": "ZCL_ATTR_FLAG_CB_WRITE (ZCL_ATTR_FLAG_CB_NOTIFY is a special case of write when written locally as\nopposed to over the air).",
+          "reading_order": 9
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            602,
+            383,
+            618
+          ],
+          "text": "3.3 Implementing server-side command handlers",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            627,
+            591,
+            663
+          ],
+          "text": "When clusters support commands (as mentioned previously this is generally but not strictly exclusive to the server\nside), the application is responsible to pass structure of callback functions to the cluster instantiation \"Alloc\"\nfunction.",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 12
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 14/24",
+          "reading_order": 13
+        }
+      ]
+    },
+    {
+      "page_number": 15,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_015_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_015_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            403,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\n\nImplementing server-side command handlers",
+          "reading_order": 1
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            123,
+            589,
+            346
+          ],
+          "text": "static enum ZclStatusCodeT restart_device(struct ZbZclClusterT *clusterPtr,\nstruct ZbZclCommissionClientRestartDev *req,\nstructZbZclAddrInfoT *srcInfo, void *arg)\n{\nif ((req.options & ZCL_COMMISSION_OPTIONS_IMMEDIATE) != 0) {\n  /* reset immediately */\n  }\nelse {\n...\nreturn ZCL_STATUS_SUCCESS;\n)\nstruct ZbZclCommissionServerCallbacksT callbacks =\n{\nrestart_device,\nNULL,\nNULL,\nNULL,\n)\n...\napp->commission_server = ZbZclCommissionServerAlloc(zb, profile, aps_secured,\n &callbacks, app);",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            349,
+            414,
+            362
+          ],
+          "text": "In this example the server application implements only the restart device",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            362,
+            579,
+            409
+          ],
+          "text": "(ZCL_COMMISSION_CLI_CMD_RESTART_DEVICE) ZCL command. The payload of the Restart Device\ncommand is unpacked and provided to the callback as a C structure. The Save Startup, Restore Startup and\nReset Startup callbacks are undefined. If these commands are received by this cluster a Default Response with\nstatus ZCL_STATUS_UNSUPP_CLUSTER_COMMAND is sent back client.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            409,
+            588,
+            458
+          ],
+          "text": "If the command callback returns anything other than ZCL_STATUS_SUCCESS a default response is sent, unless\nthe client has requested that a Default Response be sent in the case of success. The callback can override this\nbehavior by returning ZCL_STATUS_SUCCESS_NO_DEFAULT_RESPONSE which must only be done when the\ncallback returns ZCL response message.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            459,
+            590,
+            495
+          ],
+          "text": "In the following example, the server request callback located the requested information, forms the structure for the\nresponse information (rsp) and used the server cluster ZbZclMeterServerSendGetProfileRsp() to send a ZCL\nresponse back to the source client.",
+          "reading_order": 6
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            505,
+            589,
+            728
+          ],
+          "text": "static enum ZclStatusCodeT\nmeter_get_profile(struct ZbZclClusterT *clusterPtr,\nvoid *arg,\nstruct ZbZclMeterClientGetProfileReqT *req,\nstruct ZbZclAddrInfoT * srcInfo)\n(ZbZclMeterServerGetProfileRspT rsp;\n/*\nObtain Profile info matching request */\n...\nmemset(&rsp, 0, sizeof(rsp));\nrsp.end_time = req ->end_time;\nrsp.status = ZCL_METER_PREFL_STATUS_SUCCESS;\nrsp.profile_interval_period = profile[i].profile_interval_period;\nrsp.number_of_periods = profile[i].number_of_periods;\nrsp.profile_data = profile_data;\nrsp.profile_length = ZbZclMeterFormSampledData(profile_data, sizeof(profile_data),samples,\nn);\nif (rsp.profile_length < 0) (return ZCL_STATUS_INSUFFICIENT_SPACE;\n}\nZbZclMeterServerSendGetProfileRsp(clusterPtr, srcInfo, &rsp);\nreturn ZCL_STATUS_SUCCESS;)",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            44,
+            731,
+            571,
+            756
+          ],
+          "text": "Note:\nHow it returns ZCL_STATUS_SUCCESS informing the stack that it has handled the response. An error status\nresults in a default response with the provided ZCL_STATUS_ error value.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            757,
+            576,
+            782
+          ],
+          "text": "In a few cases client clusters support commands. In these rare cases all of the proceeding applies, the roles of\nclient and server are simply reversed.",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            549,
+            873,
+            590,
+            884
+          ],
+          "text": "page 15/24",
+          "reading_order": 11
+        }
+      ]
+    },
+    {
+      "page_number": 16,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_016_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_016_figure_000.png",
+          "bbox": [
+            44,
+            58,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            519,
+            58,
+            590,
+            87
+          ],
+          "text": "AN5498\n\nSupport clusters",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            123,
+            226,
+            142
+          ],
+          "text": "4 Support clusters",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            153,
+            212,
+            170
+          ],
+          "text": "4.1 The basic cluster",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            179,
+            582,
+            215
+          ],
+          "text": "The basic cluster is special in that a server instance is automatically created and added to every endpoint by the\nstack. Nodes can access the server cluster of a remote node by declaring a client basic cluster on one of their\nendpoints.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            217,
+            590,
+            288
+          ],
+          "text": "Unlike other clusters, the Basic server cluster it is a singleton cluster, i.e. there is only one instance of the Basic\nserver cluster and it appears on every endpoint. This is because the information in the Basic cluster (such as the\nmanufacturer and model) applies globally to the entire node. In order to access the functionality of the basic\ncluster, a special helper function is provided, ZbZclBasicWriteDirect(), see the header file \"Zigbee.h\"\n. This function\ntake any valid endpoint on the device and details of the attribute you want to change. The updated attribute value\nis reflected in the basic cluster on all existing and future endpoints.",
+          "reading_order": 5
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            298,
+            589,
+            367
+          ],
+          "text": "char * mfr_str = “Zigbee”;\nuint8_t zb_mfr_str[?];\n/* convert C string to Zigbee string */\nmemcpy{& zb_mfr_str[1], mfr_str, strlen(mfr_str)};\nzb_mfr_str[0] = strlen(mfr_str);\nzbZclBasicWriteDirect (app­> zb, ep, ZCL_BASIC_ATTR_MFR_NAME, zb_mfr_str, ?);",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            371,
+            584,
+            419
+          ],
+          "text": "The basic cluster also supports two alarms: general hardware fault and general software fault. The generation of\nthese alarms is controlled by the AlarmMask attribute. The local application may post one of these alarms by\nlocally calling ZbZclBasicPostAlarm(), however the corresponding bit of the AlarmMask attribute may prevent it\nfrom being processed.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            419,
+            585,
+            467
+          ],
+          "text": "The basic server supports one command, ZCL_BASIC_RESET_FACTORY. Applications must register a callback\nwith the stack, which is invoked if their node receives one of these reset to factory defaults. When this callback is\nreceived, it is the responsibility of the application to reset the values of all attributes in all clusters to their factory\ndefault values.",
+          "reading_order": 8
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            475,
+            199,
+            491
+          ],
+          "text": "4.2 Groups cluster",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            500,
+            588,
+            607
+          ],
+          "text": "The groups cluster provides a mechanism to manage group management of an endpoint. By adding the groups\ncluster to an endpoint, groups for that endpoint can be managed remotely via Group Cluster commands. Groups\nare a feature of APS stack layer and groups are stored internally in the Groups Table. Applications access group\non their local endpoints using APS APIs such as ZbApsameAddGroupReq() and ZbApsameRemoveGroupReq().\nThe Groups server cluster allows remote applications (via the groups client cluster) to manage the group\nmembership of an endpoint in the same way the local application does using the APS API. The groups cluster\nprovides commands such as Add, Remove, Remove All, View, Get Membership, and Add Group If Identifying\n(which is linked to the ZCL Identify Cluster). See section 3.6 Groups [R2] and the header file zcl.groups.h for\nmore details.",
+          "reading_order": 10
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            614,
+            198,
+            630
+          ],
+          "text": "4.3 Scenes cluster",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            639,
+            581,
+            745
+          ],
+          "text": "The scenes cluster provides the ability to apply a block of settings to another cluster or clusters on the same\nendpoint as Scenes Server cluster. Only a few select clusters support scenes. In the cluster specification, these\nclusters have an additional section with the title \"Scene Table Extensions\" OnOff see section 3.8.2.6 [R2] for the\nOnOff cluster for Color see section 5.2.2.5, Thermostat section 6.3.2.6, and Window Covering section 7.4.2.4 .\nThis scene table extension section defines a set of specific attribute values, to be applied to attributes in that\ncluster. For example, the Window Covering Scene Extension Table consists of values of the\nCurrentPositionLiftPercentage and CurrentPositionTiltPercentage attributes in that order. The scenes cluster\nstores this data in the Extension Field (for example Figure 3-19). To the scenes cluster the Extension Field is an\nopaque blob of data that gets applied to a specific cluster that understands and interprets it.",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            746,
+            584,
+            806
+          ],
+          "text": "When a scene is activated, specific Extension Fields are applied to the respective specific cluster which interpret\nit according to the definition in the clusters Scene Table Extensions section. In the cluster, the values of these\nattributes transition from the current value to the value in the activated scene Extension Field for that cluster.\nDepending on the attribute this transition may not happen instantaneously, rather may happen continuously as\ndefined by the Transition Time in the scene definition.",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 14
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            549,
+            873,
+            590,
+            884
+          ],
+          "text": "page 16/24",
+          "reading_order": 15
+        }
+      ]
+    },
+    {
+      "page_number": 17,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_017_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_017_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            526,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5498\nIdentify cluster",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            122,
+            581,
+            170
+          ],
+          "text": "The Scenes cluster requires the use of group addressing so the Groups cluster is usually on the same endpoint\nas the Scenes cluster. For instance, a given endpoint may have the Groups, Scenes, OnOff, and Window\nCovering clusters (as well as Basic). For more information see section 3.7 Scenes of [R2] and the header file\nzcl.scenes.h.",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            177,
+            199,
+            195
+          ],
+          "text": "4.4 Identify cluster",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            203,
+            428,
+            217
+          ],
+          "text": "During network commissioning it is important to be able to know each node.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            218,
+            591,
+            264
+          ],
+          "text": "The identify cluster assists in this process by introducing an identification mode that is both externally visible, for\ninstance a flashing LED, blinking display backlight, etc. and accessible over the air. Once started, the\nidentification mode stays active for an interval given by Identify Time after which it automatically ends. The Identify\ncluster can be used by itself, but it is also integral to the Touchlink procedure.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            266,
+            406,
+            280
+          ],
+          "text": "See section 3.5 Identify of [R2] and the header file zcl.identify.h.",
+          "reading_order": 6
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            286,
+            198,
+            303
+          ],
+          "text": "4.5 Alarms cluster",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            312,
+            588,
+            360
+          ],
+          "text": "The alarms are conditions that occur within certain clusters that are of interest externally to other devices on the\nnetwork. Each alarm condition has an associated alarm code, defined in that cluster and often associated with an\nattribute or attributes. Clusters that support alarms and defined alarm codes require their endpoint also has the\nAlarms cluster and this is specified in the respective cluster section.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            361,
+            590,
+            455
+          ],
+          "text": "The device temperature cluster for instance, can generate two alarms: Device Temperature Too Low (code 0x00)\nand Device Temperature Too High (code 0x01) both associated with the device temperature. Each of these\nalarms is controlled by two attributes, a Threshold and a Dwell time, that are used in the determination of when an\nalarm condition has occurred. When the device temperature cluster determines that an alarm condition (Low or\nHigh) has occurred it posts the corresponding alarm code to the Alarms cluster on the same endpoint on which it\nresides. When the originating cluster makes the determination of an alarm condition (which depends on the\ncluster definition) it posts the alarm by calling: ZbZclClusterSendAlarm() (defined in zcl.h) inside the originating\ncluster.",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            456,
+            575,
+            482
+          ],
+          "text": "The alarms cluster records the alarm code and originating cluster ID in a query-able alarm log. Note that alarm\ncodes can only be interpreted in the context of the originating cluster.",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            482,
+            587,
+            519
+          ],
+          "text": "After adding an entry in its alarm Log, the Alarms cluster sends an Alarm command to any clients bound to the\nAlarms cluster on the endpoint. In this way a client need only bind to the Alarms cluster to receive alarms from all\nclusters on that endpoint.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            519,
+            585,
+            556
+          ],
+          "text": "Additionally, some clusters support an alarm mask. This allows an external client to enable and disable individual\nalarms. Note that this alarm mask is global, enabling or disabling an alarm in the alarm mask affects any and all\nclients.",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            556,
+            590,
+            616
+          ],
+          "text": "To summarize some clusters support alarms and define their own alarm codes for conditions that may be of\ninterest to external clients. When a cluster supports alarms, it requires the Alarms cluster to also be present on\nthe same endpoint to log and send the alarm. Most clusters that support alarms also have an alarm mask attribute\nthat allows one external client to enable or suppress reporting of specific alarms. For more information see\nsection 3.11 Alarms in [R2] and the header file zcl.alarms.h",
+          "reading_order": 13
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            617,
+            584,
+            654
+          ],
+          "text": "The alarms server cluster applies a timestamp to alarms as they are added to the alarm log. This time stamp is\nprovided by the time cluster which must be provided on the same endpoint and a pointer to the time cluster must\nbe provided to the alarm server cluster when it is created via the ZbZc1AlarmServerAlloc() call.",
+          "reading_order": 14
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 15
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            884
+          ],
+          "text": "page 17/24",
+          "reading_order": 16
+        }
+      ]
+    },
+    {
+      "page_number": 18,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_018_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_018_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            439,
+            59,
+            590,
+            86
+          ],
+          "text": "AN5498\n\nSpecial dedicated endpoint clusters",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            122,
+            361,
+            142
+          ],
+          "text": "5 Special dedicated endpoint clusters",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            168,
+            590,
+            203
+          ],
+          "text": "Certain special clusters reside on dedicated endpoints – endpoints which are exclusively for the purpose of that\nspecific function. These include the Touchlink, CBKE and green power clusters. In the case of touchlink and green\npower one of the reasons they reside on a dedicated endpoint is because they use a special Profile ID.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            204,
+            569,
+            243
+          ],
+          "text": "The touchlink cluster and endpoint are created when BDB_COMMISSION_MODE_TOUCHLINK is selected. The\nstack creates a special touchlink endpoint(s) as set by the user in ZbStartupT (tl_endpoint and\nbind_endpoint).",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            245,
+            582,
+            294
+          ],
+          "text": "The smart energy applications trigger the stack to create the CBKE cluster by setting the suite_mask in the\nsecurity.cbke subsection of ZbStartupT. When one of the suites in suite_mask (i.e either\n\n\nZCL_KEY_SUITE_CBKE_ECMQV or ZCL_KEY_SUITE_CBKE_ECMQV). When enabled, the stack creates a CBKE\nendpoint which by default is 240, but can be changed by the application and attaches the CBKE cluster.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            296,
+            584,
+            320
+          ],
+          "text": "The green power (green power proxy basic) cluster is automatically created by the stack (except in smart energy\nbuilds of the stack) on the reserved endpoint 242. The proxy basic has no interaction with the application.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            321,
+            589,
+            393
+          ],
+          "text": "The smart energy and non-smart energy applications use different builds of the stack. The stack build mechanism\nhas a number of make variables that are exported as C macros of the same name. These use the prefix\nCONFIG_ZB_. For Smart Energy builds of the stack, CONFIG_ZB_ZCL_CBKE is defined and neither\nCONFIG_ZB_GREENPOWER, CONFIG_ZB_ZCL_TL_INITIATOR, nor CONFIG_ZB_ZCL_TL_TARGET are\ndefined. The smart energy builds automatically create the CBKE cluster as described above and do not include or\nsupport the touchlink or green power proxy basic clusters.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            394,
+            582,
+            455
+          ],
+          "text": "The non-smart energy builds of the stack do not define CONFIG_ZB_ZCL_CBKE and thus do not include or\nsupport CBKE. They define CONFIG_ZB_GREENPOWER which results in the green power proxy basic cluster and\nendpoint being created. They also define either CONFIG_ZB_ZCL_TL_INITIATOR or\nCONFIG_ZB_ZCL_TL_TARGET, which results in support for either touchlink initiator or touchlink target\nfunctionality. The smart energy, touchlink initiator and touchlink target all require separate stack builds.",
+          "reading_order": 8
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            42,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            884
+          ],
+          "text": "page 18/24",
+          "reading_order": 10
+        }
+      ]
+    },
+    {
+      "page_number": 19,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_019_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_019_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            539,
+            58,
+            590,
+            74
+          ],
+          "text": "AN5498",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            122,
+            147,
+            140
+          ],
+          "text": "Revision history",
+          "reading_order": 2
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            265,
+            160,
+            428,
+            174
+          ],
+          "text": "Table 3. Document revision history",
+          "reading_order": 3
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            178,
+            589,
+            231
+          ],
+          "text": "<table><tr><td>Date</td><td>Version</td><td>Changes</td></tr><tr><td>24-Jul-2020</td><td>1</td><td>Initial release</td></tr><tr><td>25-Aug-2020</td><td>2</td><td>Changed the document scope from ST Restricted to public</td></tr></table>",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 5
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 19/24",
+          "reading_order": 6
+        }
+      ]
+    },
+    {
+      "page_number": 20,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_020_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_020_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            539,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5498\n\nContents",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            122,
+            112,
+            142
+          ],
+          "text": "Contents",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            42,
+            151,
+            593,
+            818
+          ],
+          "text": "1 General information......2\n1.1 Reference documents.......2\n1.2 Quick start......2\n1.3 Checklist.......2\n1.4 Callbacks and application structure......3\n1.5 Clusters and endpoints.......3\n1.6 Client server relationship......4\n1.7 Endpoints and simple descriptors......5\n1.8 Types of clusters......5\n1.9 Application centric, support, and special clusters......5\n1.10 Commands: cluster specific versus profile wide......5\n1.11 Addressing and bindings......5\n1.12 Find and bind.......6\n2 Working with cluster templates......7\n2.1 The cluster pointer - ZbZclClusterT.......7\n2.2 Cluster naming conventions......7\n2.3 Creating a new instance of a cluster......7\n2.4 Remote versus local clusters......8\n2.5 Remote write attribute.......8\n2.6 Local write attribute.......8\n2.7 Default PICS settings......8\n2.8 Entering PICS Information Into ZTT......9\n3 Application centric clusters......10\n3.1 Application centric client clusters......11\n3.1.1 Accessing remote server attributes from client clusters......11\n3.1.2 Sending commands to remote nodes......11\n3.1.3 How clients receive reports from remote server clusters......12\n3.2 Application centric server clusters.......13\n3.2.1 Adding optional attributes to a cluster......13",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            42,
+            870,
+            101,
+            884
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            591,
+            885
+          ],
+          "text": "page 20/24",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 21,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_021_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_021_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            82,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            539,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5498\n\nContents",
+          "reading_order": 1
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            42,
+            120,
+            593,
+            445
+          ],
+          "text": "3.2.2 Updating attribute values via direct write......13\n3.2.3 Using cluster attribute callbacks......14\n3.3 Implementing server-side command handlers......14\n4 Support clusters......16\n4.1 The basic cluster......16\n4.2 Groups cluster......16\n4.3 Scenes cluster......16\n4.4 Identify cluster......17\n4.5 Alarms cluster......17\n5 Special dedicated endpoint clusters......18\nRevision history......19\nContents ................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
+          "reading_order": 2
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            42,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            885
+          ],
+          "text": "page 21/24",
+          "reading_order": 4
+        }
+      ]
+    },
+    {
+      "page_number": 22,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_022_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_022_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            533,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5498\nList of tables",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            122,
+            139,
+            141
+          ],
+          "text": "List of tables",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            42,
+            151,
+            593,
+            194
+          ],
+          "text": "Table 1. STM32WB Zigbee clusters ...... 10\nTable 2. Get profile command payload ...... 12\nTable 3. Document revision history ...... 19",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 22/24",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 23,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_023_figure_000.png)",
+          "figure_path": "figures/an5498-how-to-use-zigbee-clusters-templates-on-stm32wb-series-stmicroelectronics_page_023_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            81,
+            83
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            529,
+            58,
+            590,
+            87
+          ],
+          "text": "AN5498\nList of figures",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            122,
+            147,
+            143
+          ],
+          "text": "List of figures",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            42,
+            151,
+            592,
+            167
+          ],
+          "text": "Figure 1. Client server architecture......4",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 23/24",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 24,
+      "elements": [
+        {
+          "label": "header",
+          "bbox": [
+            44,
+            59,
+            81,
+            83
+          ],
+          "text": "Σ",
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            539,
+            58,
+            590,
+            74
+          ],
+          "text": "AN5498",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            221,
+            207,
+            413,
+            220
+          ],
+          "text": "IMPORTANT NOTICE - PLEASE READ CAREFULLY",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            223,
+            587,
+            253
+          ],
+          "text": "STMicroelectronics NV and its subsidiaries (\"ST\") reserve the right to make changes, corrections, enhancements, modifications, and improvements to ST\nproducts and/or to this document at any time without notice. Purchasers should obtain the latest relevant information on ST products before placing orders. ST\nproducts are sold pursuant to ST's terms and conditions of sale in place at the time of order acknowledgement.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            256,
+            571,
+            277
+          ],
+          "text": "Purchasers are solely responsible for the choice, selection, and use of ST products and ST assumes no liability for application assistance or the design of\nPurchasers' products.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            281,
+            346,
+            293
+          ],
+          "text": "No license, express or implied, to any intellectual property right is granted by ST herein.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            297,
+            521,
+            308
+          ],
+          "text": "Resale of ST products with provisions different from the information set forth herein shall void any warranty granted by ST for such product.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            311,
+            587,
+            333
+          ],
+          "text": "ST and the ST logo are trademarks of ST. For additional information about ST trademarks, please refer to www.st.com/trademarks. All other product or service\nnames are the property of their respective owners.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            47,
+            336,
+            473,
+            348
+          ],
+          "text": "Information in this document supersedes and replaces information previously supplied in any prior versions of this document.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            234,
+            350,
+            400,
+            362
+          ],
+          "text": "c 2020 STMicroelectronics - All rights reserved",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5498-Rev2",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 24/24",
+          "reading_order": 11
+        }
+      ]
+    }
+  ]
+}

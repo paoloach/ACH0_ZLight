@@ -1,0 +1,5404 @@
+{
+  "source_file": "../../Documents/STM32WB/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics.pdf",
+  "total_pages": 36,
+  "pages": [
+    {
+      "page_number": 1,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_001_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_001_figure_000.png",
+          "bbox": [
+            47,
+            61,
+            195,
+            103
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            496,
+            56,
+            590,
+            116
+          ],
+          "text": "AN5506\nApplication note",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            258,
+            131,
+            590,
+            152
+          ],
+          "text": "Getting started with ZigbeeR on STM32WB series",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            179,
+            122,
+            196
+          ],
+          "text": "Introduction",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            209,
+            587,
+            247
+          ],
+          "text": "This application note guides the designers through the steps required to build specific Zigbee® applications based on\nSTM32WB series microcontrollers. It explains how to interface with the STM32WB series microcontroller. It groups together the\nmost important information related to Zigbee®\n.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            251,
+            561,
+            275
+          ],
+          "text": "To fully benefit from the information in this document and to develop an application, the user must be familiar with STM32\nmicrocontrollers.",
+          "reading_order": 5
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            45,
+            787,
+            489,
+            800
+          ],
+          "text": "Parts of this document are under Copyright © 2019-2020 Exegin Technologies Limited. Reproduced with permission.",
+          "reading_order": 6
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            287,
+            892
+          ],
+          "text": "AN5506 - Rev 2 - July 2023\n\nFor further information contact your local STMicroelectronics sales office.",
+          "reading_order": 7
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            546,
+            873,
+            590,
+            884
+          ],
+          "text": "www.sl.com",
+          "reading_order": 8
+        }
+      ]
+    },
+    {
+      "page_number": 2,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_002_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_002_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            505,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5506\nGeneral information",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            107,
+            249,
+            126
+          ],
+          "text": "1 General information",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            143,
+            501,
+            175
+          ],
+          "text": "This document applies to the STM32WB series dual-core ArmR-based microcontrollers.\nNote:\nArm is a registered trademark of Arm Limited (or its subsidiaries) in the US and/or elsewhere.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            543,
+            173,
+            588,
+            193
+          ],
+          "text": "arm",
+          "reading_order": 4
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            206,
+            265,
+            224
+          ],
+          "text": "1.1 Acronyms and definitions",
+          "reading_order": 5
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            270,
+            240,
+            424,
+            254
+          ],
+          "text": "Table 1. Acronyms and definition",
+          "reading_order": 6
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            258,
+            589,
+            481
+          ],
+          "text": "<table><tr><td>Acronym</td><td>Definition</td></tr><tr><td>API</td><td>Application programming interface</td></tr><tr><td>APS</td><td>Application support sub-layer</td></tr><tr><td>BDB</td><td>Base device behavior</td></tr><tr><td>BLE</td><td>Bluetooth  $^{\\circledR}$  Low Energy</td></tr><tr><td>HAL</td><td>Hardware abstraction layer</td></tr><tr><td>IAS</td><td>Intruder alarm system</td></tr><tr><td>IPCC</td><td>Inter-processor communication controller IP</td></tr><tr><td>MAC</td><td>Media access control</td></tr><tr><td>PAN</td><td>Personal area network</td></tr><tr><td>SED</td><td>Sleepy end device</td></tr><tr><td>ZCL</td><td>Zigbee cluster library</td></tr><tr><td>ZDO</td><td>Zigbee device object</td></tr></table>",
+          "reading_order": 7
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            495,
+            242,
+            512
+          ],
+          "text": "1.2 Reference documents",
+          "reading_order": 8
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            514,
+            542,
+            590
+          ],
+          "text": "• [1] AN5289 Building wireless applications with STM32WB series microcontrollers\n• [2] AN5492 Persistent data management Zigbee® and non-volatile memory in STM32WB series\n• [3] AN5491Creating manufacture specific clusters on STM32WB series\n• [4] AN5498 How to use Zigbee clusters templates on STM32WB series\n• [5] AN5500 ZSDK API implementation for Zigbee® on STM32WB series",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "págù 2/36",
+          "reading_order": 11
+        }
+      ]
+    },
+    {
+      "page_number": 3,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_003_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_003_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            91,
+            88
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            457,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee communication protocol",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            108,
+            334,
+            127
+          ],
+          "text": "2 Zigbee communication protocol",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            42,
+            142,
+            207,
+            160
+          ],
+          "text": "2.1 Zigbee overview",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            160,
+            589,
+            196
+          ],
+          "text": "Zigbee is an IEEE 802.15.4-based IOT protocol used to create wireless personal area (WPAN) networks. The aim\nis to provide a simple networking layer and standard application profiles that can be used to create interoperable\nsolutions, with low-power and low-bandwidth constraint.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            198,
+            244,
+            212
+          ],
+          "text": "It concerns, among other things:",
+          "reading_order": 5
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            213,
+            299,
+            298
+          ],
+          "text": "• Home automation\n• Industrial control systems\n• Building automation\n• Medical data collection and monitoring\n• HVAC control\n• Wireless sensor networks",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            300,
+            507,
+            314
+          ],
+          "text": "The data throughput is 250 write Kbit/s in 2.4 GHz band and the typical range is 10-20 meters.",
+          "reading_order": 7
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            42,
+            326,
+            202,
+            344
+          ],
+          "text": "2.2 Zigbee network",
+          "reading_order": 8
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            42,
+            357,
+            186,
+            372
+          ],
+          "text": "2.2.1 Type of devices",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            373,
+            304,
+            386
+          ],
+          "text": "In Zigbee, there are three logical device types:",
+          "reading_order": 10
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            387,
+            591,
+            510
+          ],
+          "text": "• Coordinator (ZC): This is the first node to be started. The coordinator is responsible for forming the network\nby allowing other nodes to join the network through it. The coordinator is responsible for starting the\nnetwork and for choosing certain key network parameters. Once the network is established, the coordinator\nhas a routing role. In a centralized network, every Zigbee mesh network must have one and only one\ncoordinator.\n• Router (ZR): This is a node with a routing capability which is also able to send and receive data. It also\nallows other nodes to join the network through it. A Zigbee mesh network can have multiple routers.\n• End Device (ZED): This is a node which is only capable of sending and receiving data. It has no routing\ncapability. A Zigbee mesh network can have multiple end devices. Some end device can also be sleepy\nend device allowing very low power consumptions.",
+          "reading_order": 11
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            42,
+            522,
+            189,
+            539
+          ],
+          "text": "2.2.2 Type of network",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            539,
+            578,
+            564
+          ],
+          "text": "To satisfy a wide range of applications and to ensure the optimal balance of security, Zigbee offers two types of\nnetwork: distributed and centralized:",
+          "reading_order": 13
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            565,
+            587,
+            674
+          ],
+          "text": "• In a distributed network, there are no coordinator. In this configuration, any router can issue network\nsecurity keys. As more routers and end devices join the network, a router that is already on the network\nsecurely sends the network key. All devices on the network use the same network key to encrypt\nmessages.\n• In a centralized network, there is an entity named Trust Center (TC), which is typically the coordinator. The\nTC forms a centralized network and allows routers and end devices to join the network if they have proper\ncredentials. In a centralized network, only the TC can issue encryption keys. The TC also establishes a\nunique TC Link Key for each device on the network as they join and link keys for each pair of devices as\nrequested.",
+          "reading_order": 14
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            676,
+            578,
+            701
+          ],
+          "text": "For obvious reasons, the centralized network is much more secure than the distributed one. Most of the Zigbee\nexamples provided inside the STM32WB firmware package use a centralized network.",
+          "reading_order": 15
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 16
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "page 3/36",
+          "reading_order": 17
+        }
+      ]
+    },
+    {
+      "page_number": 4,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_004_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_004_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            524,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee network",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            108,
+            242,
+            122
+          ],
+          "text": "2.2.3 Zigbee network topologies",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            124,
+            535,
+            137
+          ],
+          "text": "In a centralized network, Zigbee supports 3 types of network topologies as shown in the figure below.",
+          "reading_order": 3
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            214,
+            153,
+            480,
+            168
+          ],
+          "text": "Figure 1. Zigbee network topologies (centralized network)",
+          "reading_order": 4
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_004_figure_005.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_004_figure_005.png",
+          "bbox": [
+            234,
+            175,
+            457,
+            348
+          ],
+          "reading_order": 5
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            366,
+            238,
+            380
+          ],
+          "text": "2.2.4 Touchlink commissioning",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            382,
+            589,
+            418
+          ],
+          "text": "Touchlink is a Zigbee feature which allows devices physically close to each other to communicate without being in\nthe same Zigbee network. This is based on Inter-PAN communication mechanism, where devices can exchange\ninformation in their local area without having to form or join the same Zigbee network.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            418,
+            549,
+            432
+          ],
+          "text": "Touchlink process allows to discover and join together two devices in close proximity into the same PAN.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            434,
+            309,
+            446
+          ],
+          "text": "Touchlinking involves two different device roles:",
+          "reading_order": 9
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            448,
+            583,
+            488
+          ],
+          "text": "• an initiator, which is the device initiating the Touchlink process. The initiator has to discover other devices,\nthe targets, that can join him into the same PAN\n• a target which is the device being discovered and joined to the initiator PAN.",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            489,
+            585,
+            514
+          ],
+          "text": "A device that has not engaged in any touchlink process (since leaving a Zigbee network or forming a new one) is\nknown as factory new. The device acts as a new one, according to its initiator/target role.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            515,
+            573,
+            539
+          ],
+          "text": "For a non-factory new device, all the Zigbee stack parameters (essentially network ones) are kept unchanged.\nThis concerns the main Touchlink commissioning process steps such as",
+          "reading_order": 12
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            541,
+            336,
+            569
+          ],
+          "text": "• Device discovery, including device identification\n• Zigbee network formation and join use cases.",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 14
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "page 4/36",
+          "reading_order": 15
+        }
+      ]
+    },
+    {
+      "page_number": 5,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_005_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_005_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            506,
+            58,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee architecture",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            42,
+            107,
+            226,
+            125
+          ],
+          "text": "2.3 Zigbee architecture",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            42,
+            137,
+            212,
+            152
+          ],
+          "text": "2.3.1 General architecture",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            153,
+            585,
+            189
+          ],
+          "text": "As described before, Zigbee is built on top of the IEEE 802.15.4 standard. Zigbee provides routing and multi-hop\nfunctions to the packet-based radio protocol. It is build on top of two layers specified by 802.15.4: the physical\n(PHY) and MAC layers.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            190,
+            588,
+            216
+          ],
+          "text": "The following figure describes the main components of a Zigbee stack and its articulation with IEEE 802.15.4 and\ngeneral application layer.",
+          "reading_order": 5
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            272,
+            231,
+            421,
+            246
+          ],
+          "text": "Figure 2. Zigbee stack overview",
+          "reading_order": 6
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_005_figure_007.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_005_figure_007.png",
+          "bbox": [
+            248,
+            254,
+            498,
+            515
+          ],
+          "reading_order": 7
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 8
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            590,
+            884
+          ],
+          "text": "page 5/36",
+          "reading_order": 9
+        }
+      ]
+    },
+    {
+      "page_number": 6,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_006_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_006_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            507,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee architecture",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            108,
+            205,
+            121
+          ],
+          "text": "2.3.2 Zigbee stack layers",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            124,
+            585,
+            160
+          ],
+          "text": "The stack layers defined by the ZigBee specification are based on the OSI 7-layer model. For Zigbee it concerns\nthe network and application framework layers. The Zigbee stack is divided in multiple components, as shown in\nthe figure below.",
+          "reading_order": 3
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            267,
+            176,
+            427,
+            190
+          ],
+          "text": "Figure 3. Zigbee stack description",
+          "reading_order": 4
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_006_figure_005.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_006_figure_005.png",
+          "bbox": [
+            125,
+            199,
+            588,
+            531
+          ],
+          "reading_order": 5
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            559,
+            203,
+            574
+          ],
+          "text": "Network (NWK) layer",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            578,
+            583,
+            604
+          ],
+          "text": "The network layer is required to provide functionality to ensure correct operation of the IEEE 802.15.4 MAC sub-\nlayer and to provide a suitable service interface to the application layer.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            604,
+            497,
+            618
+          ],
+          "text": "Among other things, this is the layer where networks are started, joined, left and discovered.",
+          "reading_order": 8
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            261,
+            633,
+            433,
+            648
+          ],
+          "text": "Table 2. Network layer functionalities",
+          "reading_order": 9
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            651,
+            589,
+            823
+          ],
+          "text": "<table><tr><td>Zigbee network layer function</td><td>Coordinator</td><td>Router</td><td>End device</td></tr><tr><td>Establish a Zigbee network</td><td>x</td><td></td><td></td></tr><tr><td>Permit other devices to join or leave the network</td><td>x</td><td>x</td><td></td></tr><tr><td>Assign 16-bit network addresses</td><td>x</td><td>x</td><td></td></tr><tr><td>Discover and record paths for efficient message delivery</td><td>x</td><td>x</td><td></td></tr><tr><td>Discover and record list of one-hop neighbors</td><td>x</td><td>x</td><td></td></tr><tr><td>Route network packets</td><td>x</td><td>x</td><td></td></tr><tr><td>Receive or send network packets</td><td>x</td><td>x</td><td>x</td></tr><tr><td>Join or leave the network</td><td>x</td><td>x</td><td>x</td></tr><tr><td>Enter sleep mode</td><td></td><td></td><td>x</td></tr></table>",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "page 6/36",
+          "reading_order": 12
+        }
+      ]
+    },
+    {
+      "page_number": 7,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_007_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_007_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            506,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5506\n\nZigbee architecture",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            102,
+            118,
+            217,
+            134
+          ],
+          "text": "Application (APL) Layer",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            102,
+            138,
+            537,
+            152
+          ],
+          "text": "The APL layer is composed of several sublayers. The components of the APL layer are shown below:",
+          "reading_order": 3
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            261,
+            168,
+            433,
+            182
+          ],
+          "text": "Figure 4. Application layer sublayers",
+          "reading_order": 4
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_007_figure_005.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_007_figure_005.png",
+          "bbox": [
+            167,
+            194,
+            524,
+            415
+          ],
+          "reading_order": 5
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            103,
+            431,
+            305,
+            445
+          ],
+          "text": "• Application Support Sub-Layer (APS)",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            131,
+            445,
+            572,
+            479
+          ],
+          "text": "APS stands for application support sub-layer. It provides an interface between the network layer (NWK)\nand the application layer through a general set of services that are used by both the ZDO and the\nmanufacturer-defined application objects.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            131,
+            479,
+            251,
+            490
+          ],
+          "text": "The APS is responsible for:",
+          "reading_order": 8
+        },
+        {
+          "label": "list",
+          "bbox": [
+            131,
+            492,
+            434,
+            591
+          ],
+          "text": "–\nbinding management\n–\nmessage forwarding between bound devices\n–\ngroup address definition and management\n–\naddress mapping from 64-bit extended addresses to 16-bit NWK\n–\naddresses (dedicated table)\n–\nfragmentation and reassembly of packets\n–\nreliable data transport",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            131,
+            593,
+            578,
+            617
+          ],
+          "text": "Binding in Zigbee allows an endpoint on one node to be connected, or \"bound\" to one or more endpoints\non another node.",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            131,
+            617,
+            581,
+            642
+          ],
+          "text": "The binding table maps a source address and source endpoint to one or more destination addresses and\nendpoints. This table is available and kept on all devices in the network.",
+          "reading_order": 11
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            103,
+            642,
+            262,
+            655
+          ],
+          "text": "• Zigbee Device Object (ZDO)",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            131,
+            655,
+            544,
+            668
+          ],
+          "text": "The ZDO component handles the device management and communication functions. It includes:",
+          "reading_order": 13
+        },
+        {
+          "label": "list",
+          "bbox": [
+            130,
+            669,
+            550,
+            754
+          ],
+          "text": "–\ninitializing the APS sublayer and the NWK layer\n–\ndevice discovery\n–\nservice discovery\n–\nnetwork management, including defining the operating mode of the device (ZC, ZR or ZED).\n–\nsecurity management\n–\ninitiating and/or responding to remote binding requests",
+          "reading_order": 14
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            103,
+            755,
+            265,
+            768
+          ],
+          "text": "• Base Device Behavior (BDB)",
+          "reading_order": 15
+        },
+        {
+          "label": "para",
+          "bbox": [
+            131,
+            768,
+            577,
+            792
+          ],
+          "text": "It is a standard SW component, which handles fundamental operations such as commissioning, network\nsecurity and persistent data management. This device does not need an endpoint.",
+          "reading_order": 16
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            882
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 17
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            551,
+            872,
+            590,
+            884
+          ],
+          "text": "page 7/36",
+          "reading_order": 18
+        }
+      ]
+    },
+    {
+      "page_number": 8,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_008_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_008_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            91,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            526,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee profiles",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            108,
+            242,
+            120
+          ],
+          "text": "• Application Framework",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            132,
+            120,
+            588,
+            143
+          ],
+          "text": "The application framework in Zigbee is very rich and it defines the environment in which application objects\nare hosted on devices.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            132,
+            143,
+            571,
+            166
+          ],
+          "text": "Data exchange between Zigbee device is performed in a client server model. It relies on an Application\nProfile, Cluster, Attribute model.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            132,
+            166,
+            585,
+            202
+          ],
+          "text": "The Application profile is a collection of device descriptions, which together form a cooperative application.\nThe Profile defines the data exchange form for the application functions of a Zigbee physical device. A\nProfile consists of one or more Endpoints, each with one or more clusters associated.",
+          "reading_order": 5
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            249,
+            217,
+            472,
+            231
+          ],
+          "text": "Figure 5. Zigbee application profile organization",
+          "reading_order": 6
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_008_figure_007.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_008_figure_007.png",
+          "bbox": [
+            122,
+            239,
+            597,
+            396
+          ],
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            402,
+            585,
+            427
+          ],
+          "text": "The clusters are a group of commands and attributes that define what a device can do. Clusters are managed by\nthe ZCL (Zigbee Cluster Library).",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            428,
+            501,
+            442
+          ],
+          "text": "Endpoint number that can be used for a Zigbee application are comprise between 1 and 240.",
+          "reading_order": 9
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            444,
+            260,
+            456
+          ],
+          "text": "• Zigbee cluster library (ZCL)",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            131,
+            456,
+            575,
+            514
+          ],
+          "text": "ZCL is the library which manage the Clusters. Clusters can be considered as a group of commands and\nattributes specific to a dedicated kind of application (DoorLock, OnOff, etc.).\nZCL is defined by the Zigbee Alliance in order to speed the development and standardization of public\nprofiles. With ZCL, manufacturers are able to quickly build Zigbee products with consistency and\ncompatibility.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            131,
+            514,
+            585,
+            537
+          ],
+          "text": "A cluster is a related collection of commands and attributes, which together defines an interface to specific\nfunctionality. commands are actions that a cluster can take. Attributes are data or states within a cluster.",
+          "reading_order": 12
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            42,
+            550,
+            198,
+            568
+          ],
+          "text": "2.4 Zigbee profiles",
+          "reading_order": 13
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            42,
+            580,
+            242,
+            596
+          ],
+          "text": "2.4.1 Zigbee application profiles",
+          "reading_order": 14
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            597,
+            568,
+            621
+          ],
+          "text": "A profile is a message-handling agreement between applications on different devices. It describes the logical\ncomponents and their interfaces.",
+          "reading_order": 15
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            622,
+            447,
+            635
+          ],
+          "text": "The aim of profiles is to provide interoperability between different manufacturers.",
+          "reading_order": 16
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            636,
+            246,
+            650
+          ],
+          "text": "There are three types of profiles:",
+          "reading_order": 17
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            651,
+            585,
+            705
+          ],
+          "text": "• public (standard), managed by the Zigbee Alliance\n• private, defined by Zigbee vendors for restricted use\n• published. This concerns previously private profiles that became published ones the owner profile decided\nto publish it",
+          "reading_order": 18
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            706,
+            307,
+            720
+          ],
+          "text": "All profiles must have a unique profile identifier.",
+          "reading_order": 19
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            721,
+            549,
+            746
+          ],
+          "text": "A profile uses a defined language for data exchange and a defined set of processing actions. Indeed, an\napplication profile will specify the following:",
+          "reading_order": 20
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            747,
+            329,
+            804
+          ],
+          "text": "• set of devices required in the application area\n• functional description for each device\n• set of clusters to implement the functionality\n• which clusters are required by which devices",
+          "reading_order": 21
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            806,
+            443,
+            819
+          ],
+          "text": "Each information that can be transferred between devices is called an attribute.",
+          "reading_order": 22
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 23
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "page 8/36",
+          "reading_order": 24
+        }
+      ]
+    },
+    {
+      "page_number": 9,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_009_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_009_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            91,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            510,
+            58,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee addressing",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            107,
+            588,
+            133
+          ],
+          "text": "Attributes are grouped into clusters. All clusters and attributes are given unique identifiers. There are input cluster\nidentifiers and output cluster identifiers. It is linked to client/server cluster architecture.",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            145,
+            219,
+            160
+          ],
+          "text": "2.4.2 Zigbee device profiles",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            161,
+            567,
+            186
+          ],
+          "text": "The Zigbee device profile is a collection of device descriptions and clusters performed directly by the ZDO. It\napplies to all Zigbee devices.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            187,
+            584,
+            212
+          ],
+          "text": "The Zigbee device profile is a template that show of how to write an application profile. It is defined in the Zigbee\napplication level specification.",
+          "reading_order": 5
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            225,
+            220,
+            242
+          ],
+          "text": "2.5 Zigbee addressing",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            243,
+            578,
+            327
+          ],
+          "text": "Before joining a Zigbee network, a device with an IEEE 802.15.4 compliant\nradio has a 64-bit address that is globally unique. For Zigbee, this MAC address is called an extended address.\nWhen the device joins a Zigbee network, it receives a 16-bit address\ncalled the NWK address. Either of these addresses, the 64-bit extended\naddress or the NWK address, can be used within the PAN to communicate\nwith a device.",
+          "reading_order": 7
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            341,
+            200,
+            357
+          ],
+          "text": "2.5.1 Zigbee messaging",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            358,
+            581,
+            382
+          ],
+          "text": "Once a device has joined the Zigbee network, it can send commands to other ones on the same network. There\nare two ways to address a device within the Zigbee network: direct and indirect addressing.",
+          "reading_order": 9
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            392,
+            189,
+            406
+          ],
+          "text": "Direct addressing",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            411,
+            475,
+            425
+          ],
+          "text": "The sender has to provide three pieces of information regarding the destination device.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            426,
+            331,
+            439
+          ],
+          "text": "This is unicast messages and they are composed of:",
+          "reading_order": 12
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            440,
+            348,
+            496
+          ],
+          "text": "•\nModification section indirect addressing\n•\nDevice address (NWK or IEEE extended address)\n•\nEndpoint number\n•\nCluster ID",
+          "reading_order": 13
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            513,
+            196,
+            527
+          ],
+          "text": "Indirect addressing",
+          "reading_order": 14
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            532,
+            587,
+            557
+          ],
+          "text": "Indirect addressing is a local feature that simplifies the process. Therefore, even with indirect addressing, unicast\nmessages are sent.",
+          "reading_order": 15
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            557,
+            467,
+            571
+          ],
+          "text": "It requires that the above three types of information are available in the binding table.",
+          "reading_order": 16
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            573,
+            587,
+            597
+          ],
+          "text": "The sending device only needs to know its own address, endpoint number and cluster ID. The binding table entry\nprovides the destination information (device address and endpoint).",
+          "reading_order": 17
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            610,
+            219,
+            626
+          ],
+          "text": "2.5.2 Broadcast addressing",
+          "reading_order": 18
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            626,
+            327,
+            639
+          ],
+          "text": "In a Zigbee network, there are two broadcast levels:",
+          "reading_order": 19
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            640,
+            581,
+            666
+          ],
+          "text": "• the broadcast with a MAC layer destination address of 0xFFFF. Any transceiver that is awake will receive\nthe packet.",
+          "reading_order": 20
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            670,
+            545,
+            695
+          ],
+          "text": "Note: The packet is re-transmitted three times by each device. This broadcast type should only be used when\nnecessary.",
+          "reading_order": 21
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            696,
+            587,
+            721
+          ],
+          "text": "• the broadcast of a message to all of the endpoints on the specified device. For such a broadcast, it is used\nthe endpoint number 0xFF.",
+          "reading_order": 22
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            734,
+            199,
+            749
+          ],
+          "text": "2.5.3 Group addressing",
+          "reading_order": 23
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            750,
+            571,
+            775
+          ],
+          "text": "An application can assign multiple devices and specific endpoints on those devices to a single group address.\nThe group assignation in based on the cluster ID, profile ID and source endpoint.",
+          "reading_order": 24
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 25
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            553,
+            873,
+            590,
+            884
+          ],
+          "text": "page 9/36",
+          "reading_order": 26
+        }
+      ]
+    },
+    {
+      "page_number": 10,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_010_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_010_figure_000.png",
+          "bbox": [
+            42,
+            57,
+            91,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            500,
+            59,
+            590,
+            86
+          ],
+          "text": "AN5506\nZigbee on STM32WB",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            108,
+            255,
+            126
+          ],
+          "text": "3 Zigbee on STM32WB",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            42,
+            142,
+            242,
+            159
+          ],
+          "text": "3.1 Architecture overview",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            160,
+            587,
+            186
+          ],
+          "text": "The figure below gives an overview of the overall architecture. It shows in particular the split between the M4 and\nthe M0. All the code running on the M0 is delivered as a binary library.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            186,
+            585,
+            223
+          ],
+          "text": "The customer has access only to the M4 core and sees the firmware running on M0 as a black box. The\nframework hides all the intercommunication between the M4 and M0. Dedicated IPCC channels are allocated for\nZigbee.",
+          "reading_order": 5
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            224,
+            238,
+            469,
+            253
+          ],
+          "text": "Figure 6. Zigbee architecture overview on STM32WB",
+          "reading_order": 6
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_010_figure_007.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_010_figure_007.png",
+          "bbox": [
+            102,
+            260,
+            593,
+            668
+          ],
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            685,
+            583,
+            712
+          ],
+          "text": "The Zigbee stack is running on top of the 802.15.4 MAC layer which itself use services provided by the 802.15.4\nlow level driver in charge of controlling the radio.",
+          "reading_order": 8
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 10/36",
+          "reading_order": 10
+        }
+      ]
+    },
+    {
+      "page_number": 11,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_011_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_011_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            451,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\nZigbee stack layers on STM32WB",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            108,
+            310,
+            124
+          ],
+          "text": "3.2 Zigbee stack layers on STM32WB",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            125,
+            548,
+            151
+          ],
+          "text": "Figure 7. Zigbee layers and modules shows in more details the different Zigbee layers and how they are\nimplemented on STM32WB MCU.",
+          "reading_order": 3
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            262,
+            167,
+            433,
+            181
+          ],
+          "text": "Figure 7. Zigbee layers and modules",
+          "reading_order": 4
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_011_figure_005.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_011_figure_005.png",
+          "bbox": [
+            108,
+            194,
+            591,
+            608
+          ],
+          "reading_order": 5
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            625,
+            272,
+            643
+          ],
+          "text": "3.3 Zigbee firmware supported",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            644,
+            564,
+            669
+          ],
+          "text": "The STM32WB55 device supports two flavors of the stack . Both stacks are Zigbee PRO 2017 (revision 22)\ncertified.",
+          "reading_order": 7
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            234,
+            685,
+            460,
+            699
+          ],
+          "text": "Table 3. Firmware supported (Zigbee standalone)",
+          "reading_order": 8
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            703,
+            589,
+            756
+          ],
+          "text": "<table><tr><td>Stacks supported</td><td>Firmware associated</td></tr><tr><td>Zigbee FFD (Full feature device)</td><td>stm32wb5x_ZigBee_FFD_Full_fw.bin</td></tr><tr><td>Zigbee RFD (Reduced feature device</td><td>stm32wb5x_ZigBee_RFD_fw.bin</td></tr></table>",
+          "reading_order": 9
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            770,
+            588,
+            822
+          ],
+          "text": "• An FFD can accept any role in the network. It can be a router, a coordinator or an end device.\n• An RFD can support only end device role. An RFD has a smaller footprint compared to an FFD. When\nbuilding an Application acting as a 'sleepy end device', in order to reach optimal low power consumption, it\nis mandatory to build this application using the Zigbee RFD stack.",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 11/36",
+          "reading_order": 12
+        }
+      ]
+    },
+    {
+      "page_number": 12,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_012_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_012_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            479,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee clusters supported",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            107,
+            423,
+            121
+          ],
+          "text": "ST supports both BLE and Zigbee protocol within a single binary firmware.",
+          "reading_order": 2
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            219,
+            137,
+            474,
+            151
+          ],
+          "text": "Table 4. Firmware supported (Zigbee concurrent mode)",
+          "reading_order": 3
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            156,
+            589,
+            191
+          ],
+          "text": "<table><tr><td>Stacks supported</td><td>Firmware associated</td></tr><tr><td>BLE and Zigbee (static mode)</td><td>stm32wb5x_BLE_ZigBee_FFD_static_fw.bin</td></tr></table>",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            205,
+            581,
+            233
+          ],
+          "text": "This binary is used for static concurrent mode applications. The example of such applications is provided under:\n\n\nProjects\\P-NUCLEO-WB55.Nucleo\\Applications\\BLE_ZigBee directory.",
+          "reading_order": 5
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            103,
+            243,
+            162,
+            256
+          ],
+          "text": "Static mode",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            262,
+            582,
+            298
+          ],
+          "text": "In static mode, it is possible to switch from BLE to Zigbee and vice-versa. When the BLE protocol is running, the\nZigbee stack is no more running. When the BLE is stopped, the system can switch back to Zigbee. In this case,\nthe Zigbee stack is fully re-initialized.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            44,
+            304,
+            559,
+            340
+          ],
+          "text": "Note:\nBefore running any Zigbee application on STM32WB, the user has to ensure that the proper firmware is\ndownloaded on the M0. If it is not the case, he has to use STM32CubeProgrammer to load the appropriate\nbinary.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            340,
+            307,
+            354
+          ],
+          "text": "All available Zigbee binaries are located under:",
+          "reading_order": 9
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            356,
+            508,
+            396
+          ],
+          "text": "/Projects/STM32WB_Copro_Wireless_Binaries/STM32WB5x.\nRefer to\n/Projects/STM32WB_Copro_Wireless_Binaries/STM32WB5x/Release_Notes.html",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            398,
+            438,
+            411
+          ],
+          "text": "for the detailed procedure on how to change the Wireless Coprocessor binary.",
+          "reading_order": 11
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            425,
+            267,
+            442
+          ],
+          "text": "3.4 Zigbee clusters supported",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            445,
+            575,
+            473
+          ],
+          "text": "The ZigBee ecosystem available on STM32WB supports ZigBee 3.0. ZigBee 3.0 clusters are ZCL 7 compliant.\n\nIt includes BDB (base device behavior), Zigbee green power and several specific ZCL clusters as listed below:",
+          "reading_order": 13
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            259,
+            489,
+            435,
+            503
+          ],
+          "text": "Table 5. Zigbee cluster list ecosystem",
+          "reading_order": 14
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            507,
+            589,
+            830
+          ],
+          "text": "<table><tr><td>N</td><td>Cluster ID</td><td></td><td>Cluster name</td></tr><tr><td>1</td><td>0x0000</td><td>Basic</td><td></td></tr><tr><td>2</td><td>0x0001</td><td>Power configuration</td><td></td></tr><tr><td>3</td><td>0x0003</td><td>Identify</td><td></td></tr><tr><td>4</td><td>0x0004</td><td>Groups</td><td></td></tr><tr><td>5</td><td>0x0005</td><td>Scenes</td><td></td></tr><tr><td>6</td><td>0x0006</td><td>On/Off</td><td></td></tr><tr><td>7</td><td>0x0008</td><td>Level control</td><td></td></tr><tr><td>8</td><td>0x000a</td><td>Time</td><td></td></tr><tr><td>9</td><td>0x0019</td><td>OTA upgrade</td><td></td></tr><tr><td>10</td><td>0x0020</td><td>Poll control</td><td></td></tr><tr><td>11</td><td>0x0021</td><td>Green power proxy</td><td></td></tr><tr><td>12</td><td>0x0102</td><td>Window covering</td><td></td></tr><tr><td>13</td><td>0x0202</td><td>Fan control</td><td></td></tr><tr><td>14</td><td>0x0204</td><td>Thermostat user interface configuration</td><td></td></tr><tr><td>15</td><td>0x0300</td><td>Color control</td><td></td></tr><tr><td>16</td><td>0x0301</td><td>Ballast configuration</td><td></td></tr><tr><td>17</td><td>0x0400</td><td>Illuminance measurement</td><td></td></tr><tr><td>18</td><td>0x0402</td><td>Temperature measurement</td><td></td></tr></table>",
+          "reading_order": 15
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 16
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 12/36",
+          "reading_order": 17
+        }
+      ]
+    },
+    {
+      "page_number": 13,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_013_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_013_figure_000.png",
+          "bbox": [
+            42,
+            59,
+            91,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            479,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee clusters supported",
+          "reading_order": 1
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            108,
+            589,
+            617
+          ],
+          "text": "<table><tr><td>N</td><td>Cluster ID</td><td></td><td>Cluster name</td></tr><tr><td>19</td><td>0x0406</td><td>Occupancy sensing</td><td></td></tr><tr><td>20</td><td>0x0502</td><td>IAS warning device (WD)</td><td></td></tr><tr><td>21</td><td>0x0b05</td><td>Diagnostics</td><td></td></tr><tr><td>22</td><td>0x1000</td><td>Touchlink</td><td></td></tr><tr><td>23</td><td>0x0002</td><td>Device temperature configuration</td><td></td></tr><tr><td>24</td><td>0x0007</td><td>On/Off switch configuration</td><td></td></tr><tr><td>25</td><td>0x0009</td><td>Alarms</td><td></td></tr><tr><td>26</td><td>0x000</td><td>RSSI location</td><td></td></tr><tr><td>27</td><td>0x0015</td><td>Commissioning</td><td></td></tr><tr><td>28</td><td>0x001a</td><td>Power profile cluster</td><td></td></tr><tr><td>29</td><td>0x0024</td><td>Nearest gateway cluster</td><td></td></tr><tr><td>30</td><td>0x0101</td><td>Door lock</td><td></td></tr><tr><td>31</td><td>0x0200</td><td>Pump configuration and control</td><td></td></tr><tr><td>32</td><td>0x0201</td><td>Thermostat</td><td></td></tr><tr><td>33</td><td>0x0203</td><td>Dehumidification control</td><td></td></tr><tr><td>34</td><td>0x0401</td><td>Illuminance level sensing</td><td></td></tr><tr><td>35</td><td>0x0403</td><td>Pressure measurement</td><td></td></tr><tr><td>36</td><td>0x0405</td><td>Relative humidity measurement</td><td></td></tr><tr><td>37</td><td>0x0500</td><td>IAS zone</td><td></td></tr><tr><td>38</td><td>0x0501</td><td>IAS ancillary control equipment (ACE)</td><td></td></tr><tr><td>39</td><td>0x0700</td><td>Price</td><td></td></tr><tr><td>40</td><td>0x0701</td><td>Demand response and load control</td><td></td></tr><tr><td>41</td><td>0x0702</td><td>Metering</td><td></td></tr><tr><td>42</td><td>0x0703</td><td>Messaging</td><td></td></tr><tr><td>43</td><td>0x0704</td><td>Smart energy tunneling (Complex metering)</td><td></td></tr><tr><td>44</td><td>0x0800</td><td>Key establishment</td><td></td></tr><tr><td>45</td><td>0x0904</td><td>Voice over Zigbee</td><td></td></tr><tr><td>46</td><td>0x0b01</td><td>Meter identification</td><td></td></tr><tr><td>47</td><td>0x0b04</td><td>Electrical measurement</td><td></td></tr></table>",
+          "reading_order": 2
+        },
+        {
+          "label": "list",
+          "bbox": [
+            101,
+            630,
+            584,
+            720
+          ],
+          "text": "• All these 47 clusters are available through the STM32_WPAN middleware. This middleware is common to\nBLE and Thread. For specific needs, a customer may create its own 'proprietary' cluster'. Refer to [3] for\nmore details.\n• The APIs relative to these clusters can be found under the following directory:\n\\Middlewares\\ST\\STM32_WPAN\\ZigBee\\stack\\include\n• By default, all clusters are delivered as a single library. Nevertheless, it is possible to have access to the\nsource code on demand.",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 13/36",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 14,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_014_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_014_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            437,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nSTM32WB Zigbee application design",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            108,
+            368,
+            127
+          ],
+          "text": "4 STM32WB Zigbee application design",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            42,
+            142,
+            288,
+            160
+          ],
+          "text": "4.1 Zigbee application framework",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            160,
+            577,
+            209
+          ],
+          "text": "The overall Zigbee application framework is based on a Client Server model. Each Zigbee application provided\ninside the STM32WB firmware package is delivered as two separate projects: one project handling the server\npart, and the other one handling the client part. To run these applications, it is required to have one board\nconfigured in client/coordinator mode, and all the other ones configured in server/router mode.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            43,
+            212,
+            581,
+            238
+          ],
+          "text": "Note:\nIt is possible to map a Client and or Server on any Zigbee, independently from the role it supports (ZC/ZR/ZED).\nMoreover, a single device can be a client and a server at the same time.",
+          "reading_order": 5
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            251,
+            222,
+            265
+          ],
+          "text": "4.1.1 Application framework",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            266,
+            541,
+            292
+          ],
+          "text": "All projects are built using the same framework. In all projects, the Zigbee use case is set, defined and\nimplemented inside the app_ZigBee.c file.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            292,
+            480,
+            320
+          ],
+          "text": "Under:\n\nProjects\\Board_X\\Applications\\ZigBee\\Zigbbe_Y_app\\STM32_WPAN\\App.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            321,
+            571,
+            346
+          ],
+          "text": "All the other files present in the application projects are mainly used for the global infrastructure management\n(Interrupt management, IPCC wrapper, system startup and configuration, etc...)",
+          "reading_order": 9
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            249,
+            362,
+            444,
+            376
+          ],
+          "text": "Figure 8. Zigbee OnOff cluster application",
+          "reading_order": 10
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_014_figure_011.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_014_figure_011.png",
+          "bbox": [
+            110,
+            406,
+            588,
+            784
+          ],
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 12
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 14/36",
+          "reading_order": 13
+        }
+      ]
+    },
+    {
+      "page_number": 15,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_015_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_015_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            466,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee application framework",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            107,
+            265,
+            122
+          ],
+          "text": "4.1.2 Zigbee application architecture",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            124,
+            584,
+            148
+          ],
+          "text": "This section explains the general STM32WB Zigbee application architecture which are defined in the Zigbee use\ncase module files app_zigbee.h and app_zigbee.c.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            150,
+            246,
+            162
+          ],
+          "text": "• Application initialization",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            132,
+            162,
+            573,
+            186
+          ],
+          "text": "This is common step to all STM32WB application, including Thread and BLE ones. It includes the stack\nlayer initialization (the Zigbee stack in this case) and the Zigbee Endpoint configuration step.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            187,
+            242,
+            200
+          ],
+          "text": "• End point management",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            132,
+            200,
+            574,
+            224
+          ],
+          "text": "For any Zigbee application, a Profile consists of one or more EndPoints, each with one or more clusters\nand a vertical structure of the attributes. The generic links between all these entities is the following:",
+          "reading_order": 7
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            241,
+            239,
+            453,
+            253
+          ],
+          "text": "Figure 9. Zigbee endpoint/cluster relationship",
+          "reading_order": 8
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_015_figure_009.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_015_figure_009.png",
+          "bbox": [
+            104,
+            266,
+            591,
+            425
+          ],
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 15/36",
+          "reading_order": 11
+        }
+      ]
+    },
+    {
+      "page_number": 16,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_016_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_016_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            466,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee application framework",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            107,
+            484,
+            121
+          ],
+          "text": "For example, in the OnOff application, the end point configuration is managed as follows:",
+          "reading_order": 2
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            209,
+            137,
+            484,
+            152
+          ],
+          "text": "Figure 10. Zigbee OnOff application end point configuration",
+          "reading_order": 3
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_016_figure_004.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_016_figure_004.png",
+          "bbox": [
+            110,
+            165,
+            571,
+            337
+          ],
+          "reading_order": 4
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_016_figure_005.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_016_figure_005.png",
+          "bbox": [
+            120,
+            379,
+            568,
+            488
+          ],
+          "reading_order": 5
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            103,
+            534,
+            240,
+            548
+          ],
+          "text": "Zigbee network management",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            554,
+            547,
+            590
+          ],
+          "text": "This step includes the Zigbee network formation or joining. They are managed by a specific task,\nTASK_ZIGBEE_NETWORK_FORM. The task mostly includes the Zigbee network configuration and the\nassociated startup procedure. Further details are given in the dedicated section.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            590,
+            587,
+            615
+          ],
+          "text": "The blue led lights on when the procedure has been successful. When for any reason, the joining procedure fails,\nthe joining task is rescheduled.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            616,
+            568,
+            641
+          ],
+          "text": "In conclusion, if the application needs it, the APS layer can be addressed using the Group management. The\nGroupcast, as the STM32WB Zigbee framework, allows accessing the APS layer.",
+          "reading_order": 9
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            103,
+            651,
+            198,
+            665
+          ],
+          "text": "Group management",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            670,
+            582,
+            695
+          ],
+          "text": "A group being a collection of nodes inside a network. Some APS primitives allow the higher layer to request that\ngroup membership for a particular group to be added for a particular endpoint.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            696,
+            581,
+            720
+          ],
+          "text": "For example, for the OnOff application sample, multiple OnOff clients can interact with the unique OnOff Server,\nwhich act as coordinator using groups.",
+          "reading_order": 12
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            103,
+            731,
+            192,
+            745
+          ],
+          "text": "User specific code",
+          "reading_order": 13
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            750,
+            561,
+            775
+          ],
+          "text": "At the end of the TASK_ZIGBEE_NETWORK_FORM task the generic task TASK_ZIGBEE_APP_START is\nlaunched if needed. At this point the application in functional for a Zigbee point of view.",
+          "reading_order": 14
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            777,
+            581,
+            800
+          ],
+          "text": "It's here the user can perform the next steps of its application. This includes local or remotes Zigbee commands\nwith the associated callbacks.",
+          "reading_order": 15
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 16
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 16/36",
+          "reading_order": 17
+        }
+      ]
+    },
+    {
+      "page_number": 17,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_017_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_017_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            466,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee application framework",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            44,
+            108,
+            70,
+            120
+          ],
+          "text": "Note:",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            108,
+            577,
+            179
+          ],
+          "text": "When implementing a callback for any command, the user should wait to return to this callback before\nrequesting another command in order to avoid IPCC deadlock. Indeed, many M4 application commands are\ngoing through the IPCC wrapper in order to control the M0. For this reason the user should use available\nscheduler events API just after a Zigbee command. The M4 CPU should wait for the event that is raised at the\nend of the associated Zigbee command callback. For instance, there is below an example of scheduler events\nusage with a Zigbee remote write request commands.",
+          "reading_order": 3
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            227,
+            194,
+            467,
+            208
+          ],
+          "text": "Figure 11. Zigbee command using scheduler events",
+          "reading_order": 4
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            214,
+            571,
+            336
+          ],
+          "text": "static void APP_EIGBEE_RemoteWrite_cb(_)(\n  _\n  /* Unlock the waiting event */\n  UTIL_$EQ_SetEvt(EVENT_EIGBEE_CONTINUE_INIT);\n  _\n  }\n  _\n status = ZbZclWriteReq(rigbee_app_info.commissioning_client, &RemoteWriteReq, APP_ZIGBEE_RemoteWrite_cb, NULL);\n  UTIL_$EQ_WaitEvt(EVENT_ZIGBEE_CONTINUE_INIT);\n  _",
+          "reading_order": 5
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            354,
+            280,
+            369
+          ],
+          "text": "4.1.3 Zigbee network startup procedure",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            369,
+            564,
+            394
+          ],
+          "text": "The Zigbee network startup procedure used in the Zigbee network management is based on waiting events.\nIndeed, the application waits until the network startup result.",
+          "reading_order": 7
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            396,
+            566,
+            436
+          ],
+          "text": "• For a Zigbee coordinator on a centralized Zigbee network, it waits until the network is formed (PAN ID\nselection).\n• For a Zigbee router/end device on a centralized network, it waits until the association result.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            437,
+            431,
+            451
+          ],
+          "text": "There are 3 main startup procedure types. This concern all types of network:",
+          "reading_order": 9
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            452,
+            578,
+            583
+          ],
+          "text": "• Centralized\n\n• Distributed networks\n\n• Touchlink Commissioning:\n\n–\nThe usual Zigbee startup as shown on the Zigbee_OnOff_Server_Coord application example.\n–\nThe Zigbee startup with persistence where the persistent data, previously stored before the device\npower off, are restored. This include Zigbee stack and cluster parameters. Detailed explanation is\ngiven on a specific Zigbee Persistent data document (Ref[1]). Refer to Zigbee_OnOff_Coord_NVM\nand Zigbee_OnOff_Router_NVM applications examples.\n–\nThe CBKE (Certificate Based Key Establishment) Zigbee startup. This startup includes a complete\ncertificate exchange/validation for the joining process.",
+          "reading_order": 10
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            593,
+            283,
+            608
+          ],
+          "text": "Zigbee device network joining timeout",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            612,
+            564,
+            637
+          ],
+          "text": "After a device has set up or joining a Zigbee network, the time when another device is allowed to join to this\ndevice (coordinator or router for a Zigbee centralized network for example) is fixed.",
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            638,
+            571,
+            662
+          ],
+          "text": "As a result, after this delay, joining the network for a device is not permitted (Zigbee association permit value).\nThis is also the case when a device is reset after this time.",
+          "reading_order": 13
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            664,
+            584,
+            701
+          ],
+          "text": "In order for a device to join a Zigbee network when the permit join timeout is over, the Zigbee coordinator can\nallow a parent device (for instance a Zigbee router) to permit joining. This is done by sending a ZDO message to\nparent.",
+          "reading_order": 14
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            701,
+            544,
+            715
+          ],
+          "text": "For the coordinator, it can sent a ZDO message to itself to allow permit join for an extra amount of time.",
+          "reading_order": 15
+        },
+        {
+          "label": "para",
+          "bbox": [
+            44,
+            718,
+            71,
+            731
+          ],
+          "text": "Note:",
+          "reading_order": 16
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            718,
+            584,
+            744
+          ],
+          "text": "Zigbee persistent data feature can also be used in order to keep stack parameters and be able to reconnect to a\nnetwork (or setting up) after a reset/shutdown.",
+          "reading_order": 17
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 18
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 17/36",
+          "reading_order": 19
+        }
+      ]
+    },
+    {
+      "page_number": 18,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_018_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_018_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            466,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee application framework",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            107,
+            141,
+            121
+          ],
+          "text": "4.1.4 Traces",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            124,
+            585,
+            148
+          ],
+          "text": "Both traces coming from the stack itself (running on M0 core) and from the application itself (running on M4 side)\nare managed by the M4 and are routed through an UART (configured at compilation time using app_conf.h file).",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            150,
+            575,
+            174
+          ],
+          "text": "To get the traces you need to connect your Board to the HyperTerminal (through the STLink Virtual COM Port).\nThe UART must be configured as follows:",
+          "reading_order": 4
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            176,
+            245,
+            245
+          ],
+          "text": "• BaudRate = 115200 baud\n• Word Length = 8 Bits\n• Stop Bit = 1 bit\n• Parity = none\n• Flow control = none",
+          "reading_order": 5
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 6
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 18/36",
+          "reading_order": 7
+        }
+      ]
+    },
+    {
+      "page_number": 19,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_019_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_019_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            465,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\nSTM32WB Zigbee application",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            108,
+            315,
+            127
+          ],
+          "text": "5 STM32WB Zigbee application",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            142,
+            589,
+            222
+          ],
+          "text": "Several Zigbee applications are delivered inside the STM32WB firmware package. These applications are\navailable on P-NUCLEO-WB55.Nucleo boards and on P-NUCLEO-WB55.USBDongle.\nThe full list of applications is available in STM32CubeProjectsList.html file (under \\Projects directory).\nThe purpose of these applications is mainly to provide simple examples highlighting the usage of specific clusters.\nThe easiest way to start playing with Zigbee on STM32WB is to use the ZigBee_OnOff_Server_Coord and\nZigBee_OnOff_Client_Router applications.",
+          "reading_order": 3
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            235,
+            276,
+            253
+          ],
+          "text": "5.1 Zigbee general applications",
+          "reading_order": 4
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            260,
+            269,
+            434,
+            283
+          ],
+          "text": "Table 6. Zigbee applications available",
+          "reading_order": 5
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            287,
+            589,
+            818
+          ],
+          "text": "<table><tr><td>Projects name</td><td>Description</td></tr><tr><td>Zigbee_APS_Coord and Zigbee_APS_Router</td><td>The purpose of this application is to show: • how to create a Zigbee centralized network • how to use the APSDE interface to the Zigbee stack directly • how to send and receive raw APS messages between devices on the network</td></tr><tr><td>Zigbee_Commissioning_Client_Coord</td><td>The purpose of this application is to show how to create a Zigbee centralized network, and how to operate a commissioning process using the commissioning cluster</td></tr><tr><td>Zigbee_DevTemp_Server_Coord</td><td>How to use device temperature cluster on a centralized Zigbee network.</td></tr><tr><td>Zigbee_DevTemp_Client_Router</td><td></td></tr><tr><td>Zigbee_Diagnostic_Server_Coord</td><td>How to use diagnostic on a centralized Zigbee network.</td></tr><tr><td>Zigbee_Diagnostic_Client_Router</td><td></td></tr><tr><td>Zigbee_DoorLock_Server_Coord</td><td>How to use door lock cluster on a centralized Zigbee network.</td></tr><tr><td>Zigbee_DoorLock_Client_Router</td><td></td></tr><tr><td>Zigbee_IAS_WD_Server_Coord</td><td>How to use IAS WD cluster on a centralized Zigbee network.</td></tr><tr><td>Zigbee_IAS_WD_Client_Router</td><td></td></tr><tr><td>Zigbee_MeterId_Server_Coord</td><td>How to use meter identification cluster on a centralized Zigbee network.</td></tr><tr><td>Zigbee_MeterId_Client_Router</td><td></td></tr><tr><td>Zigbee_OnOff_Client_DistribZigbee_OnOff_Server_Distrib</td><td>How to use OnOff cluster on a distributed Zigbee network.</td></tr><tr><td>Zigbee_OnOff_Server_Coord</td><td>How to use OnOff cluster on a centralized Zigbee network.</td></tr><tr><td>Zigbee_OnOff_Client_Router</td><td></td></tr><tr><td>Zigbee_OnOff_Server_Coord</td><td>How to use OnOff cluster on a centralized Zigbee network with a sleepy end device (SED) as client.</td></tr><tr><td>Zigbee_OnOff_Client_SED</td><td>The SED client is configured to support low power mode STOP2 with a 3μA consumption when IDLE.</td></tr><tr><td>Zigbee_OnOff_Coord_NVM</td><td>Description of the Zigbee OnOff cluster application with usage of persistent data using a centralized network.</td></tr><tr><td>Zigbee_OnOff_Router_NVM</td><td></td></tr><tr><td>Zigbee_OTA_Client_Router</td><td></td></tr><tr><td>Zigbee_OTA_Server_Coord</td><td>Description of the Zigbee OTA cluster application</td></tr><tr><td>Zigbee_OnOff_Client_Router_Ota</td><td></td></tr><tr><td>Zigbee_PollControl_Client_Coord</td><td>How to use poll control cluster on a centralized Zigbee network.</td></tr><tr><td>Zigbee_PollControl_Server_SED</td><td>Poll control cluster is used for remotely operating on a Sleepy End Device (SED).</td></tr><tr><td>Zigbee_PowerProfile_Client_Coord</td><td>How to use power profile cluster on a centralized Zigbee network.</td></tr></table>",
+          "reading_order": 6
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 7
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 19/36",
+          "reading_order": 8
+        }
+      ]
+    },
+    {
+      "page_number": 20,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_020_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_020_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            493,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\n\nZigbee commissioning",
+          "reading_order": 1
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            108,
+            588,
+            225
+          ],
+          "text": "<table><tr><td>Projects name</td><td>Description</td></tr><tr><td>Zigbee_PowerProfile_Server_Router</td><td>This demo shows how to use power profile cluster in an appliance/home gateway configuration by simulating a white food generic behavior.</td></tr><tr><td>Zigbee_PressMeas_Server_Coord</td><td rowspan=\"2\">How to use pressure measurement cluster on a centralized Zigbee network</td></tr><tr><td>Zigbee_PressMeas_Client_Router</td></tr><tr><td>Zigbee_SE_Msg_Client_Coord</td><td rowspan=\"2\">How to use SE messaging cluster on a centralized Zigbee network.</td></tr><tr><td>Zigbee_SE_Msg_Server_Router</td></tr></table>",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            239,
+            246,
+            257
+          ],
+          "text": "5.2 Zigbee commissioning",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            258,
+            589,
+            282
+          ],
+          "text": "This application shows the commissioning process between a Zigbee commissioning server and a commissioning\nclient.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            284,
+            575,
+            321
+          ],
+          "text": "It shows a device distributing its Zigbee parameters (channel, panid, ...) to another device using to the\ncommissioning process. Commissioning is based on Inter-PAN communication mechanism where devices can\nexchange information in their local area without having to form or join the same Zigbee network.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            322,
+            369,
+            334
+          ],
+          "text": "One device acts as commissioner and the other one as joiner.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            335,
+            445,
+            349
+          ],
+          "text": "In this application, the commissioner accepts a newcomer in its Zigbee network.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            350,
+            367,
+            364
+          ],
+          "text": "This application requires two STM32WBxx_NUCLEO boards.",
+          "reading_order": 8
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            376,
+            222,
+            394
+          ],
+          "text": "5.3 Sleepy End Device",
+          "reading_order": 9
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            406,
+            248,
+            421
+          ],
+          "text": "5.3.1 Sleepy end device principle",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            422,
+            351,
+            436
+          ],
+          "text": "To run this application, it is requested to have two boards:",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            437,
+            354,
+            451
+          ],
+          "text": "• Board 1: STM32WB55xx Nucleo board loaded with:",
+          "reading_order": 12
+        },
+        {
+          "label": "list",
+          "bbox": [
+            132,
+            452,
+            394,
+            481
+          ],
+          "text": "– Wireless coprocessor: stm32wb5x_Zigbee_FFD_fw.bin\n– Application: Zigbee_OnOff_Server_Coord",
+          "reading_order": 13
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            481,
+            356,
+            495
+          ],
+          "text": "• Board 2: STM32WB55xx Nucleo board loaded with:",
+          "reading_order": 14
+        },
+        {
+          "label": "list",
+          "bbox": [
+            132,
+            496,
+            394,
+            524
+          ],
+          "text": "– Wireless coprocessor: stm32wb5x_Zigbee_RFD_fw.bin\n– Application: Zigbee_OnOff_Client_SED",
+          "reading_order": 15
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            526,
+            590,
+            562
+          ],
+          "text": "Once the Sleepy end device (Board 2 acting as client) has joined the Zigbee network controlled by the coordinator\n(Board 1 acting as server), it sends a unicast OnOff toggle request every second to the coordinator. At this stage,\nthe LED1 on Board 1 should toggle every second when receiving the request coming from the SED.",
+          "reading_order": 16
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            255,
+            578,
+            438,
+            592
+          ],
+          "text": "Figure 12. Sleepy end device user case",
+          "reading_order": 17
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_020_figure_018.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_020_figure_018.png",
+          "bbox": [
+            140,
+            616,
+            571,
+            738
+          ],
+          "reading_order": 18
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            752,
+            585,
+            788
+          ],
+          "text": "In order to have the lowest power consumption as possible on the SED side, this application is by default\ncompiled with the flag CFG_FULL_LOW_POWER set to 1 (in the app_conf.h file). In this configuration, LEDs are\nno more available, and the debug access to the M4 core is also disabled.",
+          "reading_order": 19
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            788,
+            575,
+            813
+          ],
+          "text": "In this configuration, using the power shield, it is possible to check that between the sending of two requests to\nthe coordinator, the SED is able to reach low power mode (STOP2).",
+          "reading_order": 20
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 21
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 20/36",
+          "reading_order": 22
+        }
+      ]
+    },
+    {
+      "page_number": 21,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_021_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_021_figure_000.png",
+          "bbox": [
+            42,
+            59,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            510,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\nSleepy End Device",
+          "reading_order": 1
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            247,
+            107,
+            446,
+            121
+          ],
+          "text": "Figure 13. Sleepy end device consumption",
+          "reading_order": 2
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_021_figure_003.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_021_figure_003.png",
+          "bbox": [
+            100,
+            129,
+            585,
+            384
+          ],
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 21/36",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 22,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_022_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_022_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            526,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\nZigBee FUOTA",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            107,
+            198,
+            125
+          ],
+          "text": "5.4 ZigBee FUOTA",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            137,
+            228,
+            152
+          ],
+          "text": "5.4.1 Zigbee FUOTA principle",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            153,
+            564,
+            179
+          ],
+          "text": "The goal is to use the Zigbee protocol to update the CPU1 application binary or CPU2 wireless coprocessor\nbinary on a remote device.",
+          "reading_order": 4
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            246,
+            194,
+            447,
+            210
+          ],
+          "text": "Figure 14. Zigbee FUOTA network topology",
+          "reading_order": 5
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_022_figure_006.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_022_figure_006.png",
+          "bbox": [
+            175,
+            220,
+            571,
+            518
+          ],
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            548,
+            577,
+            573
+          ],
+          "text": "This thread requires at least two STM32WBxx boards (see Figure 14) running the Zigbee protocol with specific\napplications:",
+          "reading_order": 7
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            574,
+            404,
+            603
+          ],
+          "text": "• One board running ZigBee_Ota_Server application\n• One or more boards running the ZigBee_Ota_Client application",
+          "reading_order": 8
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            103,
+            612,
+            242,
+            626
+          ],
+          "text": "Cube version inferior to v1.16",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            631,
+            364,
+            645
+          ],
+          "text": "FUOTA process can take place only on one device at a time.",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            646,
+            464,
+            660
+          ],
+          "text": "The server initiates a FUOTA provisioning process and one client must respond to it.",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            660,
+            293,
+            674
+          ],
+          "text": "Multiple clients are updated one at the time.",
+          "reading_order": 12
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            103,
+            684,
+            288,
+            698
+          ],
+          "text": "Cube version superior or equal to v1.16",
+          "reading_order": 13
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            703,
+            366,
+            717
+          ],
+          "text": "FUOTA process can take place on multiple devices at a time.",
+          "reading_order": 14
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            718,
+            463,
+            730
+          ],
+          "text": "The server initiates a FUOTA provisioning process and all clients must respond to it.",
+          "reading_order": 15
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            731,
+            300,
+            745
+          ],
+          "text": "Multiple clients are updated at the same time.",
+          "reading_order": 16
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 17
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 22/36",
+          "reading_order": 18
+        }
+      ]
+    },
+    {
+      "page_number": 23,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_023_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_023_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            526,
+            58,
+            590,
+            87
+          ],
+          "text": "AN5506\nZigBee FUOTA",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            108,
+            196,
+            122
+          ],
+          "text": "5.4.2 Memory mapping",
+          "reading_order": 2
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            132,
+            159,
+            145
+          ],
+          "text": "Server side",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            151,
+            589,
+            176
+          ],
+          "text": "The binary file to be installed (either for CPU1 or for CPU2 update) on remote device has to be flashed first on the\n\"FREE\" memory region on the Server side (see Figure 15).",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            177,
+            346,
+            191
+          ],
+          "text": "Maximum size of the binary to be transferred is equal to:",
+          "reading_order": 5
+        },
+        {
+          "label": "code",
+          "bbox": [
+            105,
+            192,
+            588,
+            210
+          ],
+          "text": "FREE region size = SFSA Address - {FLASH_BASE - 0x8030000}",
+          "reading_order": 6
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            191,
+            226,
+            502,
+            241
+          ],
+          "text": "Figure 15. OTA server (ZigBee_Ota_Server) Flash memory mapping",
+          "reading_order": 7
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_023_figure_008.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_023_figure_008.png",
+          "bbox": [
+            103,
+            254,
+            578,
+            448
+          ],
+          "reading_order": 8
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            469,
+            156,
+            481
+          ],
+          "text": "Client side",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            487,
+            557,
+            501
+          ],
+          "text": "On the client side, before receiving the binary from the server, the Flash memory is as shown in Figure 16.",
+          "reading_order": 10
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            209,
+            517,
+            484,
+            531
+          ],
+          "text": "Figure 16. FUOTA client Flash memory mapping initial state",
+          "reading_order": 11
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_023_figure_012.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_023_figure_012.png",
+          "bbox": [
+            103,
+            541,
+            578,
+            774
+          ],
+          "reading_order": 12
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            791,
+            551,
+            817
+          ],
+          "text": "After receiving the binary data from server side, the Flash memory is updated as shown in Figure 17 and\nFigure 18, respectively, for CPU1 binary transfer and CPU2 binary transfer.",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 14
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            549,
+            873,
+            590,
+            884
+          ],
+          "text": "page 23/36",
+          "reading_order": 15
+        }
+      ]
+    },
+    {
+      "page_number": 24,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_024_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_024_figure_000.png",
+          "bbox": [
+            43,
+            58,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            526,
+            58,
+            590,
+            87
+          ],
+          "text": "AN5506\nZigBee FUOTA",
+          "reading_order": 1
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            175,
+            107,
+            518,
+            121
+          ],
+          "text": "Figure 17. FUOTA client Flash memory mapping after CPU1 binary transfer",
+          "reading_order": 2
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_024_figure_003.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_024_figure_003.png",
+          "bbox": [
+            102,
+            129,
+            585,
+            393
+          ],
+          "reading_order": 3
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            175,
+            410,
+            518,
+            426
+          ],
+          "text": "Figure 18. FUOTA client Flash memory mapping after CPU2 binary transfer",
+          "reading_order": 4
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_024_figure_005.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_024_figure_005.png",
+          "bbox": [
+            104,
+            435,
+            578,
+            696
+          ],
+          "reading_order": 5
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 6
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 24/36",
+          "reading_order": 7
+        }
+      ]
+    },
+    {
+      "page_number": 25,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_025_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_025_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            526,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\nZigBee FUOTA",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            107,
+            226,
+            122
+          ],
+          "text": "5.4.3 Zigbee FUOTA protocol",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            123,
+            562,
+            148
+          ],
+          "text": "This is a STMicroelectronics proprietary protocol to update CPU2 wireless coprocessor binary or CPU1 FW\napplication using Zigbee, based on ZCL OTA cluster.",
+          "reading_order": 3
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            158,
+            176,
+            171
+          ],
+          "text": "OTA file format",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            177,
+            404,
+            191
+          ],
+          "text": "The ZCL OTA upgrade is based on a specific OTA file format made of:",
+          "reading_order": 5
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            192,
+            263,
+            220
+          ],
+          "text": "• An OTA header\n• Addition of OTA sub-elements",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            221,
+            461,
+            235
+          ],
+          "text": "The figure below shows the OTA file format for the Zigbee FUOTA upgrade process",
+          "reading_order": 7
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            245,
+            251,
+            448,
+            264
+          ],
+          "text": "Figure 19. OTA file format for Zigbee FUOTA",
+          "reading_order": 8
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_025_figure_009.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_025_figure_009.png",
+          "bbox": [
+            255,
+            276,
+            440,
+            423
+          ],
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            446,
+            573,
+            487
+          ],
+          "text": "This OTA file format contains one sub-element (Upgrade image tag and associated binary firmware data).\nFor any OTA firmware stored in the OTA server Flash memory (see Section 5.4.2 Memory mapping for further\ndetails), the OTA file format is dynamically generated (OTA header, Upgrade Image tag information).",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 25/36",
+          "reading_order": 12
+        }
+      ]
+    },
+    {
+      "page_number": 26,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_026_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_026_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            526,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\nZigBee FUOTA",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            103,
+            119,
+            213,
+            133
+          ],
+          "text": "Zigbee FUOTA process",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            138,
+            421,
+            152
+          ],
+          "text": "The figure below shows the steps to perform the firmware update transfer.",
+          "reading_order": 3
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            267,
+            168,
+            427,
+            182
+          ],
+          "text": "Figure 20. Zigbee FUOTA protocol",
+          "reading_order": 4
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_026_figure_005.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_026_figure_005.png",
+          "bbox": [
+            120,
+            189,
+            581,
+            610
+          ],
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            633,
+            515,
+            646
+          ],
+          "text": "1. Server sends an Image Notify request to inform the client an image is available. It contains:",
+          "reading_order": 6
+        },
+        {
+          "label": "list",
+          "bbox": [
+            125,
+            648,
+            223,
+            688
+          ],
+          "text": "-\nmanufacturer ID\n-\nimage type\n-\nnew file version",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            691,
+            548,
+            703
+          ],
+          "text": "2. Client decides to request this image (Query Next Image request) regarding notification parameters.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            705,
+            383,
+            717
+          ],
+          "text": "3. Query Next Image response is sent to the client. It contains:",
+          "reading_order": 9
+        },
+        {
+          "label": "list",
+          "bbox": [
+            125,
+            720,
+            237,
+            775
+          ],
+          "text": "-\nmanufacturer ID\n-\nimage type\n-\nnew file version\n-\nOTA image full size",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            777,
+            566,
+            802
+          ],
+          "text": "Client checks parameters and decides if transfer can be done depending on its capabilities (for instance free\nspace from image size).",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            104,
+            803,
+            578,
+            827
+          ],
+          "text": "1. During the OTA block transfer, the client store received firmware data blocks in a RAM cache and in Flash\nwhen it is full.",
+          "reading_order": 12
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 26/36",
+          "reading_order": 14
+        }
+      ]
+    },
+    {
+      "page_number": 27,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_027_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_027_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            526,
+            59,
+            590,
+            87
+          ],
+          "text": "AN5506\nZigBee FUOTA",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            107,
+            578,
+            134
+          ],
+          "text": "2. When transfer is finished (client has received all the necessary blocks regarding OTA image size), client\nvalidates the downloaded with the magic keyword.",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            134,
+            252,
+            146
+          ],
+          "text": "3. The client notifies the server.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            147,
+            578,
+            173
+          ],
+          "text": "4. The upgrade finishes with the Upgrade End request and starts boot/startup procedure (regarding Upgrade\nEnd response parameters).",
+          "reading_order": 4
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            185,
+            296,
+            200
+          ],
+          "text": "5.4.4 FUOTA application startup procedure",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            202,
+            566,
+            226
+          ],
+          "text": "Once binary data has been transferred to the remote device (Zigbee FUOTA client), the startup procedure is\ndifferent for the update of a CPU1 application or of CPU2 coprocessor wireless binary.",
+          "reading_order": 6
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            236,
+            183,
+            249
+          ],
+          "text": "FUOTA for CPU1",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            255,
+            578,
+            280
+          ],
+          "text": "On the client side after the binary transfer is completed, the process shown in Figure 21 takes place to jump on\nOTA specific application (for instance Zigbee_OnOff_Client_Router_Ota).",
+          "reading_order": 8
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            262,
+            296,
+            431,
+            310
+          ],
+          "text": "Figure 21. FUOTA startup procedure",
+          "reading_order": 9
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_027_figure_010.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_027_figure_010.png",
+          "bbox": [
+            127,
+            319,
+            558,
+            646
+          ],
+          "reading_order": 10
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            665,
+            184,
+            678
+          ],
+          "text": "FUOTA for CPU2",
+          "reading_order": 11
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            684,
+            585,
+            709
+          ],
+          "text": "CPU2 update involves FUS (firmware upgrade service) software component, which is responsible to decrypt and\ninstall secure binary. Figure 22 describes the process.",
+          "reading_order": 12
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 13
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 27/36",
+          "reading_order": 14
+        }
+      ]
+    },
+    {
+      "page_number": 28,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_028_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_028_figure_000.png",
+          "bbox": [
+            42,
+            59,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            526,
+            58,
+            590,
+            87
+          ],
+          "text": "AN5506\nZigBee FUOTA",
+          "reading_order": 1
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            279,
+            107,
+            414,
+            121
+          ],
+          "text": "Figure 22. Update procedure",
+          "reading_order": 2
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_028_figure_003.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_028_figure_003.png",
+          "bbox": [
+            102,
+            129,
+            590,
+            571
+          ],
+          "reading_order": 3
+        },
+        {
+          "label": "sec_3",
+          "bbox": [
+            43,
+            596,
+            172,
+            611
+          ],
+          "text": "5.4.5 Applications",
+          "reading_order": 4
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            621,
+            233,
+            635
+          ],
+          "text": "ZigBee_OTA_Server_Coord",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            640,
+            476,
+            654
+          ],
+          "text": "This application must be loaded on STM32WB 1Nucleo board acting as FUOTA server.",
+          "reading_order": 6
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            664,
+            232,
+            678
+          ],
+          "text": "ZigBee_OTA_Client_Router",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            683,
+            583,
+            720
+          ],
+          "text": "This application must be loaded on STM32WB Nucleo board acting as FUOTA client. In order for the client to be\nable to reconnect to the Zigbee network after an upgrade procedure, the Zigbee stack parameters have to be\npersisted. This is why persistent data are used with this application with both RAM cache and Flash storage.",
+          "reading_order": 8
+        },
+        {
+          "label": "sec_4",
+          "bbox": [
+            103,
+            728,
+            262,
+            743
+          ],
+          "text": "ZigBee_OnOff_Client_Router_Ota",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            748,
+            477,
+            762
+          ],
+          "text": "This application is almost identical to ZigBee_OnOff_Client_Router, the differences are:",
+          "reading_order": 10
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            762,
+            587,
+            811
+          ],
+          "text": "• Persistent data with Flash storage are used. The NVM configuration is the same as in\nZigBee_OTA_Client_Router application. So, after a reboot with this new application firmware, the previous\nZigbee stack configuration can be restored. The updated device is able to reconnect to the coordinator's\nnetwork.",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 12
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 28/36",
+          "reading_order": 13
+        }
+      ]
+    },
+    {
+      "page_number": 29,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_029_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_029_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            491,
+            59,
+            590,
+            86
+          ],
+          "text": "AN5506\nStatic concurrent mode",
+          "reading_order": 1
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            107,
+            431,
+            121
+          ],
+          "text": "• Use special tags (to manage end data transfer and data consistency):",
+          "reading_order": 2
+        },
+        {
+          "label": "list",
+          "bbox": [
+            131,
+            122,
+            581,
+            174
+          ],
+          "text": "–\nTAG_OTA_END : The Magic Keyword value is checked in the ZigBee_Ota_Client_Router\nApplication.\n–\nTAG_OTA_START : The Magic Keyword address shall be mapped at 0x140 from start of the binary\nimage.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            176,
+            486,
+            189
+          ],
+          "text": "Therefore, by reading memory content at 0x140 it must be equal to Magic keyword value.",
+          "reading_order": 4
+        },
+        {
+          "label": "list",
+          "bbox": [
+            103,
+            190,
+            374,
+            203
+          ],
+          "text": "• Scatter file must be updated to place the sections above",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            207,
+            179,
+            221
+          ],
+          "text": "Example for IAR:",
+          "reading_order": 6
+        },
+        {
+          "label": "code",
+          "bbox": [
+            102,
+            221,
+            448,
+            367
+          ],
+          "text": "Vector table and ROM start @ moved to 0x08030000:\ndefine symbol __ICFEDIT_intvec_start__ = 0x08030000;\ndefine symbol __ICFEDIT_region_ROM_start__ = 0x08030000;\ndefine region OTA_TAG_region = mem:[from\n(__ICFEDIT_region_ROM_start__ + 0x140) to\n(__ICFEDIT_region_ROM_start__ + 0x140 + 4)];\nkeep { section TAG_OTA_START};\nkeep { section TAG_OTA_END };\nplace in OTA_TAG_region { section TAG_OTA_START };\nplace in ROM_region { readonly, last section TAG_OTA_END };",
+          "reading_order": 7
+        },
+        {
+          "label": "sec_2",
+          "bbox": [
+            43,
+            378,
+            250,
+            393
+          ],
+          "text": "5.5 Static concurrent mode",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            395,
+            565,
+            409
+          ],
+          "text": "An example of static concurrent mode (BLE_ZigBee_Static) is provided in the STM32WB firmware package.",
+          "reading_order": 9
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            409,
+            562,
+            423
+          ],
+          "text": "This application is located under the Projects\\P-NUCLEO-WB55.Nucleo\\Applications\\BLE_ZigBee directory.",
+          "reading_order": 10
+        },
+        {
+          "label": "para",
+          "bbox": [
+            103,
+            424,
+            589,
+            472
+          ],
+          "text": "When running this use case, the \"static concurrent mode\" device can switch from BLE to Zigbee and vice versa.\nThis device can be connected through BLE to a smartphone running the \"STBLESensor\" application and once the\nBLE activity is stopped. It can join a Zigbee network. Then, once the Zigbee application has been fully stopped, it\nis possible to go back to BLE again.",
+          "reading_order": 11
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 12
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 29/36",
+          "reading_order": 13
+        }
+      ]
+    },
+    {
+      "page_number": 30,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_030_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_030_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            490,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5506\n\nStatic concurrent mode",
+          "reading_order": 1
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            234,
+            107,
+            457,
+            121
+          ],
+          "text": "Figure 23. Static concurrent mode on STM32WB",
+          "reading_order": 2
+        },
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_030_figure_003.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_030_figure_003.png",
+          "bbox": [
+            106,
+            130,
+            584,
+            528
+          ],
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            882
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 30/36",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 31,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_031_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_031_figure_000.png",
+          "bbox": [
+            44,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            539,
+            58,
+            590,
+            74
+          ],
+          "text": "AN5506",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            108,
+            147,
+            125
+          ],
+          "text": "Revision history",
+          "reading_order": 2
+        },
+        {
+          "label": "cap",
+          "bbox": [
+            289,
+            135,
+            406,
+            149
+          ],
+          "text": "Table 7. Revision history",
+          "reading_order": 3
+        },
+        {
+          "label": "tab",
+          "bbox": [
+            105,
+            153,
+            589,
+            243
+          ],
+          "text": "<table><tr><td>Date</td><td>Revision</td><td>Changes</td></tr><tr><td>23-Jul-2020</td><td>1</td><td>Initial release</td></tr><tr><td>17-Jul-2023</td><td>2</td><td>Updated:Section 5.3.1 Sleepy end device principleSection 5.4.1 Zigbee FUOTA principleSection 5.5 Static concurrent mode</td></tr></table>",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 5
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 31/36",
+          "reading_order": 6
+        }
+      ]
+    },
+    {
+      "page_number": 32,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_032_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_032_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            539,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5506\n\nContents",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            108,
+            112,
+            126
+          ],
+          "text": "Contents",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            38,
+            134,
+            595,
+            827
+          ],
+          "text": "1 General information......2\n1.1 Acronyms and definitions......2\n1.2 Reference documents......................................................2\n2 Zigbee communication protocol......3\n2.1 Zigbee overview......3\n2.2 Zigbee network......3\n2.2.1 Type of devices......3\n2.2.2 Type of network......3\n2.2.3 Zigbee network topologies......4\n2.2.4 Touchlink commissioning......4\n2.3 Zigbee architecture......5\n2.3.1 General architecture......5\n2.3.2 Zigbee stack layers......6\n2.4 Zigbee profiles......8\n2.4.1 Zigbee application profiles......8\n2.4.2 Zigbee device profiles......9\n2.5 Zigbee addressing.......9\n2.5.1 Zigbee messaging......9\n2.5.2 Broadcast addressing......9\n2.5.3 Group addressing......10\n3 Zigbee on STM32WB......10\n3.1 Architecture overview......11\n3.2 Zigbee stack layers on STM32WB......11\n3.3 Zigbee firmware supported......11\n3.4 Zigbee clusters supported......12\n4 STM32WB Zigbee application design......14\n4.1 Zigbee application framework......14\n4.1.1 Application framework......14\n4.1.2 Zigbee application architecture......15\n4.1.3 Zigbee network startup procedure......17\n4.1.4 Traces......18\n5 STM32WB Zigbee application......19\n5.1 Zigbee generalisation......20",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            42,
+            871,
+            101,
+            884
+          ],
+          "text": "AN5506·Rev2",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            885
+          ],
+          "text": "page 32/36",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 33,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_033_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_033_figure_000.png",
+          "bbox": [
+            42,
+            59,
+            91,
+            88
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            539,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5506\n\nContents",
+          "reading_order": 1
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            42,
+            106,
+            593,
+            323
+          ],
+          "text": "5.3.1 Sleepy end device principle......20\n5.4 ZigBee FUOTA ........................................................22\n5.4.1 Zigbee FUOTA principle ........................................................22\n5.4.2 Memory mapping ........................................................................23\n5.4.3 Zigbee FUOTA protocol ........................................................25\n5.4.4 FUOTA application startup procedure ........................................27\n5.4.5 Applications ........................................................28\n5.5 Static concurrent mode ........................................................29\nRevision history ........................................................31\nList of tables ........................................................................34\nList of figures ........................................................................35",
+          "reading_order": 2
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 33/36",
+          "reading_order": 4
+        }
+      ]
+    },
+    {
+      "page_number": 34,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_034_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_034_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            533,
+            58,
+            590,
+            86
+          ],
+          "text": "AN5506\nList of tables",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            42,
+            108,
+            139,
+            126
+          ],
+          "text": "List of tables",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            42,
+            137,
+            593,
+            229
+          ],
+          "text": "Table 1. Acronyms and definition ...... 2\nTable 2. Network layer functionalities ...... 6\nTable 3. Firmware supported (Zigbee standalone) ...................................................... 11\nTable 4. Firmware supported (Zigbee concurrent mode) ...................................................... 12\nTable 5. Zigbee cluster list ecosystem ...................................................... 12\nTable 6. Zigbee applications available ...................................................... 19\nTable 7. Revision history ......... 31",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            872,
+            590,
+            884
+          ],
+          "text": "page 34/36",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 35,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_035_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_035_figure_000.png",
+          "bbox": [
+            42,
+            58,
+            89,
+            87
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            530,
+            58,
+            590,
+            87
+          ],
+          "text": "AN5506\nList of figures",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            43,
+            108,
+            146,
+            127
+          ],
+          "text": "List of figures",
+          "reading_order": 2
+        },
+        {
+          "label": "catalogue",
+          "bbox": [
+            40,
+            136,
+            594,
+            439
+          ],
+          "text": "Figure 1.\nZigbee network topologies (centralized network) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .",
+          "reading_order": 3
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 4
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 35/36",
+          "reading_order": 5
+        }
+      ]
+    },
+    {
+      "page_number": 36,
+      "elements": [
+        {
+          "label": "fig",
+          "text": "![Figure](figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_036_figure_000.png)",
+          "figure_path": "figures/an5506-getting-started-with-zigbee-on-stm32wb-series-stmicroelectronics_page_036_figure_000.png",
+          "bbox": [
+            43,
+            59,
+            89,
+            86
+          ],
+          "reading_order": 0
+        },
+        {
+          "label": "header",
+          "bbox": [
+            539,
+            58,
+            590,
+            74
+          ],
+          "text": "AN5506",
+          "reading_order": 1
+        },
+        {
+          "label": "sec_1",
+          "bbox": [
+            237,
+            158,
+            397,
+            169
+          ],
+          "text": "IMPORTANT NOTICE - READ CAREFULLY",
+          "reading_order": 2
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            173,
+            588,
+            203
+          ],
+          "text": "STMicroelectronics NV and its subsidiaries (\"ST\") reserve the right to make changes, corrections, enhancements, modifications, and improvements to ST\nproducts and/or to this document at any time without notice. Purchasers should obtain the latest relevant information on ST products before placing orders. ST\nproducts are sold pursuant to ST's terms and conditions of sale in place at the time of order acknowledgment.",
+          "reading_order": 3
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            207,
+            571,
+            228
+          ],
+          "text": "Purchasers are solely responsible for the choice, selection, and use of ST products and ST assumes no liability for application assistance or the design of\npurchasers' products.",
+          "reading_order": 4
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            231,
+            346,
+            243
+          ],
+          "text": "No license, express or implied, to any intellectual property right is granted by ST herein.",
+          "reading_order": 5
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            246,
+            522,
+            259
+          ],
+          "text": "Resale of ST products with provisions different from the information set forth herein shall void any warranty granted by ST for such product.",
+          "reading_order": 6
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            262,
+            588,
+            282
+          ],
+          "text": "ST and the ST logo are trademarks of ST. For additional information about ST trademarks, refer to www.st.com/trademarks. All other product or service names\nare the property of their respective owners.",
+          "reading_order": 7
+        },
+        {
+          "label": "para",
+          "bbox": [
+            46,
+            286,
+            473,
+            298
+          ],
+          "text": "Information in this document supersedes and replaces information previously supplied in any prior versions of this document.",
+          "reading_order": 8
+        },
+        {
+          "label": "para",
+          "bbox": [
+            234,
+            301,
+            400,
+            313
+          ],
+          "text": "c 2023 STMicroelectronics - All rights reserved",
+          "reading_order": 9
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            43,
+            871,
+            101,
+            883
+          ],
+          "text": "AN5506-Rev2",
+          "reading_order": 10
+        },
+        {
+          "label": "foot",
+          "bbox": [
+            548,
+            873,
+            590,
+            884
+          ],
+          "text": "page 36/36",
+          "reading_order": 11
+        }
+      ]
+    }
+  ]
+}
